@@ -316,12 +316,21 @@ def registro_guardar(hallados, hoy):
         print(f"  {AV} No se pudo guardar {REGISTRO.name}: {e}")
 
 
-def repetidos(hallados):
-    """Qué archivos llegan idénticos al que ya se procesó. Avisa, no detiene."""
+def repetidos(hallados, corte):
+    """Qué archivos llegan idénticos al de un corte ANTERIOR. Avisa, no detiene.
+
+    Los módulos llegan de a uno a lo largo del lunes, así que el orquestador se
+    corre varias veces sobre la misma carpeta y los archivos ya procesados
+    vuelven a pasar por aquí. Repetido DENTRO del mismo corte no es un repetido:
+    es la corrida anterior de hoy. Avisarlo haría que el aviso dejara de
+    mirarse, que es el único modo de que esta comprobación falle.
+    """
     reg, notas = registro_leer(), []
     for rol, (ruta, _) in sorted(hallados.items()):
         ant = reg.get(rol)
         if not ant or ant.get("sha256") != huella(ruta):
+            continue
+        if ant.get("corte") == corte:
             continue
         etq = ROLES.get(rol) or ROLES_CONTRASTE.get(rol, rol)
         notas.append(f"{etq}: «{ruta.name}» llega IDÉNTICO byte a byte al que se "
@@ -442,7 +451,7 @@ def main():
         print(f"\n{GRIS}Sin clasificar (se ignoran): "
               f"{', '.join(r.name for r in sin_rol[:6])}{FIN}")
 
-    notas = repetidos(hallados)
+    notas = repetidos(hallados, hoy)
     if notas:
         print(f"\n{AMBAR}ARCHIVOS QUE LLEGAN IGUALES AL CORTE ANTERIOR{FIN}")
         for n in notas:

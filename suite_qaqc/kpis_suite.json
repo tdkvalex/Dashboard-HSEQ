@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30 13:36",
+ "generado": "2026-11-30 13:39",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -114,7 +114,7 @@
    },
    "qaqc": "TAL",
    "cierre": {
-    "corte": "23-11-2026",
+    "corte": "30-11-2026",
     "subs": 218,
     "cam": {
      "realizada": 218,
@@ -136,7 +136,7 @@
     },
     "carpeta": {
      "tipo": "avance",
-     "promedio": 96.3,
+     "promedio": 97.3,
      "total": 218
     },
     "cierrePct": 100,
