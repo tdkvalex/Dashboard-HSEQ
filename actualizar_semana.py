@@ -194,6 +194,19 @@ def clasificar(ruta):
         cab, _ = encabezados(ruta, hn["status"])
         if "area" in cab or "área" in cab or "subsistemas" in cab:
             return "tal_status", None
+
+    # Último recurso: el punch de Desaladora por sus COLUMNAS, no por el nombre
+    # de la hoja. El export del 23-11-2026 llegó como «PunchList_*.xlsx» con una
+    # sola hoja «Worksheet» en vez de «LISTADO PUNCH ITEMS». desaladora.py ya lo
+    # leía —busca la hoja por contenido— pero aquí se quedaba sin clasificar y
+    # el módulo no se procesaba. Va al final porque recorre hojas: todo lo que
+    # se reconoce por nombre ya salió antes.
+    for h in hs:
+        cab, _ = encabezados(ruta, h, max_filas=10)
+        if ("caminata" in cab and "subsistema" in cab and "categoria" in cab
+                and any(x in cab for x in ("punch items", "punch item",
+                                           "numero de punch"))):
+            return "des_punch", None
     return None, None
 
 

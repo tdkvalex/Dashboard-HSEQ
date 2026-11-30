@@ -581,7 +581,29 @@ def leer_punch(ruta, hoy):
             "sinFecha": estado == "Abierto" and freq is None,
             "diasAtraso": dias,
             "resp": texto("resp"),
+            "freq": freq.strftime("%Y-%m-%d") if freq else None,
         })
+
+    # Recompromiso en bloque: cuando una misma fecha requerida concentra buena
+    # parte de los abiertos, el atraso cae de golpe sin que se haya cerrado
+    # nada. Al corte 30-11-2026 pasó a lo grande —275 de 504 abiertos quedaron
+    # con fecha 30-11, el día del corte, y el atraso bajó de 341 a 63 con sólo
+    # 16 ítems cerrados—: la cifra es fiel al archivo, pero leída sola dice lo
+    # contrario de lo que ocurrió, y al día siguiente vuelve atrás. Se declara.
+    abiertos = [i for i in items if i["estado"] == "Abierto" and i["freq"]]
+    if abiertos:
+        cnt = Counter(i["freq"] for i in abiertos)
+        f_top, n_top = cnt.most_common(1)[0]
+        if n_top >= max(20, len(abiertos) // 5):
+            cats = Counter(i["cat"] for i in abiertos if i["freq"] == f_top)
+            d = datetime.strptime(f_top, "%Y-%m-%d")
+            avisos.append(
+                f"{n_top} de los {len(abiertos)} ítems de punch abiertos con fecha "
+                f"comparten la MISMA fecha requerida ({d.strftime('%d-%m-%Y')}"
+                f"{' — el día del corte' if d.date() == hoy.date() else ''}): "
+                f"{' · '.join(f'{c} {k}' for k, c in sorted(cats.items()))}. "
+                f"Es un recompromiso en bloque, no avance: el atraso baja sin que se "
+                f"haya cerrado nada y vuelve a subir cuando esa fecha pase")
     return items
 
 
