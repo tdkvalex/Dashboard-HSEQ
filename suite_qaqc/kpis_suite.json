@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-23 18:29",
+ "generado": "2026-11-30 13:34",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -150,14 +150,14 @@
     "cliente": 202,
     "obra": true,
     "total": 254,
-    "cerradas": 252,
-    "abiertas": 2,
-    "atrasadas": 2,
-    "pctCierre": 99.2,
+    "cerradas": 253,
+    "abiertas": 1,
+    "atrasadas": 1,
+    "pctCierre": 99.6,
     "internas": 52,
     "externas": 202,
     "subcontrato": 0,
-    "abiertasCliente": 2,
+    "abiertasCliente": 1,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 5818.3,
@@ -288,16 +288,16 @@
    "activo": true,
    "proyectos": 3,
    "total": 514,
-   "cerradas": 494,
-   "abiertas": 20,
-   "pctCierre": 96.1,
+   "cerradas": 495,
+   "abiertas": 19,
+   "pctCierre": 96.3,
    "costo": 10630.5,
    "medianaCierre": 31,
    "conOficina": 522,
    "atrasoCalculable": true,
-   "atrasadas": 20,
+   "atrasadas": 19,
    "plazoRespuesta": 10,
-   "corte": "23-11-2026"
+   "corte": "30-11-2026"
   }
  }
 }

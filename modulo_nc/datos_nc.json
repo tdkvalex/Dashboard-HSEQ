@@ -4,10 +4,10 @@
   "nombre": "No Conformidades",
   "descripcion": "Hallazgos de calidad y su corrección",
   "cliente": "Besalco Montajes",
-  "hoy": "23-11-2026",
-  "corte": "2026-11-23",
-  "corteTexto": "23-11-2026",
-  "generado": "2026-11-23 18:28",
+  "hoy": "30-11-2026",
+  "corte": "2026-11-30",
+  "corteTexto": "30-11-2026",
+  "generado": "2026-11-30 13:31",
   "fuente": "Data_NCR.xlsx"
  },
  "orden": [
@@ -676,8 +676,8 @@
     }
    },
    "semana": {
-    "desde": "16-11-2026",
-    "hasta": "22-11-2026",
+    "desde": "23-11-2026",
+    "hasta": "29-11-2026",
     "total": 0,
     "internas": 0,
     "externas": 0,
@@ -694,23 +694,10 @@
     "tendencia": [
      {
       "etiqueta": "5 semanas o más",
-      "desde": "28-09",
-      "hasta": "18-10",
+      "desde": "05-10",
+      "hasta": "25-10",
       "semanas": 3,
       "acumulada": true,
-      "total": 0,
-      "internas": 0,
-      "externas": 0,
-      "cliente": 0,
-      "subcontrato": 0,
-      "abiertas": 0
-     },
-     {
-      "etiqueta": "Hace 4 semanas",
-      "desde": "19-10",
-      "hasta": "25-10",
-      "semanas": 1,
-      "acumulada": false,
       "total": 1,
       "internas": 1,
       "externas": 0,
@@ -719,7 +706,7 @@
       "abiertas": 1
      },
      {
-      "etiqueta": "Hace 3 semanas",
+      "etiqueta": "Hace 4 semanas",
       "desde": "26-10",
       "hasta": "01-11",
       "semanas": 1,
@@ -732,7 +719,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Hace 2 semanas",
+      "etiqueta": "Hace 3 semanas",
       "desde": "02-11",
       "hasta": "08-11",
       "semanas": 1,
@@ -745,7 +732,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Semana anterior",
+      "etiqueta": "Hace 2 semanas",
       "desde": "09-11",
       "hasta": "15-11",
       "semanas": 1,
@@ -758,9 +745,22 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Última semana",
+      "etiqueta": "Semana anterior",
       "desde": "16-11",
       "hasta": "22-11",
+      "semanas": 1,
+      "acumulada": false,
+      "total": 0,
+      "internas": 0,
+      "externas": 0,
+      "cliente": 0,
+      "subcontrato": 0,
+      "abiertas": 0
+     },
+     {
+      "etiqueta": "Última semana",
+      "desde": "23-11",
+      "hasta": "29-11",
       "semanas": 1,
       "acumulada": false,
       "total": 0,
@@ -995,15 +995,15 @@
    "obra": true,
    "resumen": {
     "total": 254,
-    "cerradas": 252,
-    "abiertas": 2,
-    "atrasadas": 2,
-    "pctCierre": 99.2,
+    "cerradas": 253,
+    "abiertas": 1,
+    "atrasadas": 1,
+    "pctCierre": 99.6,
     "internas": 52,
     "externas": 202,
     "cliente": 202,
     "subcontrato": 0,
-    "abiertasCliente": 2,
+    "abiertasCliente": 1,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 5818.3,
@@ -1015,15 +1015,15 @@
    "porTipo": {
     "No Conformidad": {
      "total": 171,
-     "cerradas": 169,
-     "abiertas": 2,
-     "atrasadas": 2,
-     "pctCierre": 98.8,
+     "cerradas": 170,
+     "abiertas": 1,
+     "atrasadas": 1,
+     "pctCierre": 99.4,
      "internas": 49,
      "externas": 122,
      "cliente": 122,
      "subcontrato": 0,
-     "abiertasCliente": 2,
+     "abiertasCliente": 1,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 5393.7,
@@ -1093,20 +1093,20 @@
     },
     "Externa": {
      "total": 202,
-     "cerradas": 200,
-     "abiertas": 2,
-     "atrasadas": 2,
-     "pctCierre": 99.0,
+     "cerradas": 201,
+     "abiertas": 1,
+     "atrasadas": 1,
+     "pctCierre": 99.5,
      "internas": 0,
      "externas": 202,
      "cliente": 202,
      "subcontrato": 0,
-     "abiertasCliente": 2,
+     "abiertasCliente": 1,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 5793.3,
      "conCosto": 113,
-     "medianaCierre": 22,
+     "medianaCierre": 23,
      "promedioCierre": 37,
      "maxCierre": 187
     }
@@ -1133,20 +1133,20 @@
     },
     "Externa Cliente": {
      "total": 202,
-     "cerradas": 200,
-     "abiertas": 2,
-     "atrasadas": 2,
-     "pctCierre": 99.0,
+     "cerradas": 201,
+     "abiertas": 1,
+     "atrasadas": 1,
+     "pctCierre": 99.5,
      "internas": 0,
      "externas": 202,
      "cliente": 202,
      "subcontrato": 0,
-     "abiertasCliente": 2,
+     "abiertasCliente": 1,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 5793.3,
      "conCosto": 113,
-     "medianaCierre": 22,
+     "medianaCierre": 23,
      "promedioCierre": 37,
      "maxCierre": 187
     }
@@ -1212,21 +1212,21 @@
     },
     "CALIDAD": {
      "total": 27,
-     "cerradas": 26,
-     "abiertas": 1,
-     "atrasadas": 1,
-     "pctCierre": 96.3,
+     "cerradas": 27,
+     "abiertas": 0,
+     "atrasadas": 0,
+     "pctCierre": 100.0,
      "internas": 0,
      "externas": 27,
      "cliente": 27,
      "subcontrato": 0,
-     "abiertasCliente": 1,
+     "abiertasCliente": 0,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 4000.0,
      "conCosto": 10,
      "medianaCierre": 23,
-     "promedioCierre": 32,
+     "promedioCierre": 33,
      "maxCierre": 155
     },
     "PIPING": {
@@ -1383,11 +1383,11 @@
     }
    },
    "porEstatus": {
-    "Listo para revisión": 2
+    "Listo para revisión": 1
    },
    "antiguedad": {
     "1-30 días": 0,
-    "31-90 días": 1,
+    "31-90 días": 0,
     "91-180 días": 1,
     "181-365 días": 0,
     "Más de un año": 0
@@ -1437,27 +1437,27 @@
     },
     "trimestre": {
      "total": 6,
-     "cerradas": 5,
-     "abiertas": 1,
-     "atrasadas": 1,
-     "pctCierre": 83.3,
+     "cerradas": 6,
+     "abiertas": 0,
+     "atrasadas": 0,
+     "pctCierre": 100.0,
      "internas": 0,
      "externas": 6,
      "cliente": 6,
      "subcontrato": 0,
-     "abiertasCliente": 1,
+     "abiertasCliente": 0,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 0,
      "conCosto": 0,
      "medianaCierre": 6,
-     "promedioCierre": 7,
-     "maxCierre": 13
+     "promedioCierre": 16,
+     "maxCierre": 61
     }
    },
    "semana": {
-    "desde": "16-11-2026",
-    "hasta": "22-11-2026",
+    "desde": "23-11-2026",
+    "hasta": "29-11-2026",
     "total": 0,
     "internas": 0,
     "externas": 0,
@@ -1474,32 +1474,19 @@
     "tendencia": [
      {
       "etiqueta": "5 semanas o más",
-      "desde": "28-09",
-      "hasta": "18-10",
+      "desde": "05-10",
+      "hasta": "25-10",
       "semanas": 3,
       "acumulada": true,
-      "total": 2,
+      "total": 1,
       "internas": 0,
-      "externas": 2,
-      "cliente": 2,
+      "externas": 1,
+      "cliente": 1,
       "subcontrato": 0,
       "abiertas": 0
      },
      {
       "etiqueta": "Hace 4 semanas",
-      "desde": "19-10",
-      "hasta": "25-10",
-      "semanas": 1,
-      "acumulada": false,
-      "total": 0,
-      "internas": 0,
-      "externas": 0,
-      "cliente": 0,
-      "subcontrato": 0,
-      "abiertas": 0
-     },
-     {
-      "etiqueta": "Hace 3 semanas",
       "desde": "26-10",
       "hasta": "01-11",
       "semanas": 1,
@@ -1512,7 +1499,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Hace 2 semanas",
+      "etiqueta": "Hace 3 semanas",
       "desde": "02-11",
       "hasta": "08-11",
       "semanas": 1,
@@ -1525,7 +1512,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Semana anterior",
+      "etiqueta": "Hace 2 semanas",
       "desde": "09-11",
       "hasta": "15-11",
       "semanas": 1,
@@ -1538,9 +1525,22 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Última semana",
+      "etiqueta": "Semana anterior",
       "desde": "16-11",
       "hasta": "22-11",
+      "semanas": 1,
+      "acumulada": false,
+      "total": 0,
+      "internas": 0,
+      "externas": 0,
+      "cliente": 0,
+      "subcontrato": 0,
+      "abiertas": 0
+     },
+     {
+      "etiqueta": "Última semana",
+      "desde": "23-11",
+      "hasta": "29-11",
       "semanas": 1,
       "acumulada": false,
       "total": 0,
@@ -2298,8 +2298,8 @@
     "Pendiente": 2
    },
    "antiguedad": {
-    "1-30 días": 2,
-    "31-90 días": 4,
+    "1-30 días": 0,
+    "31-90 días": 6,
     "91-180 días": 1,
     "181-365 días": 9,
     "Más de un año": 1
@@ -2330,16 +2330,16 @@
      "maxCierre": null
     },
     "mes": {
-     "total": 2,
+     "total": 0,
      "cerradas": 0,
-     "abiertas": 2,
-     "atrasadas": 2,
+     "abiertas": 0,
+     "atrasadas": 0,
      "pctCierre": 0.0,
      "internas": 0,
-     "externas": 2,
-     "cliente": 2,
+     "externas": 0,
+     "cliente": 0,
      "subcontrato": 0,
-     "abiertasCliente": 2,
+     "abiertasCliente": 0,
      "abiertasSubcontrato": 0,
      "abiertasInternas": 0,
      "costo": 0,
@@ -2369,8 +2369,8 @@
     }
    },
    "semana": {
-    "desde": "16-11-2026",
-    "hasta": "22-11-2026",
+    "desde": "23-11-2026",
+    "hasta": "29-11-2026",
     "total": 0,
     "internas": 0,
     "externas": 0,
@@ -2387,23 +2387,10 @@
     "tendencia": [
      {
       "etiqueta": "5 semanas o más",
-      "desde": "28-09",
-      "hasta": "18-10",
+      "desde": "05-10",
+      "hasta": "25-10",
       "semanas": 3,
       "acumulada": true,
-      "total": 0,
-      "internas": 0,
-      "externas": 0,
-      "cliente": 0,
-      "subcontrato": 0,
-      "abiertas": 0
-     },
-     {
-      "etiqueta": "Hace 4 semanas",
-      "desde": "19-10",
-      "hasta": "25-10",
-      "semanas": 1,
-      "acumulada": false,
       "total": 2,
       "internas": 0,
       "externas": 2,
@@ -2412,7 +2399,7 @@
       "abiertas": 2
      },
      {
-      "etiqueta": "Hace 3 semanas",
+      "etiqueta": "Hace 4 semanas",
       "desde": "26-10",
       "hasta": "01-11",
       "semanas": 1,
@@ -2425,7 +2412,7 @@
       "abiertas": 2
      },
      {
-      "etiqueta": "Hace 2 semanas",
+      "etiqueta": "Hace 3 semanas",
       "desde": "02-11",
       "hasta": "08-11",
       "semanas": 1,
@@ -2438,7 +2425,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Semana anterior",
+      "etiqueta": "Hace 2 semanas",
       "desde": "09-11",
       "hasta": "15-11",
       "semanas": 1,
@@ -2451,9 +2438,22 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Última semana",
+      "etiqueta": "Semana anterior",
       "desde": "16-11",
       "hasta": "22-11",
+      "semanas": 1,
+      "acumulada": false,
+      "total": 0,
+      "internas": 0,
+      "externas": 0,
+      "cliente": 0,
+      "subcontrato": 0,
+      "abiertas": 0
+     },
+     {
+      "etiqueta": "Última semana",
+      "desde": "23-11",
+      "hasta": "29-11",
       "semanas": 1,
       "acumulada": false,
       "total": 0,
@@ -2905,8 +2905,8 @@
     }
    },
    "semana": {
-    "desde": "16-11-2026",
-    "hasta": "22-11-2026",
+    "desde": "23-11-2026",
+    "hasta": "29-11-2026",
     "total": 0,
     "internas": 0,
     "externas": 0,
@@ -2923,8 +2923,8 @@
     "tendencia": [
      {
       "etiqueta": "5 semanas o más",
-      "desde": "28-09",
-      "hasta": "18-10",
+      "desde": "05-10",
+      "hasta": "25-10",
       "semanas": 3,
       "acumulada": true,
       "total": 0,
@@ -2936,19 +2936,6 @@
      },
      {
       "etiqueta": "Hace 4 semanas",
-      "desde": "19-10",
-      "hasta": "25-10",
-      "semanas": 1,
-      "acumulada": false,
-      "total": 0,
-      "internas": 0,
-      "externas": 0,
-      "cliente": 0,
-      "subcontrato": 0,
-      "abiertas": 0
-     },
-     {
-      "etiqueta": "Hace 3 semanas",
       "desde": "26-10",
       "hasta": "01-11",
       "semanas": 1,
@@ -2961,7 +2948,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Hace 2 semanas",
+      "etiqueta": "Hace 3 semanas",
       "desde": "02-11",
       "hasta": "08-11",
       "semanas": 1,
@@ -2974,7 +2961,7 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Semana anterior",
+      "etiqueta": "Hace 2 semanas",
       "desde": "09-11",
       "hasta": "15-11",
       "semanas": 1,
@@ -2987,9 +2974,22 @@
       "abiertas": 0
      },
      {
-      "etiqueta": "Última semana",
+      "etiqueta": "Semana anterior",
       "desde": "16-11",
       "hasta": "22-11",
+      "semanas": 1,
+      "acumulada": false,
+      "total": 0,
+      "internas": 0,
+      "externas": 0,
+      "cliente": 0,
+      "subcontrato": 0,
+      "abiertas": 0
+     },
+     {
+      "etiqueta": "Última semana",
+      "desde": "23-11",
+      "hasta": "29-11",
       "semanas": 1,
       "acumulada": false,
       "total": 0,
@@ -3046,15 +3046,15 @@
  "global": {
   "resumen": {
    "total": 522,
-   "cerradas": 502,
-   "abiertas": 20,
-   "atrasadas": 20,
-   "pctCierre": 96.2,
+   "cerradas": 503,
+   "abiertas": 19,
+   "atrasadas": 19,
+   "pctCierre": 96.4,
    "internas": 161,
    "externas": 352,
    "cliente": 304,
    "subcontrato": 48,
-   "abiertasCliente": 18,
+   "abiertasCliente": 17,
    "abiertasSubcontrato": 0,
    "abiertasInternas": 2,
    "costo": 10630.5,
@@ -3066,15 +3066,15 @@
   "porTipo": {
    "No Conformidad": {
     "total": 334,
-    "cerradas": 317,
-    "abiertas": 17,
-    "atrasadas": 17,
-    "pctCierre": 94.9,
+    "cerradas": 318,
+    "abiertas": 16,
+    "atrasadas": 16,
+    "pctCierre": 95.2,
     "internas": 133,
     "externas": 193,
     "cliente": 187,
     "subcontrato": 6,
-    "abiertasCliente": 15,
+    "abiertasCliente": 14,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 2,
     "costo": 7156.4,
@@ -3163,15 +3163,15 @@
    },
    "Externa": {
     "total": 352,
-    "cerradas": 334,
-    "abiertas": 18,
-    "atrasadas": 18,
-    "pctCierre": 94.9,
+    "cerradas": 335,
+    "abiertas": 17,
+    "atrasadas": 17,
+    "pctCierre": 95.2,
     "internas": 0,
     "externas": 352,
     "cliente": 304,
     "subcontrato": 48,
-    "abiertasCliente": 18,
+    "abiertasCliente": 17,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 9260.4,
@@ -3222,15 +3222,15 @@
    },
    "Externa Cliente": {
     "total": 304,
-    "cerradas": 286,
-    "abiertas": 18,
-    "atrasadas": 18,
-    "pctCierre": 94.1,
+    "cerradas": 287,
+    "abiertas": 17,
+    "atrasadas": 17,
+    "pctCierre": 94.4,
     "internas": 0,
     "externas": 304,
     "cliente": 304,
     "subcontrato": 0,
-    "abiertasCliente": 18,
+    "abiertasCliente": 17,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 6053.3,
@@ -3339,21 +3339,21 @@
    },
    "CALIDAD": {
     "total": 35,
-    "cerradas": 34,
-    "abiertas": 1,
-    "atrasadas": 1,
-    "pctCierre": 97.1,
+    "cerradas": 35,
+    "abiertas": 0,
+    "atrasadas": 0,
+    "pctCierre": 100.0,
     "internas": 4,
     "externas": 31,
     "cliente": 31,
     "subcontrato": 0,
-    "abiertasCliente": 1,
+    "abiertasCliente": 0,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 4000.0,
     "conCosto": 16,
     "medianaCierre": 23,
-    "promedioCierre": 34,
+    "promedioCierre": 35,
     "maxCierre": 155
    },
    "PIPING": {
@@ -3776,14 +3776,14 @@
    }
   },
   "porEstatus": {
-   "Listo para revisión": 13,
+   "Listo para revisión": 12,
    "Iniciado": 2,
    "Observada": 3,
    "Pendiente": 2
   },
   "antiguedad": {
-   "1-30 días": 2,
-   "31-90 días": 6,
+   "1-30 días": 0,
+   "31-90 días": 7,
    "91-180 días": 2,
    "181-365 días": 9,
    "Más de un año": 1
@@ -3815,16 +3815,16 @@
     "maxCierre": null
    },
    "mes": {
-    "total": 3,
+    "total": 1,
     "cerradas": 1,
-    "abiertas": 2,
-    "atrasadas": 2,
-    "pctCierre": 33.3,
+    "abiertas": 0,
+    "atrasadas": 0,
+    "pctCierre": 100.0,
     "internas": 1,
-    "externas": 2,
-    "cliente": 2,
+    "externas": 0,
+    "cliente": 0,
     "subcontrato": 0,
-    "abiertasCliente": 2,
+    "abiertasCliente": 0,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 2.2,
@@ -3835,27 +3835,27 @@
    },
    "trimestre": {
     "total": 20,
-    "cerradas": 12,
-    "abiertas": 8,
-    "atrasadas": 8,
-    "pctCierre": 60.0,
+    "cerradas": 13,
+    "abiertas": 7,
+    "atrasadas": 7,
+    "pctCierre": 65.0,
     "internas": 2,
     "externas": 18,
     "cliente": 18,
     "subcontrato": 0,
-    "abiertasCliente": 7,
+    "abiertasCliente": 6,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 1,
     "costo": 2.2,
     "conCosto": 1,
     "medianaCierre": 13,
-    "promedioCierre": 17,
-    "maxCierre": 35
+    "promedioCierre": 21,
+    "maxCierre": 61
    }
   },
   "semana": {
-   "desde": "16-11-2026",
-   "hasta": "22-11-2026",
+   "desde": "23-11-2026",
+   "hasta": "29-11-2026",
    "total": 0,
    "internas": 0,
    "externas": 0,
@@ -3872,32 +3872,19 @@
    "tendencia": [
     {
      "etiqueta": "5 semanas o más",
-     "desde": "28-09",
-     "hasta": "18-10",
+     "desde": "05-10",
+     "hasta": "25-10",
      "semanas": 3,
      "acumulada": true,
-     "total": 2,
-     "internas": 0,
-     "externas": 2,
-     "cliente": 2,
-     "subcontrato": 0,
-     "abiertas": 0
-    },
-    {
-     "etiqueta": "Hace 4 semanas",
-     "desde": "19-10",
-     "hasta": "25-10",
-     "semanas": 1,
-     "acumulada": false,
-     "total": 3,
+     "total": 4,
      "internas": 1,
-     "externas": 2,
-     "cliente": 2,
+     "externas": 3,
+     "cliente": 3,
      "subcontrato": 0,
      "abiertas": 3
     },
     {
-     "etiqueta": "Hace 3 semanas",
+     "etiqueta": "Hace 4 semanas",
      "desde": "26-10",
      "hasta": "01-11",
      "semanas": 1,
@@ -3910,7 +3897,7 @@
      "abiertas": 2
     },
     {
-     "etiqueta": "Hace 2 semanas",
+     "etiqueta": "Hace 3 semanas",
      "desde": "02-11",
      "hasta": "08-11",
      "semanas": 1,
@@ -3923,7 +3910,7 @@
      "abiertas": 0
     },
     {
-     "etiqueta": "Semana anterior",
+     "etiqueta": "Hace 2 semanas",
      "desde": "09-11",
      "hasta": "15-11",
      "semanas": 1,
@@ -3936,9 +3923,22 @@
      "abiertas": 0
     },
     {
-     "etiqueta": "Última semana",
+     "etiqueta": "Semana anterior",
      "desde": "16-11",
      "hasta": "22-11",
+     "semanas": 1,
+     "acumulada": false,
+     "total": 0,
+     "internas": 0,
+     "externas": 0,
+     "cliente": 0,
+     "subcontrato": 0,
+     "abiertas": 0
+    },
+    {
+     "etiqueta": "Última semana",
+     "desde": "23-11",
+     "hasta": "29-11",
      "semanas": 1,
      "acumulada": false,
      "total": 0,
@@ -4273,15 +4273,15 @@
  "obra": {
   "resumen": {
    "total": 514,
-   "cerradas": 494,
-   "abiertas": 20,
-   "atrasadas": 20,
-   "pctCierre": 96.1,
+   "cerradas": 495,
+   "abiertas": 19,
+   "atrasadas": 19,
+   "pctCierre": 96.3,
    "internas": 161,
    "externas": 352,
    "cliente": 304,
    "subcontrato": 48,
-   "abiertasCliente": 18,
+   "abiertasCliente": 17,
    "abiertasSubcontrato": 0,
    "abiertasInternas": 2,
    "costo": 10630.5,
@@ -4293,15 +4293,15 @@
   "porTipo": {
    "No Conformidad": {
     "total": 326,
-    "cerradas": 309,
-    "abiertas": 17,
-    "atrasadas": 17,
-    "pctCierre": 94.8,
+    "cerradas": 310,
+    "abiertas": 16,
+    "atrasadas": 16,
+    "pctCierre": 95.1,
     "internas": 133,
     "externas": 193,
     "cliente": 187,
     "subcontrato": 6,
-    "abiertasCliente": 15,
+    "abiertasCliente": 14,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 2,
     "costo": 7156.4,
@@ -4390,15 +4390,15 @@
    },
    "Externa": {
     "total": 352,
-    "cerradas": 334,
-    "abiertas": 18,
-    "atrasadas": 18,
-    "pctCierre": 94.9,
+    "cerradas": 335,
+    "abiertas": 17,
+    "atrasadas": 17,
+    "pctCierre": 95.2,
     "internas": 0,
     "externas": 352,
     "cliente": 304,
     "subcontrato": 48,
-    "abiertasCliente": 18,
+    "abiertasCliente": 17,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 9260.4,
@@ -4449,15 +4449,15 @@
    },
    "Externa Cliente": {
     "total": 304,
-    "cerradas": 286,
-    "abiertas": 18,
-    "atrasadas": 18,
-    "pctCierre": 94.1,
+    "cerradas": 287,
+    "abiertas": 17,
+    "atrasadas": 17,
+    "pctCierre": 94.4,
     "internas": 0,
     "externas": 304,
     "cliente": 304,
     "subcontrato": 0,
-    "abiertasCliente": 18,
+    "abiertasCliente": 17,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 6053.3,
@@ -4566,21 +4566,21 @@
    },
    "CALIDAD": {
     "total": 35,
-    "cerradas": 34,
-    "abiertas": 1,
-    "atrasadas": 1,
-    "pctCierre": 97.1,
+    "cerradas": 35,
+    "abiertas": 0,
+    "atrasadas": 0,
+    "pctCierre": 100.0,
     "internas": 4,
     "externas": 31,
     "cliente": 31,
     "subcontrato": 0,
-    "abiertasCliente": 1,
+    "abiertasCliente": 0,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 4000.0,
     "conCosto": 16,
     "medianaCierre": 23,
-    "promedioCierre": 34,
+    "promedioCierre": 35,
     "maxCierre": 155
    },
    "PIPING": {
@@ -4984,14 +4984,14 @@
    }
   },
   "porEstatus": {
-   "Listo para revisión": 13,
+   "Listo para revisión": 12,
    "Iniciado": 2,
    "Observada": 3,
    "Pendiente": 2
   },
   "antiguedad": {
-   "1-30 días": 2,
-   "31-90 días": 6,
+   "1-30 días": 0,
+   "31-90 días": 7,
    "91-180 días": 2,
    "181-365 días": 9,
    "Más de un año": 1
@@ -5022,16 +5022,16 @@
     "maxCierre": null
    },
    "mes": {
-    "total": 3,
+    "total": 1,
     "cerradas": 1,
-    "abiertas": 2,
-    "atrasadas": 2,
-    "pctCierre": 33.3,
+    "abiertas": 0,
+    "atrasadas": 0,
+    "pctCierre": 100.0,
     "internas": 1,
-    "externas": 2,
-    "cliente": 2,
+    "externas": 0,
+    "cliente": 0,
     "subcontrato": 0,
-    "abiertasCliente": 2,
+    "abiertasCliente": 0,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 2.2,
@@ -5042,27 +5042,27 @@
    },
    "trimestre": {
     "total": 20,
-    "cerradas": 12,
-    "abiertas": 8,
-    "atrasadas": 8,
-    "pctCierre": 60.0,
+    "cerradas": 13,
+    "abiertas": 7,
+    "atrasadas": 7,
+    "pctCierre": 65.0,
     "internas": 2,
     "externas": 18,
     "cliente": 18,
     "subcontrato": 0,
-    "abiertasCliente": 7,
+    "abiertasCliente": 6,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 1,
     "costo": 2.2,
     "conCosto": 1,
     "medianaCierre": 13,
-    "promedioCierre": 17,
-    "maxCierre": 35
+    "promedioCierre": 21,
+    "maxCierre": 61
    }
   },
   "semana": {
-   "desde": "16-11-2026",
-   "hasta": "22-11-2026",
+   "desde": "23-11-2026",
+   "hasta": "29-11-2026",
    "total": 0,
    "internas": 0,
    "externas": 0,
@@ -5079,32 +5079,19 @@
    "tendencia": [
     {
      "etiqueta": "5 semanas o más",
-     "desde": "28-09",
-     "hasta": "18-10",
+     "desde": "05-10",
+     "hasta": "25-10",
      "semanas": 3,
      "acumulada": true,
-     "total": 2,
-     "internas": 0,
-     "externas": 2,
-     "cliente": 2,
-     "subcontrato": 0,
-     "abiertas": 0
-    },
-    {
-     "etiqueta": "Hace 4 semanas",
-     "desde": "19-10",
-     "hasta": "25-10",
-     "semanas": 1,
-     "acumulada": false,
-     "total": 3,
+     "total": 4,
      "internas": 1,
-     "externas": 2,
-     "cliente": 2,
+     "externas": 3,
+     "cliente": 3,
      "subcontrato": 0,
      "abiertas": 3
     },
     {
-     "etiqueta": "Hace 3 semanas",
+     "etiqueta": "Hace 4 semanas",
      "desde": "26-10",
      "hasta": "01-11",
      "semanas": 1,
@@ -5117,7 +5104,7 @@
      "abiertas": 2
     },
     {
-     "etiqueta": "Hace 2 semanas",
+     "etiqueta": "Hace 3 semanas",
      "desde": "02-11",
      "hasta": "08-11",
      "semanas": 1,
@@ -5130,7 +5117,7 @@
      "abiertas": 0
     },
     {
-     "etiqueta": "Semana anterior",
+     "etiqueta": "Hace 2 semanas",
      "desde": "09-11",
      "hasta": "15-11",
      "semanas": 1,
@@ -5143,9 +5130,22 @@
      "abiertas": 0
     },
     {
-     "etiqueta": "Última semana",
+     "etiqueta": "Semana anterior",
      "desde": "16-11",
      "hasta": "22-11",
+     "semanas": 1,
+     "acumulada": false,
+     "total": 0,
+     "internas": 0,
+     "externas": 0,
+     "cliente": 0,
+     "subcontrato": 0,
+     "abiertas": 0
+    },
+    {
+     "etiqueta": "Última semana",
+     "desde": "23-11",
+     "hasta": "29-11",
      "semanas": 1,
      "acumulada": false,
      "total": 0,
@@ -5527,9 +5527,9 @@
    "titulo": "Inspección grout de los recesos de las celdas columnas",
    "estatus": "Listo para revisión",
    "creada": "16-10-2025",
-   "dias": 403,
+   "dias": 410,
    "atrasada": true,
-   "diasAtraso": 393,
+   "diasAtraso": 400,
    "costo": null
   },
   {
@@ -5544,9 +5544,9 @@
    "titulo": "Tolerancia transversal en chutes de descarga harneros",
    "estatus": "Listo para revisión",
    "creada": "17-12-2025",
-   "dias": 341,
+   "dias": 348,
    "atrasada": true,
-   "diasAtraso": 331,
+   "diasAtraso": 338,
    "costo": null
   },
   {
@@ -5561,9 +5561,9 @@
    "titulo": "Perforaciones faltantes en estructura soporte chutes descarga 2500-CH-004/005/006",
    "estatus": "Observada",
    "creada": "15-01-2026",
-   "dias": 312,
+   "dias": 319,
    "atrasada": true,
-   "diasAtraso": 302,
+   "diasAtraso": 309,
    "costo": null
   },
   {
@@ -5578,9 +5578,9 @@
    "titulo": "FISURACIÓN DE RADIER CELDAS COLUMNAS Y VIGA FOSO REMOLIENDA",
    "estatus": "Listo para revisión",
    "creada": "15-01-2026",
-   "dias": 312,
+   "dias": 319,
    "atrasada": true,
-   "diasAtraso": 302,
+   "diasAtraso": 309,
    "costo": null
   },
   {
@@ -5595,9 +5595,9 @@
    "titulo": "Interferencia línea de cañería en Planta Floculante (3612-VP-001)",
    "estatus": "Listo para revisión",
    "creada": "05-02-2026",
-   "dias": 291,
+   "dias": 298,
    "atrasada": true,
-   "diasAtraso": 281,
+   "diasAtraso": 288,
    "costo": null
   },
   {
@@ -5612,9 +5612,9 @@
    "titulo": "Interferencia estructura con red de incendio planta POI",
    "estatus": "Listo para revisión",
    "creada": "06-03-2026",
-   "dias": 262,
+   "dias": 269,
    "atrasada": true,
-   "diasAtraso": 252,
+   "diasAtraso": 259,
    "costo": null
   },
   {
@@ -5629,9 +5629,9 @@
    "titulo": "NIVELACIÓN DE LAS PLACAS BASE DE LOS CHANCADORES SECUNDARIO, TERCIARIO #1 Y TERCIARIO #2 HP500",
    "estatus": "Listo para revisión",
    "creada": "10-03-2026",
-   "dias": 258,
+   "dias": 265,
    "atrasada": true,
-   "diasAtraso": 248,
+   "diasAtraso": 255,
    "costo": null
   },
   {
@@ -5646,9 +5646,9 @@
    "titulo": "DESCARGAS DE TUBERÍAS CELDAS DE FLOTACIÓN A CANALETAS DE CONDUCCIÓN",
    "estatus": "Listo para revisión",
    "creada": "10-03-2026",
-   "dias": 258,
+   "dias": 265,
    "atrasada": true,
-   "diasAtraso": 248,
+   "diasAtraso": 255,
    "costo": null
   },
   {
@@ -5663,9 +5663,9 @@
    "titulo": "Condicioón fundación de riel grúa portal molienda",
    "estatus": "Pendiente",
    "creada": "09-04-2026",
-   "dias": 228,
+   "dias": 235,
    "atrasada": true,
-   "diasAtraso": 218,
+   "diasAtraso": 225,
    "costo": null
   },
   {
@@ -5680,9 +5680,9 @@
    "titulo": "Incumplimiento en requisito para ejecución de soldadura por extrusión HDPE",
    "estatus": "Iniciado",
    "creada": "25-05-2026",
-   "dias": 182,
+   "dias": 189,
    "atrasada": true,
-   "diasAtraso": 172,
+   "diasAtraso": 179,
    "costo": null
   },
   {
@@ -5697,9 +5697,9 @@
    "titulo": "Geomembrana presenta sectores en los vértices y cambios de pendiente sin apoyo sobre el sustrato, permaneciendo suspendida (\"en el aire\"), y se verifi",
    "estatus": "Listo para revisión",
    "creada": "30-06-2026",
-   "dias": 146,
+   "dias": 153,
    "atrasada": true,
-   "diasAtraso": 136,
+   "diasAtraso": 143,
    "costo": null
   },
   {
@@ -5714,9 +5714,9 @@
    "titulo": "Desviación respecto a la ingeniería en uniones vitaulic del área molienda.",
    "estatus": "Observada",
    "creada": "31-07-2026",
-   "dias": 115,
+   "dias": 122,
    "atrasada": true,
-   "diasAtraso": 105,
+   "diasAtraso": 112,
    "costo": null
   },
   {
@@ -5731,9 +5731,9 @@
    "titulo": "Perdida de torque en pernos",
    "estatus": "Listo para revisión",
    "creada": "01-09-2026",
-   "dias": 83,
+   "dias": 90,
    "atrasada": true,
-   "diasAtraso": 73,
+   "diasAtraso": 80,
    "costo": null
   },
   {
@@ -5748,26 +5748,9 @@
    "titulo": "Desviación en línea de succión de las bombas 4310-PU-001/002",
    "estatus": "Observada",
    "creada": "01-09-2026",
-   "dias": 83,
+   "dias": 90,
    "atrasada": true,
-   "diasAtraso": 73,
-   "costo": null
-  },
-  {
-   "proy": "TALABRE",
-   "proyNombre": "Talabre",
-   "n": "253",
-   "tipo": "No Conformidad",
-   "origen": "Externa",
-   "emision": "Externa Cliente",
-   "especialidad": "CALIDAD",
-   "responsable": "Mauricio Soto B.",
-   "titulo": "No se dispone de una planificación integrada del cierre que consolide los pendientes, responsables, prioridades y fechas comprometidas, considerando l",
-   "estatus": "Listo para revisión",
-   "creada": "23-09-2026",
-   "dias": 61,
-   "atrasada": true,
-   "diasAtraso": 51,
+   "diasAtraso": 80,
    "costo": null
   },
   {
@@ -5782,9 +5765,9 @@
    "titulo": "Desviación en plano As-Built",
    "estatus": "Pendiente",
    "creada": "21-10-2026",
-   "dias": 33,
+   "dias": 40,
    "atrasada": true,
-   "diasAtraso": 23,
+   "diasAtraso": 30,
    "costo": null
   },
   {
@@ -5799,9 +5782,9 @@
    "titulo": "Pruebas 2400-CV-001",
    "estatus": "Listo para revisión",
    "creada": "21-10-2026",
-   "dias": 33,
+   "dias": 40,
    "atrasada": true,
-   "diasAtraso": 23,
+   "diasAtraso": 30,
    "costo": null
   },
   {
@@ -5816,9 +5799,9 @@
    "titulo": "Inconsistencias en los registros de medición de resistencia de devanados de motores eléctricos",
    "estatus": "Iniciado",
    "creada": "23-10-2026",
-   "dias": 31,
+   "dias": 38,
    "atrasada": true,
-   "diasAtraso": 21,
+   "diasAtraso": 28,
    "costo": null
   },
   {
@@ -5833,9 +5816,9 @@
    "titulo": "Desviaciones de Precom en correas 2400-CV-003, 2400-CV-004 y 2100-CV-001",
    "estatus": "Listo para revisión",
    "creada": "27-10-2026",
-   "dias": 27,
+   "dias": 34,
    "atrasada": true,
-   "diasAtraso": 17,
+   "diasAtraso": 24,
    "costo": null
   },
   {
@@ -5850,9 +5833,9 @@
    "titulo": "Falta de conexionado de termistores y JOG en sala eléctrica 2700",
    "estatus": "Listo para revisión",
    "creada": "27-10-2026",
-   "dias": 27,
+   "dias": 34,
    "atrasada": true,
-   "diasAtraso": 17,
+   "diasAtraso": 24,
    "costo": null
   }
  ],
@@ -5860,32 +5843,27 @@
   {
    "nombre": "Sin asignar",
    "abiertas": 16,
-   "dias": 403
+   "dias": 410
   },
   {
    "nombre": "Renato Muñoz F.",
    "abiertas": 1,
-   "dias": 182
+   "dias": 189
   },
   {
    "nombre": "Mauricio Rocha A.",
    "abiertas": 1,
-   "dias": 146
-  },
-  {
-   "nombre": "Mauricio Soto B.",
-   "abiertas": 1,
-   "dias": 61
+   "dias": 153
   },
   {
    "nombre": "Luis Carrasco",
    "abiertas": 1,
-   "dias": 31
+   "dias": 38
   }
  ],
  "control": {
   "registros": 522,
-  "abiertas": 20,
+  "abiertas": 19,
   "plazoRespuesta": 10,
   "atrasoCalculable": true,
   "abiertasSinFechaEmision": 0,
