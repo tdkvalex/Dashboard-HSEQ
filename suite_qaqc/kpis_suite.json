@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30 13:34",
+ "generado": "2026-11-30 13:36",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -199,32 +199,32 @@
    },
    "qaqc": "MASA",
    "cierre": {
-    "corte": "23-11-2026",
+    "corte": "30-11-2026",
     "subs": 136,
     "cam": {
      "realizada": 136,
      "aplica": 136
     },
     "p1": {
-     "total": 2381,
-     "cerrados": 2317,
-     "abiertos": 64,
+     "total": 2403,
+     "cerrados": 2379,
+     "abiertos": 24,
      "tramite": 0,
-     "atrasados": 25
+     "atrasados": 11
     },
     "det": {
-     "total": 4397,
-     "cerrados": 3699,
-     "abiertos": 698,
+     "total": 4518,
+     "cerrados": 3865,
+     "abiertos": 653,
      "tramite": 0,
-     "atrasados": 123
+     "atrasados": 87
     },
     "carpeta": {
      "tipo": "estado",
-     "entregadas": 54,
+     "entregadas": 61,
      "total": 136
     },
-    "cierrePct": 97.3,
+    "cierrePct": 99,
     "sem": [
      "good",
      "Al día"
@@ -274,15 +274,15 @@
    "activo": true,
    "proyectos": 3,
    "subs": 449,
-   "detalles": 9672,
-   "cerrados": 8235,
-   "abiertos": 1437,
+   "detalles": 9793,
+   "cerrados": 8401,
+   "abiertos": 1392,
    "tramite": 0,
-   "atrasados": 473,
-   "p1Total": 4614,
-   "p1Cerrados": 4319,
+   "atrasados": 437,
+   "p1Total": 4636,
+   "p1Cerrados": 4381,
    "p1Tramite": 0,
-   "p1Atrasados": 235
+   "p1Atrasados": 221
   },
   "noConformidades": {
    "activo": true,

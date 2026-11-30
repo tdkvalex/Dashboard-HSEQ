@@ -1,8 +1,8 @@
 {
  "meta": {
-  "corte": "2026-11-23",
-  "corte_texto": "23-11-2026",
-  "generado": "2026-11-23 18:28"
+  "corte": "2026-11-30",
+  "corte_texto": "30-11-2026",
+  "generado": "2026-11-30 13:36"
  },
  "avisoDatos": "",
  "areas": [
@@ -65,34 +65,34 @@
  "ctop": {
   "global": {
    "total": 136,
-   "entregadas": 54,
-   "conRespuesta": 29,
-   "rev": 25,
-   "obs": 1,
-   "rech": 28,
+   "entregadas": 61,
+   "conRespuesta": 31,
+   "rev": 30,
+   "obs": 2,
+   "rech": 29,
    "aprob": 0,
-   "pend": 82
+   "pend": 75
   },
   "byArea": {
    "2000": {
     "total": 35,
-    "rev": 15,
+    "rev": 19,
     "obs": 0,
-    "rech": 17,
+    "rech": 16,
     "aprob": 0
    },
    "3000": {
     "total": 77,
-    "rev": 3,
+    "rev": 7,
     "obs": 0,
     "rech": 7,
     "aprob": 0
    },
    "4000": {
     "total": 22,
-    "rev": 7,
-    "obs": 1,
-    "rech": 4,
+    "rev": 4,
+    "obs": 2,
+    "rech": 6,
     "aprob": 0
    },
    "8000": {
@@ -182,7 +182,7 @@
    [
     "4000",
     "4000-4600-F01-F02 Movimiento de Tierras - Hormigón",
-    "En revisión"
+    "Rechazada"
    ],
    [
     "4000",
@@ -211,8 +211,18 @@
    ],
    [
     "2000",
+    "2000-2400-S05 Correa de Transporte 2400-CV-004",
+    "En revisión"
+   ],
+   [
+    "2000",
     "2000-2200-S01 Chancador Secundario",
     "Rechazada"
+   ],
+   [
+    "2000",
+    "2000-2400-S06 Correa de Transporte 2400-CV-005",
+    "En revisión"
    ],
    [
     "2000",
@@ -280,8 +290,18 @@
     "Rechazada"
    ],
    [
+    "2000",
+    "2000-2700-S01 Sala Eléctrica Área Chancado",
+    "En revisión"
+   ],
+   [
     "3000",
     "3000-3100-S03 Sistema para Derrames",
+    "En revisión"
+   ],
+   [
+    "3000",
+    "3000-3100-S05 Batería de Hidrociclones Molienda",
     "En revisión"
    ],
    [
@@ -291,12 +311,22 @@
    ],
    [
     "3000",
+    "3000-3200-S02 Transferencia Concentrado Rougher a 1 Cleaner",
+    "En revisión"
+   ],
+   [
+    "3000",
     "3000-3200-S04 Transferencia Concentrado Rougher – Scavenger a Remolienda",
     "Rechazada"
    ],
    [
     "3000",
     "3000-3200-S05 Transferencia Cola Rougher – Scavenger a Cajón de Transferencia Relave Final",
+    "En revisión"
+   ],
+   [
+    "3000",
+    "3000-3200-S07 Batería de Hidrociclones de Remolienda",
     "En revisión"
    ],
    [
@@ -316,6 +346,11 @@
    ],
    [
     "3000",
+    "3000-3200-S22 Sistema de Izamiento Flotación",
+    "En revisión"
+   ],
+   [
+    "3000",
     "3000-3300-S01 Transferencia Concentrado a Espesamiento",
     "Rechazada"
    ],
@@ -327,7 +362,7 @@
    [
     "4000",
     "4000-4100-S01 Piping y Drop Pipe Relaves",
-    "En revisión"
+    "Observada"
    ],
    [
     "4000",
@@ -342,7 +377,7 @@
    [
     "4000",
     "4000-4700-S02  NIOs y JB Área Relaves",
-    "En revisión"
+    "Rechazada"
    ],
    [
     "4000",
@@ -367,7 +402,7 @@
    [
     "2000",
     "2000-2700-S03 NIOs y JB Piscinas 3661, 3662 y Planta de Tratamiento de Agua Potable",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
@@ -378,70 +413,70 @@
  },
  "dt": {
   "global": {
-   "total": 4397,
-   "cerrados": 3699,
+   "total": 4518,
+   "cerrados": 3865,
    "tramite": 0,
-   "esperandoCliente": 95,
-   "abiertos": 698,
-   "vencidos": 123
+   "esperandoCliente": 89,
+   "abiertos": 653,
+   "vencidos": 87
   },
   "tipos": {
    "P1": {
-    "total": 2381,
-    "cerrados": 2317,
+    "total": 2403,
+    "cerrados": 2379,
     "tramite": 0,
-    "esperandoCliente": 20,
-    "abiertos": 64,
-    "vencidos": 25
+    "esperandoCliente": 9,
+    "abiertos": 24,
+    "vencidos": 11
    },
    "P2": {
-    "total": 1731,
-    "cerrados": 1326,
+    "total": 1814,
+    "cerrados": 1427,
     "tramite": 0,
-    "esperandoCliente": 72,
-    "abiertos": 405,
-    "vencidos": 71
+    "esperandoCliente": 66,
+    "abiertos": 387,
+    "vencidos": 49
    },
    "P3": {
-    "total": 242,
+    "total": 258,
     "cerrados": 27,
     "tramite": 0,
-    "esperandoCliente": 3,
-    "abiertos": 215,
+    "esperandoCliente": 13,
+    "abiertos": 231,
     "vencidos": 27
    }
   },
   "p1Esp": {
    "Piping": {
-    "total": 539,
-    "cerrados": 522,
+    "total": 549,
+    "cerrados": 546,
     "tramite": 0,
-    "esperandoCliente": 8,
-    "abiertos": 17,
+    "esperandoCliente": 0,
+    "abiertos": 3,
     "vencidos": 0
    },
    "Eléctrica": {
-    "total": 548,
-    "cerrados": 521,
+    "total": 550,
+    "cerrados": 538,
     "tramite": 0,
-    "esperandoCliente": 4,
-    "abiertos": 27,
-    "vencidos": 15
-   },
-   "Instrumentación y Control": {
-    "total": 483,
-    "cerrados": 467,
-    "tramite": 0,
-    "esperandoCliente": 8,
-    "abiertos": 16,
+    "esperandoCliente": 2,
+    "abiertos": 12,
     "vencidos": 10
    },
-   "Mecánica": {
-    "total": 570,
-    "cerrados": 566,
+   "Instrumentación y Control": {
+    "total": 486,
+    "cerrados": 484,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 4,
+    "esperandoCliente": 2,
+    "abiertos": 2,
+    "vencidos": 1
+   },
+   "Mecánica": {
+    "total": 576,
+    "cerrados": 570,
+    "tramite": 0,
+    "esperandoCliente": 5,
+    "abiertos": 6,
     "vencidos": 0
    },
    "Estructura": {
@@ -453,11 +488,11 @@
     "vencidos": 0
    },
    "Obras Civiles": {
-    "total": 72,
+    "total": 73,
     "cerrados": 72,
     "tramite": 0,
     "esperandoCliente": 0,
-    "abiertos": 0,
+    "abiertos": 1,
     "vencidos": 0
    }
   },
@@ -471,19 +506,19 @@
     "vencidos": 0
    },
    "3000": {
-    "total": 1260,
-    "cerrados": 1197,
+    "total": 1282,
+    "cerrados": 1258,
     "tramite": 0,
-    "esperandoCliente": 19,
-    "abiertos": 63,
-    "vencidos": 25
+    "esperandoCliente": 9,
+    "abiertos": 24,
+    "vencidos": 11
    },
    "4000": {
     "total": 452,
-    "cerrados": 451,
+    "cerrados": 452,
     "tramite": 0,
-    "esperandoCliente": 1,
-    "abiertos": 1,
+    "esperandoCliente": 0,
+    "abiertos": 0,
     "vencidos": 0
    },
    "8000": {
@@ -507,46 +542,46 @@
    "vals": [
     [
      0,
-     17,
+     3,
      0,
      0
     ],
     [
      0,
-     27,
+     12,
      0,
      0
     ],
     [
      0,
-     15,
+     2,
+     0,
+     0
+    ],
+    [
+     0,
+     6,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
      1,
-     0
-    ],
-    [
-     0,
-     4,
-     0,
-     0
-    ],
-    [
-     0,
-     0,
-     0,
-     0
-    ],
-    [
-     0,
-     0,
      0,
      0
     ]
    ]
   },
   "p1AbiertosPorOrigen": {
-   "Caminata 2 (100%)": 19,
-   "Caminata 1 (80%)": 14,
-   "Caminata Término Construcción": 31
+   "Caminata 2 (100%)": 12,
+   "Caminata 1 (80%)": 1,
+   "Caminata Término Construcción": 11
   }
  },
  "semaforo": {
@@ -568,22 +603,22 @@
   ]
  },
  "previo": {
-  "corte": "2026-11-09",
-  "corte_texto": "09-11-2026",
+  "corte": "2026-11-23",
+  "corte_texto": "23-11-2026",
   "cam80": 136,
   "cam100": 136,
   "subs": 136,
   "camProx": 0,
   "camProg": 0,
-  "topEntregadas": 49,
-  "topRev": 14,
+  "topEntregadas": 54,
+  "topRev": 25,
   "topObs": 1,
-  "topRech": 34,
+  "topRech": 28,
   "topAprob": 0,
-  "topConRespuesta": 35,
-  "p1Total": 2182,
-  "p1Cerrados": 2117,
-  "p1Abiertos": 65,
-  "p1Vencidos": 44
+  "topConRespuesta": 29,
+  "p1Total": 2381,
+  "p1Cerrados": 2317,
+  "p1Abiertos": 64,
+  "p1Vencidos": 25
  }
 }
