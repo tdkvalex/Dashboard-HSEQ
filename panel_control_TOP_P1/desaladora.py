@@ -510,6 +510,26 @@ def codigo(v, vacio):
     return t.split()[0] if t else vacio
 
 
+# Un área es cuatro dígitos y una letra: «8280A». Al corte 30-11-2026 el punch
+# trajo el MISMO sistema escrito también «8280-A SISTEMA SUBESTACIÓN
+# ALIMENATCIÓN EB2» —con guion y con dos erratas— junto a «8280A SISTEMA DE
+# SUBESTACIÓN ALIMENTACIÓN EB2». Sin unificar, el panel publicaba DOS áreas
+# donde hay una: 8280A con 28 P1 y una «8280-A» recién aparecida con 23, que se
+# lee como un área nueva del proyecto. El guion se quita; los códigos de
+# SUBSISTEMA no pasan por aquí, que sí llevan guiones legítimos (8280-ESC-201).
+RE_AREA_GUION = re.compile(r"^(\d+)-([A-Za-z])$")
+_areas_unificadas = set()
+
+
+def codigo_area(v, vacio):
+    c = codigo(v, vacio)
+    m = RE_AREA_GUION.match(c)
+    if m:
+        _areas_unificadas.add(c)
+        return m.group(1) + m.group(2).upper()
+    return c
+
+
 # Los dos archivos de Desaladora NO son del mismo día y no tienen por qué serlo:
 # el proyecto emite el REPORTE GERENCIAL los martes y el estatus de punch list
 # los lunes. El corte bueno es el reporte del martes actualizado con el punch
@@ -572,7 +592,7 @@ def leer_punch(ruta, hoy):
         items.append({
             "id": texto("item"),
             "cam": num_caminata(val(f, "cam")),
-            "area": codigo(val(f, "area"), "Sin área"),
+            "area": codigo_area(val(f, "area"), "Sin área"),
             "sub": codigo(val(f, "sub"), "Sin subsistema"),
             "disc": disciplina(val(f, "disc")),
             "cat": categoria(val(f, "cat")),
@@ -590,6 +610,13 @@ def leer_punch(ruta, hoy):
     # con fecha 30-11, el día del corte, y el atraso bajó de 341 a 63 con sólo
     # 16 ítems cerrados—: la cifra es fiel al archivo, pero leída sola dice lo
     # contrario de lo que ocurrió, y al día siguiente vuelve atrás. Se declara.
+    if _areas_unificadas:
+        avisos.append(
+            f"El punch trae el mismo código de área escrito con guion: "
+            f"{', '.join(sorted(repr(x) for x in _areas_unificadas))}. Se unificó al "
+            f"código sin guion para no publicar dos áreas donde hay una; conviene "
+            f"pedirle al proyecto que lo corrija en el origen")
+
     abiertos = [i for i in items if i["estado"] == "Abierto" and i["freq"]]
     if abiertos:
         cnt = Counter(i["freq"] for i in abiertos)
