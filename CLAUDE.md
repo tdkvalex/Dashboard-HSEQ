@@ -72,6 +72,14 @@ Todo el procedimiento del lunes está en [`CADA_LUNES.md`](CADA_LUNES.md): qué 
 las trampas conocidas y qué mirar antes de enviar. Los comandos sueltos de cada módulo, que
 siguen sirviendo para reprocesar uno solo, están más abajo.
 
+**La suite refleja SIEMPRE cuántas carpetas están terminadas**, por proyecto y
+consolidado, en «Detalle por proyecto». Terminada es la carpeta **aprobada** por el
+cliente en Desaladora y Arqueros, y la que está **al 100% de avance (PEC)** en Talabre,
+que no usa estados de aprobación: es la única cifra de carpeta comparable entre los
+tres. `auditoria_datos.py` comprueba que esté y que sume. *Pedido del usuario
+(01-12-2026): antes Talabre solo publicaba el tramo «sobre 95%», que dice cuántas están
+cerca y no cuántas están listas.*
+
 ## 0 · `suite_qaqc/` — Suite QAQC (consola ejecutiva)
 
 Reúne los dashboards de calidad en un solo archivo con portada que cruza **proyectos ×

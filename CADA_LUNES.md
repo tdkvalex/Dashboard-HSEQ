@@ -85,6 +85,14 @@ la corrida**, porque repetido no siempre es un error: el registro de DT de
 Talabre está legítimamente congelado y el proyecto lo confirma en su propia hoja
 de pendientes. Lo que sí detiene es un archivo más VIEJO que el cargado.
 
+**Reprocesar un corte pasado SIN `--corte` cambia sus cifras.** El atraso se
+calcula contra esa fecha, que por defecto es hoy. El 01-12-2026 pasó: se rearmó
+el corte del 30-11 sin pasarla y los 275 ítems que Desaladora había
+recomprometido justo al 30-11 volvieron a contar como atrasados —de 63 a 338—,
+con la portada saltando de 159 a 434. Ahora el script lo **detiene**: si los
+archivos son los mismos que ya se procesaron y la fecha es otra, lo dice y
+nombra el `--corte` que corresponde.
+
 **La planilla de NC externas no es opcional.** Sin ella Arqueros pierde las 36 NC
 que le levanta MASA y aparece con 98,9% de cierre en vez de 78%. También detiene
 la corrida.

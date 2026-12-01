@@ -353,11 +353,38 @@ def repetidos(hallados, corte):
     return notas
 
 
+def reproceso_con_otra_fecha(hallados, corte):
+    """Los MISMOS archivos de un corte anterior, procesados con la fecha de hoy.
+
+    El atraso se calcula contra `--corte`, que por defecto es hoy. Reprocesar un
+    corte pasado sin pasar `--corte` recalcula sus atrasos contra la fecha de
+    hoy y cambia cifras ya publicadas sin que nada lo diga: el 01-12-2026 pasó
+    de verdad —se rearmó el corte del 30-11 y los 275 ítems que Desaladora había
+    recomprometido a esa misma fecha volvieron a contar como atrasados, de 63 a
+    338, y la portada saltó de 159 a 434—. Se detecta por las huellas: si los
+    archivos son los mismos que ya se procesaron y el corte es otro, es un
+    reproceso y hay que declararlo.
+    """
+    reg = registro_leer()
+    cortes = set()
+    for rol, (ruta, _) in hallados.items():
+        ant = reg.get(rol)
+        if ant and ant.get("sha256") == huella(ruta) and ant.get("corte") not in (None, corte):
+            cortes.add(ant["corte"])
+    if not cortes:
+        return None
+    c = sorted(cortes)[0]
+    return (f"Los archivos son los MISMOS que ya se procesaron para el corte {c}, pero "
+            f"se está corriendo con fecha {corte}. Los atrasos se calculan contra esa "
+            f"fecha, así que el corte {c} saldría con cifras distintas a las publicadas. "
+            f"Si lo que quieres es rehacer ese corte, repite con --corte {c}.")
+
+
 def dmy(f):
     return f.strftime("%d-%m-%Y") if isinstance(f, datetime) else "—"
 
 
-def revisar(hallados, publicado):
+def revisar(hallados, publicado, corte=None):
     """Lo que hay que mirar ANTES de procesar. Devuelve la lista de avisos.
 
     Vive aquí, en una sola función, porque la usan dos frentes: la corrida por
@@ -380,6 +407,9 @@ def revisar(hallados, publicado):
         if f and f < prev:
             alertas.append(f"{etq} llega hasta {dmy(f)} y lo que ya está cargado cubre "
                            f"hasta {publicado[clave]}: parece un archivo viejo{extra}.")
+    aviso = reproceso_con_otra_fecha(hallados, corte)
+    if aviso:
+        alertas.append(aviso)
     if "nc_data" in hallados and "nc_externas" not in hallados:
         alertas.append("Falta la planilla de NC externas del cliente. Sin ella Arqueros "
                        "pierde las 36 NC que le levanta MASA y sale con 98,9% de cierre "
@@ -470,7 +500,7 @@ def main():
         for n in notas:
             print(f"  {AV} {n}")
 
-    alertas = revisar(hallados, publicado)
+    alertas = revisar(hallados, publicado, hoy)
 
     # Los avisos DETIENEN la corrida. Un archivo viejo o una planilla que falta
     # no rompen nada visible: el panel sale entero y con cifras equivocadas, que

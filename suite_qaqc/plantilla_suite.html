@@ -481,12 +481,13 @@ document.querySelectorAll('.mtab').forEach(b =>
     let r = `<tr>
       <th class="grp g-none" colspan="2"></th>
       <th class="grp g-prot sep" colspan="3">Protocolos<span>Registros constructivos · menos es mejor</span></th>
-      <th class="grp g-cier sep" colspan="4">Cierre QAQC<span>Carpetas · caminatas · detalles · más es mejor</span></th>
+      <th class="grp g-cier sep" colspan="5">Cierre QAQC<span>Carpetas · caminatas · detalles · más es mejor</span></th>
       <th class="grp g-nc sep" colspan="3">No Conformidades<span>Hallazgos y su corrección · más es mejor</span></th></tr>`;
     r += `<tr><th>Proyecto</th><th class="num">Subsistemas</th>
       <th class="num sep">Protocolos<br>en universo</th><th class="num">Protocolos<br>en falta</th>
       <th class="num">%<br>pendiente</th>
-      <th class="num sep">Detalles<br>levantados</th>
+      <th class="num sep">Carpetas<br>terminadas</th>
+      <th class="num">Detalles<br>levantados</th>
       <th class="num">Detalles<br>cerrados</th><th class="num">Detalles<br>atrasados</th>
       <th class="num">% cierre<br>de P1</th>
       <th class="num sep">Hallazgos<br>levantados</th><th class="num">Hallazgos<br>abiertos</th>
@@ -496,6 +497,14 @@ document.querySelectorAll('.mtab').forEach(b =>
     // solo P1, no todas las prioridades. El denominador real va en el título.
     const qProt = (a) => a ? `${nf(a.enFalta)} en falta de ${nf(a.base)} que puntúan` +
       (a.remanente ? ` — el universo incluye ${nf(a.remanente)} de remanente, que queda fuera del KPI` : '') : '';
+    // Una carpeta «terminada» no se mide igual en los tres: donde hay estado de
+    // aprobación es la carpeta APROBADA por el cliente, y en Talabre —que lleva
+    // % de avance— la que está al 100% de PEC. Se publican juntas porque es la
+    // única cifra de carpeta comparable, y cada celda declara cuál usa.
+    const qCarp = (b) => !b || !b.carpeta ? '' : (b.carpeta.tipo === 'avance'
+      ? `carpetas al 100% de avance (PEC) — Talabre no usa estado de aprobación` +
+        (b.carpeta.sobre95 !== undefined ? `; ${nf(b.carpeta.sobre95)} están sobre 95%` : '')
+      : `carpetas APROBADAS por el cliente, de ${nf(b.carpeta.entregadas)} entregadas`);
     const qCie = (b) => b ? `${nf(b.p1.cerrados)} de ${nf(b.p1.total)} detalles P1 cerrados` +
       ` — las columnas de detalles son de TODAS las prioridades (${nf(b.det.total)})` : '';
     for (const p of P) {
@@ -505,7 +514,10 @@ document.querySelectorAll('.mtab').forEach(b =>
         <td class="num sep">${a ? nf(a.universo) : '—'}</td>
         <td class="num">${a ? nf(a.enFalta) : '—'}</td>
         <td class="num${a ? ' pctq' : ''}" title="${qProt(a)}">${a ? pc(a.kpi) : '—'}</td>
-        <td class="num sep">${b ? nf(b.det.total) : '—'}</td>
+        <td class="num sep${b && b.carpeta ? ' pctq' : ''}" title="${qCarp(b)}">${
+          b && b.carpeta && b.carpeta.completas !== undefined
+            ? `${nf(b.carpeta.completas)} de ${nf(b.carpeta.total)}` : '—'}</td>
+        <td class="num">${b ? nf(b.det.total) : '—'}</td>
         <td class="num">${b ? nf(b.det.cerrados) : '—'}</td>
         <td class="num">${b ? nf(b.det.atrasados) : '—'}</td>
         <td class="num${b ? ' pctq' : ''}" title="${qCie(b)}">${b ? pc(b.cierrePct) : '—'}</td>
@@ -519,7 +531,9 @@ document.querySelectorAll('.mtab').forEach(b =>
       <td class="num sep"><b>${nf(s(x => x.protocolos && x.protocolos.universo))}</b></td>
       <td class="num"><b>${nf(s(x => x.protocolos && x.protocolos.enFalta))}</b></td>
       <td class="num pctq" title="${nf(M.protocolos.enFalta)} en falta de ${nf(M.protocolos.base)} que puntúan — el universo incluye ${nf(M.protocolos.remanente)} de remanente, que queda fuera del KPI"><b>${pc(M.protocolos.kpi)}</b></td>
-      <td class="num sep"><b>${nf(M.cierre.detalles)}</b></td>
+      <td class="num sep"><b>${M.cierre.carpetasCompletas !== undefined
+          ? `${nf(M.cierre.carpetasCompletas)} de ${nf(M.cierre.subs)}` : '—'}</b></td>
+      <td class="num"><b>${nf(M.cierre.detalles)}</b></td>
       <td class="num"><b>${nf(M.cierre.cerrados)}</b></td>
       <td class="num"><b>${nf(M.cierre.atrasados)}</b></td>
       <td class="num pctq" title="${nf(M.cierre.p1Cerrados)} de ${nf(M.cierre.p1Total)} detalles P1 cerrados — las columnas de detalles son de TODAS las prioridades (${nf(M.cierre.detalles)})"><b>${pc(Math.round(1000*M.cierre.p1Cerrados/M.cierre.p1Total)/10)}</b></td>
@@ -535,7 +549,9 @@ document.querySelectorAll('.mtab').forEach(b =>
     `<b>Protocolos:</b> KPI = (AP + P) / (AP + P + AE + C) = % pendiente, donde <b>menos es mejor</b> ` +
     `(0% cumple · 1–3% aceptable · 4–15% medianamente · 16–50% deficiente · >50% no cumple). ` +
     `<b>Cierre QAQC:</b> % de detalles P1 cerrados, donde <b>más es mejor</b>; atrasado = ítem abierto ` +
-    `con su fecha comprometida ya cumplida. ` +
+    `con su fecha comprometida ya cumplida. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
+    `cliente en Desaladora y Arqueros, y las que están al <b>100% de avance (PEC)</b> en Talabre, ` +
+    `que no usa estado de aprobación: es la única cifra de carpeta comparable entre los tres. ` +
     `<b>No Conformidades:</b> % de hallazgos cerrados, donde <b>más es mejor</b>. El consolidado del ` +
     `módulo son los 3 proyectos; Oficina Central se informa dentro del propio módulo. ` +
     `<b>En «Detalle por proyecto»</b> las columnas van agrupadas por el módulo del que salen. ` +

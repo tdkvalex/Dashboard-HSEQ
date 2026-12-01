@@ -124,7 +124,12 @@ function leerCierre() {
       det: { total: D.dt.global.total, cerrados: D.dt.global.cerrados,
              abiertos: D.dt.global.abiertos, tramite: D.dt.global.tramite || 0,
              atrasados: D.dt.global.vencidos },
-      carpeta: { tipo: "estado", entregadas: t.entregadas, total: t.total } };
+      // `completas` = carpetas TERMINADAS, la cifra comparable entre los tres.
+      // En los proyectos con estado de aprobación es la carpeta APROBADA; en
+      // Talabre, que lleva % de avance, es la que está al 100% de PEC.
+      // *El usuario pidió (01-12-2026) que la suite la refleje siempre.*
+      carpeta: { tipo: "estado", entregadas: t.entregadas, total: t.total,
+                 completas: t.aprob } };
   }
   if (X) {
     let r = 0, a = 0;
@@ -141,7 +146,8 @@ function leerCierre() {
       cam: { realizada: r, aplica: a },
       p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos, atrasados: p1.atrasados },
       det: X.punch.global,
-      carpeta: { tipo: "estado", entregadas: X.carpetas.entregadas, total: X.carpetas.total } };
+      carpeta: { tipo: "estado", entregadas: X.carpetas.entregadas, total: X.carpetas.total,
+                 completas: X.carpetas.aprobadas } };
   }
   if (Y) {
     const p1 = Y.dt.porPrioridad.P1;
@@ -152,7 +158,8 @@ function leerCierre() {
       cam: { realizada: Y.caminatas["2"].realizada, aplica: Y.caminatas["2"].total },
       p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos, atrasados: p1.atrasados },
       det: Y.dt.global,
-      carpeta: { tipo: "avance", promedio: Y.carpetas.promedio, total: Y.carpetas.total } };
+      carpeta: { tipo: "avance", promedio: Y.carpetas.promedio, total: Y.carpetas.total,
+                 sobre95: Y.carpetas.sobre95, completas: Y.carpetas.en100 } };
   }
   return Object.keys(out).length ? out : null;
 }
@@ -236,6 +243,12 @@ const datos = {
       activo: true,
       proyectos: filas.filter((f) => f.cierre).length,
       subs: sum((x) => x.cierre && x.cierre.subs),
+      // Carpetas TERMINADAS en los tres proyectos: aprobadas donde la carpeta
+      // tiene estado de aprobación, al 100% de PEC en Talabre. Es la única
+      // cifra de carpeta comparable entre los tres, y la suite debe reflejarla
+      // siempre. *Pedido del usuario (01-12-2026).*
+      carpetasCompletas: sum((x) => x.cierre && x.cierre.carpeta &&
+                                    x.cierre.carpeta.completas),
       detalles: sum((x) => x.cierre && x.cierre.det.total),
       cerrados: sum((x) => x.cierre && x.cierre.det.cerrados),
       abiertos: sum((x) => x.cierre && x.cierre.det.abiertos),

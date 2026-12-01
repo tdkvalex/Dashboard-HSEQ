@@ -442,6 +442,23 @@ chk(m["noConformidades"]["atrasadas"] == nc["obra"]["resumen"]["atrasadas"], "Po
 det = m["cierre"]["detalles"]
 suma_det = des["punch"]["global"]["total"] + tal["dt"]["global"]["total"] + arq["dt"]["global"]["total"]
 chk(det == suma_det, "Portada · detalles = suma de los 3 proyectos", f"{det} vs {suma_det}")
+
+# Carpetas TERMINADAS: aprobadas donde la carpeta tiene estado de aprobación y
+# al 100% de PEC en Talabre. El usuario pidió (01-12-2026) que la suite la
+# refleje siempre, así que se comprueba que esté y que sume; si un módulo deja
+# de publicar la suya, la portada sumaría de menos sin que nada lo dijera.
+_cc = m["cierre"].get("carpetasCompletas")
+_esperado = (des["carpetas"]["aprobadas"] + tal["carpetas"].get("en100", 0)
+             + arq["ctop"]["global"]["aprob"])
+chk(_cc is not None, "Portada · publica las carpetas terminadas",
+    "falta `cierre.carpetasCompletas` — la suite debe reflejarla siempre")
+if _cc is not None:
+    chk(_cc == _esperado, "Portada · carpetas terminadas = suma de los 3 proyectos",
+        f"portada {_cc} vs {des['carpetas']['aprobadas']}+{tal['carpetas'].get('en100')}"
+        f"+{arq['ctop']['global']['aprob']} = {_esperado}")
+chk(tal["carpetas"].get("en100") is not None,
+    "Talabre · publica cuántas carpetas están al 100%",
+    "falta `carpetas.en100`")
 # Los estados tienen que cerrar contra el total, en cada proyecto y en el
 # consolidado. Arqueros tiene un TERCER estado —«en trámite»— y si la portada
 # no lo arrastra, `cerrados + abiertos` queda 60 ítems corto y quien lea el JSON

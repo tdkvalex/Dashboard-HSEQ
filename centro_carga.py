@@ -215,7 +215,10 @@ class Corrida:
         threading.Thread(target=correr, daemon=True).start()
 
 
-ESTADO = {"carpeta": None, "corrida": Corrida()}
+# `corte` guarda la fecha que la página tiene elegida, para que los avisos que
+# dependen de ella —reprocesar un corte pasado con la fecha de hoy— se vean
+# ANTES de procesar y no después, que es cuando ya cambió lo publicado.
+ESTADO = {"carpeta": None, "corrida": Corrida(), "corte": None}
 
 
 def carpeta_temporal():
@@ -224,7 +227,7 @@ def carpeta_temporal():
     return ESTADO["carpeta"]
 
 
-def reconocer():
+def reconocer(corte=None):
     """La MISMA clasificación que usa la terminal: se importa, no se reescribe."""
     carpeta = carpeta_temporal()
     hallados, descartes, sin_rol = explorar(carpeta)
@@ -242,7 +245,8 @@ def reconocer():
     # por terminal, importados de `actualizar_semana.revisar`. Lo único que
     # cambia es el momento — se ven antes de procesar, que es cuando todavía se
     # puede pedir el archivo que falta.
-    alertas = revisar(hallados, publicado)
+    alertas = revisar(hallados, publicado,
+                      corte or ESTADO.get("corte") or datetime.now().strftime("%Y-%m-%d"))
 
     faltan = [ROLES[r] for r in ROLES if r not in hallados]
     return {
@@ -406,6 +410,7 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         if ruta.path == "/reconocer":
             try:
                 return self._responder(200, reconocer())
+
             except Exception as e:
                 return self._responder(500, {"error": f"{type(e).__name__}: {e}"})
 
@@ -413,6 +418,7 @@ class Manejador(http.server.BaseHTTPRequestHandler):
             if ESTADO["corrida"].viva:
                 return self._responder(409, {"error": "ya hay una actualización en curso"})
             cfg = json.loads(self._cuerpo() or b"{}")
+            ESTADO["corte"] = cfg.get("corte")
             ESTADO["corrida"].lanzar(carpeta_temporal(), cfg.get("corte"),
                                      bool(cfg.get("igual")))
             return self._responder(200, {"ok": True})
