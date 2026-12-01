@@ -10,8 +10,8 @@
   "corteTexto": "24-11-2026",
   "cortePunch": "2026-11-23",
   "cortePunchTexto": "23-11-2026",
-  "hoy": "30-11-2026",
-  "generado": "2026-11-30 14:06"
+  "hoy": "01-12-2026",
+  "generado": "2026-12-01 16:20"
  },
  "subsistemas": {
   "total": 95,
@@ -828,8 +828,8 @@
    "total": 3094,
    "cerrados": 2590,
    "abiertos": 504,
-   "atrasados": 63,
-   "enPlazo": 441,
+   "atrasados": 338,
+   "enPlazo": 166,
    "sinFecha": 0
   },
   "porCategoria": {
@@ -845,24 +845,24 @@
     "total": 1781,
     "cerrados": 1560,
     "abiertos": 221,
-    "atrasados": 43,
-    "enPlazo": 178,
+    "atrasados": 204,
+    "enPlazo": 17,
     "sinFecha": 0
    },
    "P2": {
     "total": 1121,
     "cerrados": 951,
     "abiertos": 170,
-    "atrasados": 12,
-    "enPlazo": 158,
+    "atrasados": 115,
+    "enPlazo": 55,
     "sinFecha": 0
    },
    "P3": {
     "total": 145,
     "cerrados": 54,
     "abiertos": 91,
-    "atrasados": 6,
-    "enPlazo": 85,
+    "atrasados": 17,
+    "enPlazo": 74,
     "sinFecha": 0
    }
   },
@@ -871,48 +871,48 @@
     "total": 1721,
     "cerrados": 1592,
     "abiertos": 129,
-    "atrasados": 4,
-    "enPlazo": 125,
+    "atrasados": 71,
+    "enPlazo": 58,
     "sinFecha": 0
    },
    "Piping": {
     "total": 801,
     "cerrados": 593,
     "abiertos": 208,
-    "atrasados": 43,
-    "enPlazo": 165,
+    "atrasados": 153,
+    "enPlazo": 55,
     "sinFecha": 0
    },
    "Obras Civiles": {
     "total": 242,
     "cerrados": 166,
     "abiertos": 76,
-    "atrasados": 11,
-    "enPlazo": 65,
+    "atrasados": 69,
+    "enPlazo": 7,
     "sinFecha": 0
    },
    "Mecánica": {
     "total": 140,
     "cerrados": 108,
     "abiertos": 32,
-    "atrasados": 1,
-    "enPlazo": 31,
+    "atrasados": 16,
+    "enPlazo": 16,
     "sinFecha": 0
    },
    "Estructura": {
     "total": 80,
     "cerrados": 50,
     "abiertos": 30,
-    "atrasados": 1,
-    "enPlazo": 29,
+    "atrasados": 13,
+    "enPlazo": 17,
     "sinFecha": 0
    },
    "Instrumentación y Control": {
     "total": 109,
     "cerrados": 80,
     "abiertos": 29,
-    "atrasados": 3,
-    "enPlazo": 26,
+    "atrasados": 16,
+    "enPlazo": 13,
     "sinFecha": 0
    }
   },
@@ -921,48 +921,48 @@
     "total": 1043,
     "cerrados": 975,
     "abiertos": 68,
-    "atrasados": 4,
-    "enPlazo": 64,
+    "atrasados": 51,
+    "enPlazo": 17,
     "sinFecha": 0
    },
    "Piping": {
     "total": 508,
     "cerrados": 399,
     "abiertos": 109,
-    "atrasados": 30,
-    "enPlazo": 79,
+    "atrasados": 109,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "Obras Civiles": {
     "total": 76,
     "cerrados": 59,
     "abiertos": 17,
-    "atrasados": 5,
-    "enPlazo": 12,
+    "atrasados": 17,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "Mecánica": {
     "total": 89,
     "cerrados": 80,
     "abiertos": 9,
-    "atrasados": 1,
-    "enPlazo": 8,
+    "atrasados": 9,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "Estructura": {
     "total": 20,
     "cerrados": 16,
     "abiertos": 4,
-    "atrasados": 0,
-    "enPlazo": 4,
+    "atrasados": 4,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "Instrumentación y Control": {
     "total": 45,
     "cerrados": 31,
     "abiertos": 14,
-    "atrasados": 3,
-    "enPlazo": 11,
+    "atrasados": 14,
+    "enPlazo": 0,
     "sinFecha": 0
    }
   },
@@ -971,8 +971,8 @@
     "total": 84,
     "cerrados": 66,
     "abiertos": 18,
-    "atrasados": 9,
-    "enPlazo": 9,
+    "atrasados": 18,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0580A": {
@@ -987,40 +987,40 @@
     "total": 63,
     "cerrados": 53,
     "abiertos": 10,
-    "atrasados": 0,
-    "enPlazo": 10,
+    "atrasados": 10,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0583A": {
     "total": 502,
     "cerrados": 445,
     "abiertos": 57,
-    "atrasados": 1,
-    "enPlazo": 56,
+    "atrasados": 57,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0583B": {
     "total": 39,
     "cerrados": 38,
     "abiertos": 1,
-    "atrasados": 0,
-    "enPlazo": 1,
+    "atrasados": 1,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0584A": {
     "total": 134,
     "cerrados": 116,
     "abiertos": 18,
-    "atrasados": 13,
-    "enPlazo": 5,
+    "atrasados": 18,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0584B": {
     "total": 55,
     "cerrados": 48,
     "abiertos": 7,
-    "atrasados": 0,
-    "enPlazo": 7,
+    "atrasados": 7,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0584C": {
@@ -1051,8 +1051,8 @@
     "total": 142,
     "cerrados": 101,
     "abiertos": 41,
-    "atrasados": 18,
-    "enPlazo": 23,
+    "atrasados": 41,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "0587A": {
@@ -1067,8 +1067,8 @@
     "total": 107,
     "cerrados": 95,
     "abiertos": 12,
-    "atrasados": 0,
-    "enPlazo": 12,
+    "atrasados": 12,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "4510A": {
@@ -1083,8 +1083,8 @@
     "total": 83,
     "cerrados": 77,
     "abiertos": 6,
-    "atrasados": 0,
-    "enPlazo": 6,
+    "atrasados": 6,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "4511B": {
@@ -1107,32 +1107,32 @@
     "total": 13,
     "cerrados": 5,
     "abiertos": 8,
-    "atrasados": 0,
-    "enPlazo": 8,
+    "atrasados": 8,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "4515B": {
     "total": 206,
     "cerrados": 191,
     "abiertos": 15,
-    "atrasados": 0,
-    "enPlazo": 15,
+    "atrasados": 15,
+    "enPlazo": 0,
     "sinFecha": 0
    },
    "4515C": {
     "total": 51,
     "cerrados": 31,
     "abiertos": 20,
-    "atrasados": 0,
-    "enPlazo": 20,
+    "atrasados": 3,
+    "enPlazo": 17,
     "sinFecha": 0
    },
    "8280A": {
     "total": 51,
     "cerrados": 45,
     "abiertos": 6,
-    "atrasados": 0,
-    "enPlazo": 6,
+    "atrasados": 6,
+    "enPlazo": 0,
     "sinFecha": 0
    }
   },
@@ -1141,24 +1141,24 @@
     "total": 365,
     "cerrados": 309,
     "abiertos": 56,
-    "atrasados": 0,
-    "enPlazo": 56,
+    "atrasados": 54,
+    "enPlazo": 2,
     "sinFecha": 0
    },
    "2": {
     "total": 2462,
     "cerrados": 2160,
     "abiertos": 302,
-    "atrasados": 54,
-    "enPlazo": 248,
+    "atrasados": 274,
+    "enPlazo": 28,
     "sinFecha": 0
    },
    "3": {
     "total": 267,
     "cerrados": 121,
     "abiertos": 146,
-    "atrasados": 9,
-    "enPlazo": 137,
+    "atrasados": 10,
+    "enPlazo": 136,
     "sinFecha": 0
    }
   },
@@ -1217,21 +1217,75 @@
   },
   "antiguedad": {
    "tramos": {
-    "1-30 días": 62,
+    "1-30 días": 337,
     "31-90 días": 0,
     "91-180 días": 1,
     ">180 días": 0
    },
-   "max": 91,
-   "mediana": 8
+   "max": 92,
+   "mediana": 1
   },
   "topSubsistemas": [
+   {
+    "sub": "0583-WR-220",
+    "total": 42,
+    "cerrados": 22,
+    "abiertos": 20,
+    "atrasados": 20,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "4515-ESL-201",
+    "total": 126,
+    "cerrados": 111,
+    "abiertos": 15,
+    "atrasados": 15,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "0586-CY-205",
+    "total": 17,
+    "cerrados": 5,
+    "abiertos": 12,
+    "atrasados": 12,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
    {
     "sub": "0584-WYT-202",
     "total": 54,
     "cerrados": 42,
     "abiertos": 12,
     "atrasados": 12,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "0583-WR-208",
+    "total": 49,
+    "cerrados": 38,
+    "abiertos": 11,
+    "atrasados": 11,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "0570-XH-201",
+    "total": 46,
+    "cerrados": 37,
+    "abiertos": 9,
+    "atrasados": 9,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "0586-CY-201",
+    "total": 23,
+    "cerrados": 14,
+    "abiertos": 9,
+    "atrasados": 9,
     "enPlazo": 0,
     "sinFecha": 0
    },
@@ -1245,6 +1299,24 @@
     "sinFecha": 0
    },
    {
+    "sub": "0582-NZ-201",
+    "total": 17,
+    "cerrados": 9,
+    "abiertos": 8,
+    "atrasados": 8,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
+    "sub": "0584-PA-201",
+    "total": 51,
+    "cerrados": 44,
+    "abiertos": 7,
+    "atrasados": 7,
+    "enPlazo": 0,
+    "sinFecha": 0
+   },
+   {
     "sub": "0570-NZ-201",
     "total": 19,
     "cerrados": 12,
@@ -1254,84 +1326,12 @@
     "sinFecha": 0
    },
    {
-    "sub": "0586-CY-201",
-    "total": 23,
-    "cerrados": 14,
-    "abiertos": 9,
-    "atrasados": 5,
-    "enPlazo": 4,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0586-CY-203",
-    "total": 17,
-    "cerrados": 12,
-    "abiertos": 5,
-    "atrasados": 3,
-    "enPlazo": 2,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0570-PW-201",
-    "total": 10,
-    "cerrados": 8,
-    "abiertos": 2,
-    "atrasados": 2,
+    "sub": "4515-NZ-201",
+    "total": 9,
+    "cerrados": 3,
+    "abiertos": 6,
+    "atrasados": 6,
     "enPlazo": 0,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0585-WS-201",
-    "total": 11,
-    "cerrados": 9,
-    "abiertos": 2,
-    "atrasados": 2,
-    "enPlazo": 0,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0586-CY-205",
-    "total": 17,
-    "cerrados": 5,
-    "abiertos": 12,
-    "atrasados": 1,
-    "enPlazo": 11,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0583-WR-219",
-    "total": 43,
-    "cerrados": 39,
-    "abiertos": 4,
-    "atrasados": 1,
-    "enPlazo": 3,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0584-WYT-203",
-    "total": 7,
-    "cerrados": 6,
-    "abiertos": 1,
-    "atrasados": 1,
-    "enPlazo": 0,
-    "sinFecha": 0
-   },
-   {
-    "sub": "0583-WR-220",
-    "total": 42,
-    "cerrados": 22,
-    "abiertos": 20,
-    "atrasados": 0,
-    "enPlazo": 20,
-    "sinFecha": 0
-   },
-   {
-    "sub": "4515-JD-201",
-    "total": 17,
-    "cerrados": 0,
-    "abiertos": 17,
-    "atrasados": 0,
-    "enPlazo": 17,
     "sinFecha": 0
    }
   ]
@@ -1344,20 +1344,20 @@
     "total": 1438,
     "cerrados": 1266,
     "abiertos": 172,
-    "atrasados": 43,
-    "enPlazo": 129,
+    "atrasados": 172,
+    "enPlazo": 0,
     "sinFecha": 0
    }
   ],
   "EB-2": [
-   "good",
-   "Al día",
+   "warn",
+   "Atención",
    {
     "total": 343,
     "cerrados": 294,
     "abiertos": 49,
-    "atrasados": 0,
-    "enPlazo": 49,
+    "atrasados": 32,
+    "enPlazo": 17,
     "sinFecha": 0
    }
   ]

@@ -568,6 +568,11 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
         "total": len(subs),
         "conDato": len(pecs),
         "promedio": pct1(sum(pecs), len(pecs)) if pecs else 0,
+        # Carpetas TERMINADAS. Es el equivalente en Talabre de «aprobadas» en
+        # Desaladora y Arqueros: el tramo «sobre 95%» dice cuántas están cerca,
+        # no cuántas están listas, y sin esta cifra no se podía responder
+        # cuántas hay al 100%. *Pedida por el usuario (01-12-2026).*
+        "en100": sum(1 for p in pecs if p >= 1 - 1e-9),
         "sobre95": sum(1 for p in pecs if p >= 0.95),
         # El proyecto cuenta este tramo por el porcentaje REDONDEADO: un 94,6%
         # entra a su «≥95%». El panel publica el estricto, que es el que no
@@ -589,6 +594,7 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
         carpetas["porArea"][a] = {
             "subs": sum(1 for s in subs if s["area"] == a),
             "promedio": pct1(sum(pa), len(pa)) if pa else 0,
+            "en100": sum(1 for p in pa if p >= 1 - 1e-9),
             "sobre95": sum(1 for p in pa if p >= 0.95),
             "sobre80": sum(1 for p in pa if p >= 0.80),
             "bajo80": sum(1 for p in pa if p < 0.80),
@@ -731,6 +737,14 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
                 "calculado": f"{real} realizadas + {prog} programadas",
                 "ok": tot[key] <= real + prog,
                 "nota": "el RESUMEN suma las agendadas de la semana; el panel las separa"})
+    if tot.get("en100") is not None:
+        control["contraste"].append({
+            "que": "Carpetas al 100%", "declarado": str(tot["en100"]),
+            "calculado": str(carpetas["en100"]),
+            "ok": tot["en100"] == carpetas["en100"]})
+        if tot["en100"] != carpetas["en100"]:
+            avisos.append(f"Carpetas al 100%: la hoja Resumen declara {tot['en100']} "
+                          f"y el detalle da {carpetas['en100']} — revisar")
     if tot.get("sobre95") is not None:
         red = carpetas.get("sobre95Redondeado", carpetas["sobre95"])
         ok = tot["sobre95"] in (carpetas["sobre95"], red)
@@ -983,6 +997,9 @@ def main():
 
     print(f"\nCARPETAS — avance PEC (Talabre no usa estados de aprobación)")
     print(f"  Promedio: {CP['promedio']}%".replace(".", ","))
+    if CP.get("en100") is not None:
+        print(f"  Al 100% (terminadas): {CP['en100']}/{CP['total']} "
+              f"({pc(CP['en100'], CP['total'])})")
     for k, v in CP["tramos"].items():
         print(f"    {k:12s} {v:4d}")
     if CP["enRevisionCliente"] is not None:

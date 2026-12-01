@@ -472,8 +472,14 @@ if (fs.existsSync(rutaTal)) {
       d: extCam(c1), c: C.blue },
     { p: pct(c2.realizada, c2.exigible), v: `${nf(c2.realizada)}/${nf(c2.exigible)} exigibles`, t: "Caminata 2 realizada",
       d: extCam(c2), c: C.blue },
-    { p: `${YP.promedio.toLocaleString("es-CL")}%`, v: `${nf(YP.sobre95)}/${nf(YP.total)} sobre 95%`,
-      t: "Avance PEC de carpetas", d: `${nf(YP.bajo80)} subsistemas bajo 80% de avance`, c: C.copper },
+    // La cifra que encabeza es la de carpetas TERMINADAS, que es el equivalente
+    // de «aprobadas» en los otros dos proyectos; el tramo sobre 95% baja al pie.
+    { p: YP.en100 !== undefined ? pct(YP.en100, YP.total) : `${YP.promedio.toLocaleString("es-CL")}%`,
+      v: YP.en100 !== undefined ? `${nf(YP.en100)}/${nf(YP.total)} al 100%`
+                                : `${nf(YP.sobre95)}/${nf(YP.total)} sobre 95%`,
+      t: "Carpetas PEC terminadas",
+      d: `${nf(YP.sobre95)} sobre 95% · promedio ${YP.promedio.toLocaleString("es-CL")}% · ${nf(YP.bajo80)} bajo 80%`,
+      c: C.copper },
     { p: pct(yp1.cerrados, yp1.total), v: `${nf(yp1.cerrados)}/${nf(yp1.total)}`, t: "Cierre de DT P1",
       d: `${nf(yp1.abiertos)} abiertos · ${nf(yp1.atrasados)} atrasados`, c: C.crit },
   ];
@@ -507,6 +513,9 @@ if (fs.existsSync(rutaTal)) {
       `. Caminata 2: ${nf(c2.realizada)}/${nf(c2.exigible)}, ` +
       `con ${nf(c2.programada)} agendadas en plazo y ${nf(c2.pendiente)} sin programar.`],
     [`Las carpetas avanzan bien salvo un grupo acotado.`,
+      (YP.en100 !== undefined
+        ? `${nf(YP.en100)} de ${nf(YP.total)} carpetas están al 100%. `
+        : "") +
       `Avance promedio ${YP.promedio.toLocaleString("es-CL")}%: ${nf(YP.sobre95)} subsistemas sobre 95% y solo ` +
       `${nf(YP.bajo80)} bajo 80%.` + (YP.enRevisionCliente !== null && YP.enRevisionCliente !== undefined
         ? ` El archivo declara ${nf(YP.enRevisionCliente)} carpetas en revisión del cliente.` : "")],
