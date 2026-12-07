@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-01 16:58",
+ "generado": "2026-12-07 12:28",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -63,19 +63,19 @@
    },
    "noConformidades": {
     "nombre": "Desaladora",
-    "cliente": 19,
+    "cliente": 20,
     "obra": true,
-    "total": 84,
+    "total": 86,
     "cerradas": 83,
-    "abiertas": 1,
+    "abiertas": 3,
     "atrasadas": 1,
-    "pctCierre": 98.8,
-    "internas": 56,
-    "externas": 27,
+    "pctCierre": 96.5,
+    "internas": 57,
+    "externas": 28,
     "subcontrato": 8,
-    "abiertasCliente": 0,
+    "abiertasCliente": 1,
     "abiertasSubcontrato": 0,
-    "abiertasInternas": 1,
+    "abiertasInternas": 2,
     "costo": 1420.4,
     "conCosto": 66,
     "medianaCierre": 18,
@@ -239,24 +239,24 @@
     "cliente": 83,
     "obra": true,
     "total": 176,
-    "cerradas": 159,
-    "abiertas": 17,
-    "atrasadas": 17,
-    "pctCierre": 90.3,
+    "cerradas": 163,
+    "abiertas": 13,
+    "atrasadas": 13,
+    "pctCierre": 92.6,
     "internas": 53,
     "externas": 123,
     "subcontrato": 40,
-    "abiertasCliente": 16,
+    "abiertasCliente": 12,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 1,
     "costo": 3391.8,
     "conCosto": 44,
     "medianaCierre": 140,
-    "promedioCierre": 143,
-    "maxCierre": 473,
+    "promedioCierre": 144,
+    "maxCierre": 487,
     "sem": [
-     "crit",
-     "Crítico"
+     "warn",
+     "Atención"
     ]
    }
   }
@@ -292,17 +292,17 @@
   "noConformidades": {
    "activo": true,
    "proyectos": 3,
-   "total": 514,
-   "cerradas": 495,
-   "abiertas": 19,
-   "pctCierre": 96.3,
+   "total": 516,
+   "cerradas": 499,
+   "abiertas": 17,
+   "pctCierre": 96.7,
    "costo": 10630.5,
-   "medianaCierre": 31,
-   "conOficina": 522,
+   "medianaCierre": 33,
+   "conOficina": 524,
    "atrasoCalculable": true,
-   "atrasadas": 19,
+   "atrasadas": 15,
    "plazoRespuesta": 10,
-   "corte": "30-11-2026"
+   "corte": "07-12-2026"
   }
  }
 }
