@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-07 13:34",
+ "generado": "2026-12-07 13:36",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -115,7 +115,7 @@
    },
    "qaqc": "TAL",
    "cierre": {
-    "corte": "30-11-2026",
+    "corte": "07-12-2026",
     "subs": 218,
     "cam": {
      "realizada": 218,
@@ -139,8 +139,8 @@
      "tipo": "avance",
      "promedio": 97.3,
      "total": 218,
-     "sobre95": 171,
-     "completas": 110
+     "sobre95": 172,
+     "completas": 126
     },
     "cierrePct": 100,
     "sem": [
@@ -278,7 +278,7 @@
    "activo": true,
    "proyectos": 3,
    "subs": 449,
-   "carpetasCompletas": 183,
+   "carpetasCompletas": 199,
    "detalles": 9939,
    "cerrados": 8634,
    "abiertos": 1305,
