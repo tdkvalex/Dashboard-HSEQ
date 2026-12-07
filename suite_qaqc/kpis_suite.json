@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-07 13:36",
+ "generado": "2026-12-07 13:50",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -7,24 +7,24 @@
    "nombre": "Desaladora",
    "cliente": "ANTOFAGASTA MINERALS",
    "protocolos": {
-    "kpi": 0,
-    "universo": 19691,
-    "enFalta": 2,
-    "avance": 15723,
-    "remanente": 3966,
-    "base": 15725,
+    "kpi": 0.3,
+    "universo": 19757,
+    "enFalta": 52,
+    "avance": 16038,
+    "remanente": 3667,
+    "base": 16090,
     "estados": {
-     "S": 3966,
-     "C": 14879,
-     "P": 0,
-     "AP": 2,
-     "AE": 844,
+     "S": 3667,
+     "C": 15206,
+     "P": 10,
+     "AP": 42,
+     "AE": 832,
      "rv": 0
     },
-    "actualizado": "30-nov-2026",
+    "actualizado": "07-dic-2026",
     "sem": [
      "good",
-     "Cumple"
+     "Aceptable"
     ]
    },
    "qaqc": "DES",
@@ -107,7 +107,7 @@
      "AE": 2,
      "rv": 4
     },
-    "actualizado": "30-nov-2026",
+    "actualizado": "07-dic-2026",
     "sem": [
      "good",
      "Aceptable"
@@ -181,20 +181,20 @@
    "cliente": "MASA",
    "protocolos": {
     "kpi": 0.2,
-    "universo": 30394,
-    "enFalta": 50,
-    "avance": 27913,
-    "remanente": 2431,
-    "base": 27963,
+    "universo": 29955,
+    "enFalta": 52,
+    "avance": 28041,
+    "remanente": 1862,
+    "base": 28093,
     "estados": {
-     "S": 2431,
-     "C": 26540,
-     "P": 46,
-     "AP": 4,
-     "AE": 1373,
+     "S": 1862,
+     "C": 27193,
+     "P": 47,
+     "AP": 5,
+     "AE": 848,
      "rv": 0
     },
-    "actualizado": "30-nov-2026",
+    "actualizado": "07-dic-2026",
     "sem": [
      "good",
      "Aceptable"
@@ -265,14 +265,14 @@
   "protocolos": {
    "activo": true,
    "proyectos": 3,
-   "universo": 64681,
-   "enFalta": 216,
-   "avance": 58033,
-   "remanente": 6428,
+   "universo": 64308,
+   "enFalta": 268,
+   "avance": 58476,
+   "remanente": 5560,
    "rv": 4,
-   "base": 58249,
-   "actualizado": "30-nov-2026",
-   "kpi": 0.4
+   "base": 58744,
+   "actualizado": "07-dic-2026",
+   "kpi": 0.5
   },
   "cierre": {
    "activo": true,
