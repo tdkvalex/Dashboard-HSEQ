@@ -333,5 +333,24 @@
   "p1Cerrados": 2379,
   "p1Abiertos": 24,
   "p1Vencidos": 11
+ },
+ {
+  "corte": "2026-12-04",
+  "corte_texto": "04-12-2026",
+  "cam80": 136,
+  "cam100": 136,
+  "subs": 136,
+  "camProx": 0,
+  "camProg": 0,
+  "topEntregadas": 62,
+  "topRev": 31,
+  "topObs": 2,
+  "topRech": 29,
+  "topAprob": 0,
+  "topConRespuesta": 31,
+  "p1Total": 2417,
+  "p1Cerrados": 2387,
+  "p1Abiertos": 30,
+  "p1Vencidos": 11
  }
 ]

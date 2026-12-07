@@ -1,8 +1,8 @@
 {
  "meta": {
-  "corte": "2026-11-30",
-  "corte_texto": "30-11-2026",
-  "generado": "2026-12-01 16:58"
+  "corte": "2026-12-04",
+  "corte_texto": "04-12-2026",
+  "generado": "2026-12-07 13:34"
  },
  "avisoDatos": "",
  "areas": [
@@ -65,13 +65,13 @@
  "ctop": {
   "global": {
    "total": 136,
-   "entregadas": 61,
+   "entregadas": 62,
    "conRespuesta": 31,
-   "rev": 30,
+   "rev": 31,
    "obs": 2,
    "rech": 29,
    "aprob": 0,
-   "pend": 75
+   "pend": 74
   },
   "byArea": {
    "2000": {
@@ -90,7 +90,7 @@
    },
    "4000": {
     "total": 22,
-    "rev": 4,
+    "rev": 5,
     "obs": 2,
     "rech": 6,
     "aprob": 0
@@ -168,6 +168,11 @@
     "3000",
     "3000-3661/3662-F03 Estructuras Metálicas",
     "Rechazada"
+   ],
+   [
+    "4000",
+    "4000-4100-F01-F02 Movimiento de Tierras - Hormigón",
+    "En revisión"
    ],
    [
     "4000",
@@ -413,54 +418,54 @@
  },
  "dt": {
   "global": {
-   "total": 4518,
-   "cerrados": 3865,
+   "total": 4585,
+   "cerrados": 3931,
    "tramite": 0,
-   "esperandoCliente": 89,
-   "abiertos": 653,
-   "vencidos": 87
+   "esperandoCliente": 68,
+   "abiertos": 654,
+   "vencidos": 83
   },
   "tipos": {
    "P1": {
-    "total": 2403,
-    "cerrados": 2379,
+    "total": 2417,
+    "cerrados": 2387,
     "tramite": 0,
-    "esperandoCliente": 9,
-    "abiertos": 24,
+    "esperandoCliente": 22,
+    "abiertos": 30,
     "vencidos": 11
    },
    "P2": {
-    "total": 1814,
-    "cerrados": 1427,
+    "total": 1852,
+    "cerrados": 1482,
     "tramite": 0,
-    "esperandoCliente": 66,
-    "abiertos": 387,
-    "vencidos": 49
+    "esperandoCliente": 37,
+    "abiertos": 370,
+    "vencidos": 46
    },
    "P3": {
-    "total": 258,
-    "cerrados": 27,
+    "total": 271,
+    "cerrados": 30,
     "tramite": 0,
-    "esperandoCliente": 13,
-    "abiertos": 231,
-    "vencidos": 27
+    "esperandoCliente": 8,
+    "abiertos": 241,
+    "vencidos": 26
    }
   },
   "p1Esp": {
    "Piping": {
-    "total": 549,
-    "cerrados": 546,
+    "total": 555,
+    "cerrados": 547,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 3,
+    "esperandoCliente": 7,
+    "abiertos": 8,
     "vencidos": 0
    },
    "Eléctrica": {
-    "total": 550,
-    "cerrados": 538,
+    "total": 555,
+    "cerrados": 540,
     "tramite": 0,
-    "esperandoCliente": 2,
-    "abiertos": 12,
+    "esperandoCliente": 10,
+    "abiertos": 15,
     "vencidos": 10
    },
    "Instrumentación y Control": {
@@ -472,24 +477,24 @@
     "vencidos": 1
    },
    "Mecánica": {
-    "total": 576,
-    "cerrados": 570,
+    "total": 577,
+    "cerrados": 574,
     "tramite": 0,
-    "esperandoCliente": 5,
-    "abiertos": 6,
+    "esperandoCliente": 3,
+    "abiertos": 3,
     "vencidos": 0
    },
    "Estructura": {
-    "total": 169,
+    "total": 170,
     "cerrados": 169,
     "tramite": 0,
     "esperandoCliente": 0,
-    "abiertos": 0,
+    "abiertos": 1,
     "vencidos": 0
    },
    "Obras Civiles": {
-    "total": 73,
-    "cerrados": 72,
+    "total": 74,
+    "cerrados": 73,
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 1,
@@ -506,11 +511,11 @@
     "vencidos": 0
    },
    "3000": {
-    "total": 1282,
-    "cerrados": 1258,
+    "total": 1296,
+    "cerrados": 1266,
     "tramite": 0,
-    "esperandoCliente": 9,
-    "abiertos": 24,
+    "esperandoCliente": 22,
+    "abiertos": 30,
     "vencidos": 11
    },
    "4000": {
@@ -542,13 +547,13 @@
    "vals": [
     [
      0,
-     3,
+     8,
      0,
      0
     ],
     [
      0,
-     12,
+     15,
      0,
      0
     ],
@@ -560,13 +565,13 @@
     ],
     [
      0,
-     6,
+     3,
      0,
      0
     ],
     [
      0,
-     0,
+     1,
      0,
      0
     ],
@@ -579,9 +584,9 @@
    ]
   },
   "p1AbiertosPorOrigen": {
-   "Caminata 2 (100%)": 12,
+   "Caminata 2 (100%)": 11,
    "Caminata 1 (80%)": 1,
-   "Caminata Término Construcción": 11
+   "Caminata Término Construcción": 18
   }
  },
  "semaforo": {
@@ -603,22 +608,22 @@
   ]
  },
  "previo": {
-  "corte": "2026-11-23",
-  "corte_texto": "23-11-2026",
+  "corte": "2026-11-30",
+  "corte_texto": "30-11-2026",
   "cam80": 136,
   "cam100": 136,
   "subs": 136,
   "camProx": 0,
   "camProg": 0,
-  "topEntregadas": 54,
-  "topRev": 25,
-  "topObs": 1,
-  "topRech": 28,
+  "topEntregadas": 61,
+  "topRev": 30,
+  "topObs": 2,
+  "topRech": 29,
   "topAprob": 0,
-  "topConRespuesta": 29,
-  "p1Total": 2381,
-  "p1Cerrados": 2317,
-  "p1Abiertos": 64,
-  "p1Vencidos": 25
+  "topConRespuesta": 31,
+  "p1Total": 2403,
+  "p1Cerrados": 2379,
+  "p1Abiertos": 24,
+  "p1Vencidos": 11
  }
 }

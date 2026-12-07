@@ -15,14 +15,14 @@
   "corte": "2026-11-23"
  },
  "arqueros": {
-  "sha256": "dd0cf9bf1e2f636232db5169c09af0858fe260764deca3b35f2101de68423005",
+  "sha256": "444ecebdd0e750f3fdd87c3e816e9c9e9fcd687a17a784c6b72efaf9a620ff7e",
   "archivo": "Estatus_Resumen_General_QAQC.xlsx",
-  "corte": "2026-11-30"
+  "corte": "2026-12-07"
  },
  "des_punch": {
-  "sha256": "ebaa581631ed4fcde046a6dda74a1ac500019bb72116c5915e3c02c54267953e",
-  "archivo": "PunchList_23-11-2026.xlsx",
-  "corte": "2026-11-30"
+  "sha256": "bc20bce10fc2096d20d3f27aeaa985d87f722fc03fe7bedbb6551891b1383915",
+  "archivo": "Listado_Puntos_Punch_Consolidado_2026_12_07.xlsx",
+  "corte": "2026-12-07"
  },
  "nc_externas": {
   "sha256": "0697722ca9943fe51f4cf3032ac4d41bd771654b454d4331e9b1bf36eb86cb1d",
@@ -30,9 +30,9 @@
   "corte": "2026-12-07"
  },
  "des_reporte": {
-  "sha256": "a5761be9d4c313a588f25aefc7024bcc910c25621e51b7af4975d45de54d5cf8",
-  "archivo": "REPORTE_GERENCIAL_2026-11-23_Rev_0.xlsx",
-  "corte": "2026-11-30"
+  "sha256": "e698322298850c670b86b2c0db8de6f5e3014c0a48e83ca0ee5f8675de03c178",
+  "archivo": "REPORTE_GERENCIAL_2026-11-30_Rev_0.xlsx",
+  "corte": "2026-12-07"
  },
  "tal_status": {
   "sha256": "ce538ace773f5fb99811f2df2d9c8ab2ced4f31bbae2b3abbc05499fbacc120d",
