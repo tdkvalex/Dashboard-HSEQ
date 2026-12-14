@@ -75,6 +75,13 @@ que parece el registro completo pero es una foto vieja. El script compara la
 emisión más nueva de cada candidato contra la que ya está cargada y **se detiene**
 si el archivo viene más viejo. Si aparece ese aviso, pedir el archivo correcto.
 
+**Un archivo repetido NO detiene el corte ni se pide de nuevo.** Si el proyecto
+no actualizó, el corte se carga igual y ese módulo queda con el mismo avance y
+el mismo dato de la semana anterior. Es lo que hay. El panel declara la fecha
+del corte y el aviso de repetido queda en pantalla como constancia, pero no hay
+que perseguir el archivo. *Criterio del usuario (14-12-2026), a propósito de
+Talabre, que mandó el mismo STATUS dos semanas seguidas.*
+
 **El archivo repetido.** Un archivo que llega byte a byte igual al del corte
 anterior no rompe nada visible: el módulo recalcula lo mismo y el panel sale
 entero, con el dato de la semana pasada y la fecha de hoy. Ha pasado de verdad
