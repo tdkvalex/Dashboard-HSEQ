@@ -624,13 +624,28 @@ def leer_punch(ruta, hoy):
         if n_top >= max(20, len(abiertos) // 5):
             cats = Counter(i["cat"] for i in abiertos if i["freq"] == f_top)
             d = datetime.strptime(f_top, "%Y-%m-%d")
-            avisos.append(
-                f"{n_top} de los {len(abiertos)} ítems de punch abiertos con fecha "
-                f"comparten la MISMA fecha requerida ({d.strftime('%d-%m-%Y')}"
-                f"{' — el día del corte' if d.date() == hoy.date() else ''}): "
-                f"{' · '.join(f'{c} {k}' for k, c in sorted(cats.items()))}. "
-                f"Es un recompromiso en bloque, no avance: el atraso baja sin que se "
-                f"haya cerrado nada y vuelve a subir cuando esa fecha pase")
+            desglose = " · ".join(f"{c} {k}" for k, c in sorted(cats.items()))
+            if d.date() < hoy.date():
+                # La fecha compartida YA pasó: esos ítems están atrasados, y como
+                # el atraso se cuenta DESDE la fecha requerida, moverlos todos a
+                # una fecha reciente rejuvenece la antigüedad sin cerrar nada. Al
+                # corte 14-12-2026 pasó: 178 ítems que arrastraban fechas de
+                # julio a octubre quedaron todos en el 30-11, y la mediana del
+                # atraso cayó de 57 a 14 días con solo 15 cierres.
+                avisos.append(
+                    f"{n_top} de los {len(abiertos)} ítems de punch abiertos con fecha "
+                    f"comparten la MISMA fecha requerida ({d.strftime('%d-%m-%Y')}), que "
+                    f"YA VENCIÓ: {desglose}. Están atrasados, y como la antigüedad del "
+                    f"atraso se mide desde la fecha requerida, concentrarlos en una fecha "
+                    f"reciente la rejuvenece sin que se haya cerrado nada: las cifras de "
+                    f"antigüedad de este corte dicen menos de lo que el ítem lleva abierto")
+            else:
+                avisos.append(
+                    f"{n_top} de los {len(abiertos)} ítems de punch abiertos con fecha "
+                    f"comparten la MISMA fecha requerida ({d.strftime('%d-%m-%Y')}"
+                    f"{' — el día del corte' if d.date() == hoy.date() else ''}): "
+                    f"{desglose}. Es un recompromiso en bloque, no avance: el atraso baja "
+                    f"sin que se haya cerrado nada y vuelve a subir cuando esa fecha pase")
     return items
 
 

@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-14 18:05",
+ "generado": "2026-12-14 18:17",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -29,33 +29,33 @@
    },
    "qaqc": "DES",
    "cierre": {
-    "corte": "01-12-2026",
+    "corte": "08-12-2026",
     "subs": 95,
     "cam": {
      "realizada": 88,
      "aplica": 95
     },
     "p1": {
-     "total": 1789,
-     "cerrados": 1626,
-     "abiertos": 163,
-     "atrasados": 163
+     "total": 1833,
+     "cerrados": 1629,
+     "abiertos": 204,
+     "atrasados": 144
     },
     "det": {
-     "total": 3173,
-     "cerrados": 2741,
-     "abiertos": 432,
-     "atrasados": 265,
-     "enPlazo": 167,
+     "total": 3338,
+     "cerrados": 2772,
+     "abiertos": 566,
+     "atrasados": 242,
+     "enPlazo": 324,
      "sinFecha": 0
     },
     "carpeta": {
      "tipo": "estado",
      "entregadas": 85,
      "total": 95,
-     "completas": 73
+     "completas": 76
     },
-    "cierrePct": 90.9,
+    "cierrePct": 88.9,
     "sem": [
      "warn",
      "Atención"
@@ -202,7 +202,7 @@
    },
    "qaqc": "MASA",
    "cierre": {
-    "corte": "04-12-2026",
+    "corte": "14-12-2026",
     "subs": 136,
     "cam": {
      "realizada": 136,
@@ -210,25 +210,25 @@
     },
     "p1": {
      "total": 2417,
-     "cerrados": 2387,
-     "abiertos": 30,
+     "cerrados": 2417,
+     "abiertos": 0,
      "tramite": 0,
-     "atrasados": 11
+     "atrasados": 0
     },
     "det": {
-     "total": 4585,
-     "cerrados": 3931,
-     "abiertos": 654,
+     "total": 4586,
+     "cerrados": 4115,
+     "abiertos": 471,
      "tramite": 0,
-     "atrasados": 83
+     "atrasados": 57
     },
     "carpeta": {
      "tipo": "estado",
-     "entregadas": 62,
+     "entregadas": 68,
      "total": 136,
      "completas": 0
     },
-    "cierrePct": 98.8,
+    "cierrePct": 100,
     "sem": [
      "good",
      "Al día"
@@ -278,16 +278,16 @@
    "activo": true,
    "proyectos": 3,
    "subs": 449,
-   "carpetasCompletas": 199,
-   "detalles": 9939,
-   "cerrados": 8634,
-   "abiertos": 1305,
+   "carpetasCompletas": 202,
+   "detalles": 10105,
+   "cerrados": 8849,
+   "abiertos": 1256,
    "tramite": 0,
-   "atrasados": 357,
-   "p1Total": 4650,
-   "p1Cerrados": 4457,
+   "atrasados": 308,
+   "p1Total": 4694,
+   "p1Cerrados": 4490,
    "p1Tramite": 0,
-   "p1Atrasados": 174
+   "p1Atrasados": 144
   },
   "noConformidades": {
    "activo": true,
