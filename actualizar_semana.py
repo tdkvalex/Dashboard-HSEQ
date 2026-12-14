@@ -366,12 +366,25 @@ def reproceso_con_otra_fecha(hallados, corte):
     reproceso y hay que declararlo.
     """
     reg = registro_leer()
-    cortes = set()
+    cortes, nuevos, del_corte = set(), 0, 0
     for rol, (ruta, _) in hallados.items():
         ant = reg.get(rol)
-        if ant and ant.get("sha256") == huella(ruta) and ant.get("corte") not in (None, corte):
-            cortes.add(ant["corte"])
-    if not cortes:
+        if ant and ant.get("sha256") == huella(ruta):
+            if ant.get("corte") == corte:
+                del_corte += 1
+            elif ant.get("corte") is not None:
+                cortes.add(ant["corte"])
+        else:
+            nuevos += 1
+    # Es un reproceso solo si NO llegó nada nuevo Y nada de esta carpeta se
+    # procesó ya para ESTE corte. Las dos condiciones hacen falta:
+    #   · un proyecto que manda el mismo archivo dos semanas seguidas es
+    #     corriente —Talabre el 14-12-2026— y no convierte el corte en un
+    #     reproceso; de eso avisa `repetidos()`, sin detener.
+    #   · los módulos llegan de a uno, así que a media mañana la carpeta ya
+    #     tiene archivos procesados HOY junto al repetido de la semana pasada.
+    # Detener ahí bloqueaba un corte legítimo, que es peor que no avisar.
+    if nuevos or del_corte or not cortes:
         return None
     c = sorted(cortes)[0]
     return (f"Los archivos son los MISMOS que ya se procesaron para el corte {c}, pero "
