@@ -40,8 +40,8 @@
   "corte": "2026-12-14"
  },
  "protocolos": {
-  "sha256": "2448539a93f24d6b31935a57907e78d3bf5a00dbb3731cbca6e2d301690adde2",
+  "sha256": "7a17079304da94cf8d3107cb9159e392cdeeacc6b13ae0f6f424befe96c01f0c",
   "archivo": "dashboard_protocolos.html",
-  "corte": "2026-12-07"
+  "corte": "2026-12-14"
  }
 }
