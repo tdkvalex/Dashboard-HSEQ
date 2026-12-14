@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-07 13:50",
+ "generado": "2026-12-14 18:05",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -68,7 +68,7 @@
     "total": 86,
     "cerradas": 83,
     "abiertas": 3,
-    "atrasadas": 1,
+    "atrasadas": 2,
     "pctCierre": 96.5,
     "internas": 57,
     "externas": 28,
@@ -153,20 +153,20 @@
     "cliente": 202,
     "obra": true,
     "total": 254,
-    "cerradas": 253,
-    "abiertas": 1,
-    "atrasadas": 1,
-    "pctCierre": 99.6,
+    "cerradas": 254,
+    "abiertas": 0,
+    "atrasadas": 0,
+    "pctCierre": 100,
     "internas": 52,
     "externas": 202,
     "subcontrato": 0,
-    "abiertasCliente": 1,
+    "abiertasCliente": 0,
     "abiertasSubcontrato": 0,
     "abiertasInternas": 0,
     "costo": 5818.3,
     "conCosto": 143,
     "medianaCierre": 23,
-    "promedioCierre": 50,
+    "promedioCierre": 51,
     "maxCierre": 407,
     "sem": [
      "good",
@@ -253,7 +253,7 @@
     "conCosto": 44,
     "medianaCierre": 140,
     "promedioCierre": 144,
-    "maxCierre": 487,
+    "maxCierre": 494,
     "sem": [
      "warn",
      "Atención"
@@ -293,16 +293,16 @@
    "activo": true,
    "proyectos": 3,
    "total": 516,
-   "cerradas": 499,
-   "abiertas": 17,
-   "pctCierre": 96.7,
+   "cerradas": 500,
+   "abiertas": 16,
+   "pctCierre": 96.9,
    "costo": 10630.5,
    "medianaCierre": 33,
    "conOficina": 524,
    "atrasoCalculable": true,
    "atrasadas": 15,
    "plazoRespuesta": 10,
-   "corte": "07-12-2026"
+   "corte": "14-12-2026"
   }
  }
 }
