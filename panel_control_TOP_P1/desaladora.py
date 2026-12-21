@@ -968,11 +968,20 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
             "P1": resumir(p1z),
             "P2": resumir([i for i in p2 if i["sub"] in ids]),
         }
+        # P1 y P2 puntúan con el mismo umbral, sobre el PEOR de los dos: son dos
+        # frentes con plazos distintos y medir solo P1 puede dejar «Al día» una
+        # zona con el P2 caído. *Cambio pedido por el usuario (21-12-2026), el
+        # mismo que en Arqueros.* Al corte no movió ninguna zona —las dos dan el
+        # mismo veredicto por P1 y por P2—, así que cierra el hueco sin alterar
+        # ninguna cifra publicada.
         r = resumir(p1z)
+        r2 = punch["porZona"][z]["P2"]
         pct = 100 * r["cerrados"] / r["total"] if r["total"] else 100
-        if r["atrasados"] > 40 or pct < 50:
+        pct2 = 100 * r2["cerrados"] / r2["total"] if r2["total"] else 100
+        peorPct, peorAtr = min(pct, pct2), max(r["atrasados"], r2["atrasados"])
+        if peorAtr > 40 or peorPct < 50:
             semaforo[z] = ["crit", "Crítico"]
-        elif r["atrasados"] > 10 or pct < 80:
+        elif peorAtr > 10 or peorPct < 80:
             semaforo[z] = ["warn", "Atención"]
         else:
             semaforo[z] = ["good", "Al día"]

@@ -1035,7 +1035,7 @@ D.areas.forEach((a, i) => {
   s.addShape(p.ShapeType.line, { x: 0.55, y: rowy + rh - 0.05, w: 12.3, h: 0, line: { color: "D9DFE6", width: 0.75 } });
   rowy += rh;
 });
-s.addText("Criterio · Crítico: caminata 100% < 60% o cierre P1 < 50%   ·   Atención: algún frente entre 60–90% o carpetas TOP por entregar   ·   Al día: caminatas ≥ 90% y P1 ≥ 90%   ·   La segunda línea de cada celda es P2, el hito 80% y el desglose del circuito TOP",
+s.addText("Criterio · Se puntúa sobre el peor de P1 y P2   ·   Crítico: caminata 100% < 60% o cierre de P1 o P2 < 50%   ·   Atención: algún frente entre 60–90% o carpetas TOP por entregar   ·   Al día: caminatas ≥ 90% y P1 y P2 ≥ 90%   ·   La segunda línea de cada celda es P2, el hito 80% y el desglose del circuito TOP",
   { x: 0.5, y: 6.5, w: 12.3, h: 0.3, fontFace: FT, fontSize: 9.5, italic: true, color: C.ink2, margin: 0 });
 footer(s, false, CAP, "Arqueros");
 

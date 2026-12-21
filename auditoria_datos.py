@@ -423,6 +423,34 @@ else:
     chk(not _malas, "Talabre · el pendiente por área cuadra entre el libro y el registro",
         "cuadran todas" if not _malas else "difieren: " + ", ".join(sorted(_malas)))
 
+# El semáforo por área se puntúa desde el 21-12-2026 sobre el PEOR de P1 y P2.
+# Si un área vuelve a salir «Al día» con un frente caído, el cambio se habría
+# perdido en alguna refactorización y nadie se enteraría mirando el panel.
+def _peor(p1, p2):
+    c1 = 100 * p1["cerrados"] / p1["total"] if p1["total"] else 100
+    c2 = (100 * p2["cerrados"] / p2["total"]) if p2 and p2["total"] else 100
+    return min(c1, c2)
+
+_p2a = arq["dt"].get("p2Area") or {}
+_mal = [a for a in arq["areas"]
+        if arq["semaforo"][a][1] == "Al día"
+        and _peor(arq["dt"]["p1Area"][a], _p2a.get(a)) < 90]
+chk(not _mal, "Arqueros · ningún área «Al día» tiene P1 o P2 bajo 90% de cierre",
+    "ninguna" if not _mal else "incumplen: " + ", ".join(_mal))
+_mal = [a for a in arq["areas"]
+        if arq["semaforo"][a][1] != "Crítico"
+        and _peor(arq["dt"]["p1Area"][a], _p2a.get(a)) < 50]
+chk(not _mal, "Arqueros · toda área con un frente bajo 50% está en Crítico",
+    "ninguna" if not _mal else "incumplen: " + ", ".join(_mal))
+
+_pz = des.get("punch", {}).get("porZona") or {}
+_mal = [z for z, v in _pz.items()
+        if des["semaforo"][z][1] == "Al día"
+        and (_peor(v["P1"], v["P2"]) < 80
+             or max(v["P1"]["atrasados"], v["P2"]["atrasados"]) > 10)]
+chk(not _mal, "Desaladora · ninguna zona «Al día» tiene P1 o P2 caído",
+    "ninguna" if not _mal else "incumplen: " + ", ".join(_mal))
+
 # La subcondición de «En revisión» en Desaladora: de dónde viene cada carpeta.
 # Si los tres cubos no suman las que están en revisión, el panel estaría
 # declarando una subcondición que no cubre el total, que es peor que no declararla.

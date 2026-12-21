@@ -958,11 +958,23 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
         exigible = c2["total"] - agendadas
         avanceCam = pct1(c2["realizada"], exigible) if exigible else 100.0
         cierre = pct1(r["cerrados"], r["total"]) if r["total"] else 100.0
+        # P2 puntúa con el mismo umbral que P1, sobre el peor de los dos.
+        # *Cambio pedido por el usuario (21-12-2026), el mismo que en Arqueros.*
+        # El registro conservado no trae `p2PorArea`, así que mientras no llegue
+        # uno nuevo el P2 se mide por los abiertos del extracto del libro: hoy
+        # son 0 en las nueve áreas y el semáforo no se mueve, pero un P2 abierto
+        # que no se puede medir no puede seguir leyéndose «Al día».
+        r2 = (dt.get("p2PorArea") or {}).get(a)
+        cierre2 = pct1(r2["cerrados"], r2["total"]) if r2 and r2["total"] else 100.0
+        atr2 = r2["atrasados"] if r2 else 0
+        ab2 = ((dt.get("abiertosVivos") or {}).get("porArea", {}).get(a) or {}).get("P2", 0)
+        peorCierre, peorAtr = min(cierre, cierre2), max(r["atrasados"], atr2)
         if r["total"] == 0 and c2["realizada"] == 0:
             est = ["nd", "Sin base al corte"]
-        elif avanceCam < 60 or cierre < 50 or r["atrasados"] > 20:
+        elif avanceCam < 60 or peorCierre < 50 or peorAtr > 20:
             est = ["crit", "Crítico"]
-        elif avanceCam < 90 or cierre < 90 or r["atrasados"] > 5 or cp["bajo80"]:
+        elif (avanceCam < 90 or peorCierre < 90 or peorAtr > 5 or cp["bajo80"]
+              or (r2 is None and ab2 > 0)):
             est = ["warn", "Atención"]
         else:
             est = ["good", "Al día"]

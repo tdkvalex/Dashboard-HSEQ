@@ -256,8 +256,20 @@ trae el bloque P1 porque es lo que puntúa el semáforo; usarlo en esa columna m
 **En Arqueros la tabla por área declara el estatus del circuito TOP** —aprobadas,
 rechazadas, en revisión y observadas— y el hito 80% junto al 100%. Las aprobadas son la
 cifra que estuvo clavada en cero más de cuatro meses: el total de entregadas no la muestra.
-*Ojo:* el semáforo por área puntúa **solo con P1**, así que un área con P2 en 25% de cierre
-—8000 al corte 21-12— sale «Al día». No se cambió porque el criterio es del usuario.
+**El semáforo por área se puntúa sobre el PEOR de P1 y P2, en los tres proyectos.**
+*Cambio pedido por el usuario (21-12-2026).* Antes medía solo P1 y dejaba «Al día» el área
+8000 de Arqueros con su P2 en 25% de cierre y sus 3 abiertos vencidos. Los umbrales no
+cambiaron: son los mismos que ya se aplicaban a P1 en cada proyecto, ahora sobre el frente
+más caído. Al corte movió **una sola celda** —Arqueros 8000, de «Al día» a «Crítico»—:
+en Desaladora las dos zonas dan el mismo veredicto por P1 y por P2, y en Talabre el P2
+está en cero abierto en las nueve áreas.
+
+En Talabre, mientras el registro conservado no traiga `p2PorArea`, el P2 se mide por los
+abiertos del extracto del libro: un P2 abierto que todavía no se puede medir en cierre y
+atraso fuerza «Atención» en vez de seguir leyéndose «Al día».
+
+`auditoria_datos.py` comprueba el criterio en las dos puntas: ningún área «Al día» puede
+tener un frente bajo 90% y ninguna con un frente bajo 50% puede estar fuera de «Crítico».
 
 *Desglose pedido por el usuario (21-12-2026).*
 

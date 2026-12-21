@@ -431,20 +431,32 @@ def construir(corte, caminatas, detalles):
 
 
 def semaforo(datos):
-    """Clasifica cada área. Devuelve {area: (clase, etiqueta)}."""
+    """Clasifica cada área. Devuelve {area: (clase, etiqueta)}.
+
+    **P1 y P2 puntúan con el mismo umbral**, sobre el peor de los dos: son dos
+    frentes con plazos distintos y medir solo P1 dejaba «Al día» un área con P2
+    en 25% de cierre y sus 3 abiertos vencidos —el área 8000 al corte
+    21-12-2026—. *Cambio pedido por el usuario (21-12-2026).*
+
+    Un frente sin detalles levantados no arrastra al área: su cierre se toma
+    como 100, igual que ya hacía P1 cuando el área no tenía P1.
+    """
     out = {}
     for a in datos["areas"]:
         c = datos["cam"]["byArea"][a]
         p = datos["dt"]["p1Area"][a]
+        p2 = (datos["dt"].get("p2Area") or {}).get(a)
         t = datos["ctop"]["byArea"][a]
         pct_c100 = 100 * c["c100"] / c["subs"] if c["subs"] else 0
-        pct_p1 = 100 * p["cerrados"] / p["total"] if p["total"] else 0
+        pct_p1 = 100 * p["cerrados"] / p["total"] if p["total"] else 100
+        pct_p2 = 100 * p2["cerrados"] / p2["total"] if p2 and p2["total"] else 100
+        pct_dt = min(pct_p1, pct_p2)
         entregadas = t["rev"] + t["obs"] + t["rech"] + t["aprob"]
-        if pct_c100 < 60 or pct_p1 < 50:
+        if pct_c100 < 60 or pct_dt < 50:
             out[a] = ("crit", "Crítico")
-        elif pct_c100 >= 100 and pct_p1 >= 90 and entregadas == t["total"]:
+        elif pct_c100 >= 100 and pct_dt >= 90 and entregadas == t["total"]:
             out[a] = ("good", "Al día")
-        elif pct_c100 >= 90 and pct_p1 >= 90:
+        elif pct_c100 >= 90 and pct_dt >= 90:
             out[a] = ("good", "Al día")
         else:
             out[a] = ("warn", "Atención")
