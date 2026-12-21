@@ -264,25 +264,38 @@ RE_CERO = re.compile(
     r"|\bninguno\b.*\b0\b", re.I)
 
 
+# Lo mismo para el análisis del resto de las láminas, pero con un patrón más
+# estrecho: ahí «0 abiertos» es una afirmación legítima —el frente está
+# cerrado— y no una acción. Lo que nunca puede estar bien es una proporción
+# sobre cero o una concentración de cero, que es lo que imprimía Arqueros:
+# «0 de 0 P1 abiertos (0%) están en el área 2000».
+RE_SINSENTIDO = re.compile(
+    r"\b0\s+de\s+0\b"
+    r"|\bconcentra\s+0\b"
+    r"|\(0%\)\s*est", re.I)
+
+
 def revisar_foco(ruta):
-    """Ninguna acción propuesta puede referirse a una cantidad cero."""
+    """Ninguna acción propuesta puede referirse a una cantidad cero, y ninguna
+    lámina puede traer una proporción calculada sobre cero."""
     from pptx import Presentation
     pr = Presentation(ruta)
     malos = []
     for n, s in enumerate(pr.slides, 1):
         txt = "\n".join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame)
-        if "esfuerzo" not in txt.lower():
-            continue
+        accion = "esfuerzo" in txt.lower()
         for linea in (l.strip() for l in txt.split("\n") if l.strip()):
-            m = RE_CERO.search(linea)
-            if m:
+            if accion and RE_CERO.search(linea):
                 malos.append(f"Lámina {n} propone trabajo sobre una cantidad cero: "
+                             f"«{linea[:90]}»")
+            elif RE_SINSENTIDO.search(linea):
+                malos.append(f"Lámina {n} calcula una proporción sobre cero: "
                              f"«{linea[:90]}»")
     if malos:
         for x in malos:
             falla(x)
     else:
-        bien("La lámina de foco no propone trabajo sobre cantidades cero")
+        bien("Ninguna lámina propone trabajo sobre ceros ni calcula proporciones sobre cero")
 
 
 def revisar_suite(anchos):

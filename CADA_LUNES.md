@@ -124,6 +124,17 @@ no se imprime, así que la lámina puede salir con cuatro puntos, con dos o con
 ninguno —y en ese caso lo dice—. `verificar_suite.py` falla si alguna acción
 vuelve a referirse a una cantidad cero.
 
+**Los titulares de «LECTURA DEL PERÍODO» también salen de la cifra.** Eran
+texto fijo y afirmaban cosas que el corte desmentía: en Arqueros «el cierre de
+detalles P1 está prácticamente detenido y crece la deuda vencida» seguía
+saliendo con P1 al 100% y 0 vencidos, y «las carpetas TOP siguen sin
+aprobaciones» seguía saliendo con 2 aprobadas; en Desaladora «la deuda vencida
+es la mitad de lo abierto» con el atraso en 40,8%. Ahora cada lectura elige su
+titular con `lectura([...])` entre variantes con condición, y la lámina del
+frente 3 de Arqueros habla de la prioridad que de verdad tiene trabajo abierto
+—P2 al corte 21-12, no P1—. `verificar_suite.py` falla si alguna lámina vuelve
+a calcular una proporción sobre cero («0 de 0 P1 abiertos (0%)»).
+
 **El corte de la portada sale de `corteTexto`, no de `hoy`.** Son cosas distintas: `hoy` es
 la fecha contra la que se calculan los atrasos y `corteTexto` la que declara el archivo de
 origen. En Desaladora se separan —el REPORTE puede venir de días antes— y `armar_suite.js`

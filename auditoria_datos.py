@@ -380,6 +380,49 @@ chk(_sa + _fa.get("p1Abiertos", 0) == arq["dt"]["tipos"]["P1"]["abiertos"],
     "Arqueros · las áreas más lo declarado fuera de área suman los P1 abiertos",
     f'{_sa}+{_fa.get("p1Abiertos", 0)} vs {arq["dt"]["tipos"]["P1"]["abiertos"]}')
 
+# P1 y P2 son dos frentes con plazos distintos y el panel los publica por
+# separado en las tablas por área de los tres proyectos. Si un desglose deja de
+# cuadrar con su total, la tabla estaría repartiendo mal el frente completo, que
+# es peor que no desglosarlo.
+_s2 = arq["dt"].get("p2Area")
+if _s2 is None:
+    chk(True, "Arqueros · P2 por área", "el JSON no lo trae (corte anterior al 21-12-2026)")
+else:
+    _v2 = sum(v["abiertos"] for v in _s2.values())
+    chk(_v2 + _fa.get("p2Abiertos", 0) == arq["dt"]["tipos"]["P2"]["abiertos"],
+        "Arqueros · las áreas suman los P2 abiertos",
+        f'{_v2} vs {arq["dt"]["tipos"]["P2"]["abiertos"]}')
+
+_pz = des.get("punch", {}).get("porZona")
+if _pz is None:
+    chk(True, "Desaladora · punch por zona", "el JSON no lo trae (corte anterior al 21-12-2026)")
+else:
+    for _k in ("P1", "P2"):
+        _sz = sum(v[_k]["abiertos"] for v in _pz.values())
+        _gz = des["punch"]["porCategoria"][_k]["abiertos"]
+        chk(_sz == _gz, f"Desaladora · las zonas suman los {_k} abiertos", f"{_sz} vs {_gz}")
+
+# Talabre publica el abierto por área desde la hoja «DT» del libro del corte,
+# porque su registro de detalles no se emite desde el 02-11-2026. Las dos
+# fuentes tienen que cuadrar área por área: si no, el bloque conservado ya no
+# sirve y el panel estaría mostrando un abierto que no es el del corte.
+_av = tal["dt"].get("abiertosVivos")
+if not _av:
+    chk(True, "Talabre · pendientes del libro del corte",
+        "el libro no trae la hoja «DT» o es un corte anterior al 21-12-2026")
+else:
+    chk(sum(_av["porPrioridad"].values()) == _av["total"],
+        "Talabre · las prioridades suman los pendientes del libro",
+        f'{sum(_av["porPrioridad"].values())} vs {_av["total"]}')
+    chk(_av["total"] == tal["dt"]["global"]["abiertos"],
+        "Talabre · el libro y el registro declaran los mismos DT abiertos",
+        f'{_av["total"]} vs {tal["dt"]["global"]["abiertos"]}')
+    _malas = [a for a in set(_av["porArea"]) | set(tal["dt"].get("porArea", {}))
+              if sum(_av["porArea"].get(a, {}).values())
+              != (tal["dt"].get("porArea", {}).get(a) or {}).get("abiertos", 0)]
+    chk(not _malas, "Talabre · el pendiente por área cuadra entre el libro y el registro",
+        "cuadran todas" if not _malas else "difieren: " + ", ".join(sorted(_malas)))
+
 # La subcondición de «En revisión» en Desaladora: de dónde viene cada carpeta.
 # Si los tres cubos no suman las que están en revisión, el panel estaría
 # declarando una subcondición que no cubre el total, que es peor que no declararla.

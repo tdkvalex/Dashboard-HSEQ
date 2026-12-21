@@ -225,16 +225,39 @@ plazos y responsables distintos y mirarlos juntos escondía dónde está cada un
 | Proyecto | P1 | P2 | Caminatas y carpetas por área |
 |---|---|---|---|
 | Desaladora | `punch.p1PorArea` · `punch.porZona[z].P1` | `punch.p2PorArea` · `punch.porZona[z].P2` | `caminatasPorZona` · `carpetas.porZona` (Desaladora / EB-2) |
-| Talabre | `dt.p1PorArea` | `dt.p2PorArea` | `caminatasPorArea` · `carpetas.porArea` |
+| Talabre | `dt.p1PorArea` | `dt.abiertosVivos.porArea[a].P2` | `caminatasPorArea` · `carpetas.porArea` |
 | Arqueros | `dt.p1Area` | `dt.p2Area` | `cam.byArea` · `ctop.byArea` |
 
 **Las zonas de Desaladora no son los códigos de área del punch.** El punch agrupa por
 `0583A`, `4515A`…, mientras que el proyecto se lee por zona —Desaladora y EB-2—, así que
 `punch.porZona` es la única vía de mirar cada frente por separado.
 
-**`dt.p2PorArea` de Talabre puede no estar**: su bloque de DT se conserva entre cortes
-(§3.1) y el campo solo aparece cuando llega un registro de DT nuevo. El panel y la PPT
-muestran solo P1 cuando falta, en vez de publicar ceros que serían falsos.
+**En Talabre el abierto por área sale del libro del corte, no del registro.** La hoja «DT»
+del libro de PROTOCOLIZACIÓN es el extracto de PENDIENTES y llega todas las semanas,
+mientras que el registro de detalles no se emite desde el 02-11-2026 y su bloque se
+conserva (§3.1). De ahí sale `dt.abiertosVivos` —total, por prioridad y por área—, que es
+lo que el panel publica como desglose, y del registro siguen saliendo total y cerrados.
+Las dos fuentes se contrastan **área por área y prioridad por prioridad**: si el proyecto
+cierra un DT, ese contraste falla y avisa que el registro ya hace falta de verdad.
+`dt.p2PorArea` solo aparece cuando llega un registro nuevo; mientras tanto el P2 por área
+se lee del extracto, donde hoy es 0 en las nueve áreas —y eso lo confirman tres fuentes
+independientes: el extracto, las columnas «DT P1»/«DT P2» de la hoja STATUS y el propio
+registro (P1 444/444, P2 1.433/1.433)—.
+
+**El subsistema del extracto trae el prefijo del sistema**: «SWP-1-3716E-06-001» contra
+«3716E-06-001» en la hoja STATUS. Se cruza por el código y, si no cruza, por la UBICACIÓN,
+que para los pozos trae el pozo (PBO-17) y `area_canon` agrupa en POZOS. Lo que no cruza
+por ninguna de las dos vías se declara en vez de caer callado en «Sin área».
+
+**La columna de abiertos de la tabla por área es la del ÁREA, no la de P1.** `semaforo[a][2]`
+trae el bloque P1 porque es lo que puntúa el semáforo; usarlo en esa columna mostraba
+«0 (0)» con P1 en 100% mientras el desglose de abajo traía 38.
+
+**En Arqueros la tabla por área declara el estatus del circuito TOP** —aprobadas,
+rechazadas, en revisión y observadas— y el hito 80% junto al 100%. Las aprobadas son la
+cifra que estuvo clavada en cero más de cuatro meses: el total de entregadas no la muestra.
+*Ojo:* el semáforo por área puntúa **solo con P1**, así que un área con P2 en 25% de cierre
+—8000 al corte 21-12— sale «Al día». No se cambió porque el criterio es del usuario.
 
 *Desglose pedido por el usuario (21-12-2026).*
 

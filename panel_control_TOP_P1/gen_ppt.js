@@ -92,6 +92,18 @@ let nSlide = 1;
 // Cada candidato trae `vale`: cuánto hay que hacer. Con 0 no entra. Los que
 // quedan se ordenan por `vale` y se numeran de nuevo, así que la lámina puede
 // salir con cuatro, con dos o con ninguno.
+// Cada lectura del período elige su titular según la cifra, en vez de afirmarlo
+// siempre. Un titular fijo acierta mientras el proyecto está en ese estado y
+// miente cuando cambia: en Arqueros «el cierre de P1 está prácticamente detenido
+// y crece la deuda vencida» siguió saliendo con P1 al 100% y 0 vencidos, y «las
+// carpetas TOP siguen sin aprobaciones» siguió saliendo con 2 aprobadas.
+// La última variante es la de respaldo y va con `cuando: true`.
+function lectura(variantes) {
+  const v = variantes.find((x) => x.cuando) || variantes[variantes.length - 1];
+  return [v.h, v.d];
+}
+
+
 function pintarFoco(p, s, candidatos, C, FH, FT) {
   const vivos = candidatos
     .filter((f) => Number(f.vale) > 0)
@@ -187,6 +199,9 @@ const cam = D.cam.global, top = D.ctop.global, P1 = D.dt.tipos.P1;
 const dCam100 = delta(cam.c100, PREV && PREV.cam100);
 const dTop = delta(top.entregadas, PREV && PREV.topEntregadas);
 const dRech = delta(top.rech, PREV && PREV.topRech);
+const dAprob = delta(top.aprob, PREV && PREV.topAprob);
+// P2 y P3 del mismo registro: son el frente que queda cuando P1 se cierra.
+const P2g = D.dt.tipos.P2 || null, P3g = D.dt.tipos.P3 || null;
 const dP1c = delta(P1.cerrados, PREV && PREV.p1Cerrados);
 const dP1v = delta(P1.vencidos, PREV && PREV.p1Vencidos);
 const dProg = delta(cam.prog, PREV && PREV.camProg);
@@ -299,20 +314,48 @@ if (fs.existsSync(rutaDes)) {
   s.addShape(p.ShapeType.roundRect, { x: 0.5, y: 4.32, w: 12.33, h: 2.42, rectRadius: 0.06, fill: { color: C.navy }, line: { type: "none" } });
   s.addText("LECTURA DEL PERÍODO", { x: 0.85, y: 4.5, w: 6, h: 0.3, fontFace: FT, fontSize: 11, bold: true, color: C.copperL, charSpacing: 2, margin: 0 });
   const topDisc = discAbiertas[0];
+  // Las tres lecturas eligen su titular según la cifra. Los titulares fijos
+  // afirmaban cosas que el corte desmiente: «la deuda vencida es la mitad de lo
+  // abierto» con el atraso en 40,8%, y «las caminatas avanzan a distinta
+  // velocidad» con Operables en 93,8% y Facility en 93,3%.
+  const atrPct = pctN(xg.atrasados, xg.abiertos);
+  const opPct = opV ? pctN(opV.realizada, opV.aplica) : null;
+  const faPct = faV ? pctN(faV.realizada, faV.aplica) : null;
+  const brechaCam = (opPct !== null && faPct !== null) ? Math.abs(opPct - faPct) : 0;
+  const detCam = (opV ? `Operables ${nf(opV.realizada)}/${nf(opV.aplica)} por Caminata ${XC.Operable.vigente} (${pct(opV.realizada, opV.aplica)})` : "") +
+    (faV ? `; Facility ${nf(faV.realizada)}/${nf(faV.aplica)} por Caminata ${XC.Facility.vigente} (${pct(faV.realizada, faV.aplica)}).` : ".");
+  const detCarp = `${nf(XP.entregadas)} entregadas de ${nf(XP.total)}: ${nf(XP.aprobadas)} aprobadas, ${nf(XP.enRevision)} en revisión y ` +
+    `${nf(XP.rechazadas)} rechazadas. Quedan ${nf(XP.enPreparacion)} en preparación y ${nf(XP.sinEntregar)} sin iniciar.`;
+  const detPunch = `${nf(xg.cerrados)} de ${nf(xg.total)} ítems cerrados (${pct(xg.cerrados, xg.total)}); de los ${nf(xg.abiertos)} abiertos, ` +
+    `${nf(xg.atrasados)} ya pasaron su fecha requerida de cierre (${pct(xg.atrasados, xg.abiertos)}).`;
   const readsX = [
-    ["El punch cierra a buen ritmo, pero la deuda vencida es la mitad de lo abierto.",
-      `${nf(xg.cerrados)} de ${nf(xg.total)} ítems cerrados (${pct(xg.cerrados, xg.total)}); de los ${nf(xg.abiertos)} abiertos, ` +
-      `${nf(xg.atrasados)} ya pasaron su fecha requerida de cierre (${pct(xg.atrasados, xg.abiertos)}).`],
-    [`Las caminatas avanzan a distinta velocidad según el tipo de subsistema.`,
-      (opV ? `Operables ${nf(opV.realizada)}/${nf(opV.aplica)} por Caminata ${XC.Operable.vigente} (${pct(opV.realizada, opV.aplica)})` : "") +
-      (faV ? `; Facility ${nf(faV.realizada)}/${nf(faV.aplica)} por Caminata ${XC.Facility.vigente} (${pct(faV.realizada, faV.aplica)}).` : ".")],
-    [`Las carpetas están a ${pct(XP.entregadas, XP.total)} de entrega y el cuello está en el armado interno.`,
-      `${nf(XP.entregadas)} entregadas de ${nf(XP.total)}: ${nf(XP.aprobadas)} aprobadas, ${nf(XP.enRevision)} en revisión y ` +
-      `${nf(XP.rechazadas)} rechazadas. Quedan ${nf(XP.enPreparacion)} en preparación y ${nf(XP.sinEntregar)} sin iniciar.`],
+    lectura([
+      { cuando: atrPct >= 45, h: "El punch cierra a buen ritmo, pero la deuda vencida es la mitad de lo abierto.", d: detPunch },
+      { cuando: atrPct >= 20, h: `El punch cierra a buen ritmo y el atraso es ${pct(xg.atrasados, xg.abiertos)} de lo abierto.`, d: detPunch },
+      { cuando: true, h: "El punch cierra a buen ritmo y la deuda vencida es acotada.", d: detPunch },
+    ]),
+    lectura([
+      { cuando: brechaCam >= 10, h: "Las caminatas avanzan a distinta velocidad según el tipo de subsistema.", d: detCam },
+      { cuando: true, h: "Las caminatas avanzan parejas en los dos tipos de subsistema.", d: detCam },
+    ]),
+    lectura([
+      { cuando: XP.enPreparacion + XP.sinEntregar > XP.rechazadas,
+        h: `Las carpetas están a ${pct(XP.entregadas, XP.total)} de entrega y el cuello está en el armado interno.`, d: detCarp },
+      { cuando: XP.rechazadas > 0,
+        h: `Las carpetas están a ${pct(XP.entregadas, XP.total)} de entrega y el cuello está en la revisión del cliente.`, d: detCarp },
+      { cuando: true, h: `Las carpetas están a ${pct(XP.entregadas, XP.total)} de entrega.`, d: detCarp },
+    ]),
   ];
-  if (topDisc) readsX.push([`${topDisc[0]} concentra el pendiente de P1.`,
-    `${nf(topDisc[1].abiertos)} de los ${nf(xp1.abiertos)} P1 abiertos (${pct(topDisc[1].abiertos, xp1.abiertos)}), ` +
-    `con ${nf(topDisc[1].atrasados)} atrasados.`]);
+  // Solo se afirma que una disciplina «concentra» si de verdad concentra: con el
+  // pendiente repartido, el titular nombraba a la primera de una lista pareja.
+  if (topDisc && xp1.abiertos > 0) readsX.push(
+    pctN(topDisc[1].abiertos, xp1.abiertos) >= 30
+      ? [`${topDisc[0]} concentra el pendiente de P1.`,
+         `${nf(topDisc[1].abiertos)} de los ${nf(xp1.abiertos)} P1 abiertos (${pct(topDisc[1].abiertos, xp1.abiertos)}), ` +
+         `con ${nf(topDisc[1].atrasados)} atrasados.`]
+      : ["El pendiente de P1 está repartido entre disciplinas.",
+         `La mayor es ${topDisc[0]} con ${nf(topDisc[1].abiertos)} de los ${nf(xp1.abiertos)} P1 abiertos ` +
+         `(${pct(topDisc[1].abiertos, xp1.abiertos)}), con ${nf(topDisc[1].atrasados)} atrasados.`]);
   let ryx = 4.86;
   readsX.forEach(([h, d]) => {
     dot(s, 0.9, ryx + 0.06, C.copper, 0.12);
@@ -571,19 +614,41 @@ if (fs.existsSync(rutaTal)) {
   s.addText("LECTURA DEL PERÍODO", { x: 0.85, y: 4.5, w: 6, h: 0.3, fontFace: FT, fontSize: 11, bold: true, color: C.copperL, charSpacing: 2, margin: 0 });
   const pMenores = ["P2", "P3", "P4"].map((k) => YT.porPrioridad[k]).filter(Boolean);
   const abMenores = pMenores.reduce((a, v) => a + v.abiertos, 0);
+  // Lo mismo que en los otros dos: el titular sale de la cifra. «P1 está
+  // prácticamente cerrado» seguía saliendo con P1 en 100%, y el atraso se
+  // comparaba con los otros proyectos sin mirarlos.
+  const yp2 = YT.porPrioridad.P2 || null;
+  const detPrio = `${pct(yp1.cerrados, yp1.total)} de cierre en P1 (${nf(yp1.abiertos)} abiertos)` +
+    (yp2 ? ` y ${pct(yp2.cerrados, yp2.total)} en P2 (${nf(yp2.abiertos)} abiertos)` : "") +
+    `; ${nf(abMenores)} DT abiertos entre las prioridades menores sobre un total de ${nf(yg.abiertos)}.`;
+  const detAtr = `${nf(yg.atrasados)} DT con la fecha de compromiso vencida` +
+    (YT.antiguedad.max ? `; mediana de ${nf(YT.antiguedad.mediana)} días y el más antiguo lleva ${nf(YT.antiguedad.max)}` : "") +
+    `. Los ${nf(yg.sinCompromiso)} abiertos sin fecha de compromiso no se cuentan como atrasados.`;
   const readsY = [
-    [`P1 está prácticamente cerrado; el volumen pendiente está en las prioridades menores.`,
-      `${pct(yp1.cerrados, yp1.total)} de cierre en P1 (${nf(yp1.abiertos)} abiertos), pero ${nf(abMenores)} DT ` +
-      `abiertos entre P2, P3 y P4 sobre un total de ${nf(yg.abiertos)}.`],
-    [`El atraso es más antiguo que el de los otros proyectos.`,
-      `${nf(yg.atrasados)} DT con la fecha de compromiso vencida; mediana de ${nf(YT.antiguedad.mediana)} días ` +
-      `y el más antiguo lleva ${nf(YT.antiguedad.max)}. Los ${nf(yg.sinCompromiso)} abiertos sin fecha de compromiso no se cuentan como atrasados.`],
+    lectura([
+      { cuando: yp1.abiertos === 0 && (!yp2 || yp2.abiertos === 0) && abMenores > 0,
+        h: "P1 y P2 están cerrados; todo el pendiente está en las prioridades menores.", d: detPrio },
+      { cuando: yp1.abiertos === 0 && abMenores > 0,
+        h: "P1 está cerrado; el volumen pendiente está en las prioridades menores.", d: detPrio },
+      { cuando: abMenores > yp1.abiertos,
+        h: "P1 está prácticamente cerrado; el volumen pendiente está en las prioridades menores.", d: detPrio },
+      { cuando: true, h: `El cierre de DT va en ${pct(yg.cerrados, yg.total)} y P1 en ${pct(yp1.cerrados, yp1.total)}.`, d: detPrio },
+    ]),
+    lectura([
+      { cuando: yg.atrasados === 0, h: "No hay DT con la fecha de compromiso vencida al corte.", d: detAtr },
+      { cuando: YT.antiguedad.max >= 90, h: "El atraso que queda es antiguo, aunque sean pocos DT.", d: detAtr },
+      { cuando: true, h: "El atraso está acotado en número y en antigüedad.", d: detAtr },
+    ]),
     [`Caminatas: ${pct(c1.realizada, c1.exigible)} y ${pct(c2.realizada, c2.exigible)} de lo exigible (C1 y C2).`,
       `Caminata 1: ${nf(c1.realizada)}/${nf(c1.exigible)} exigibles` +
       (c1.vencida ? `, ${nf(c1.vencida)} con agenda vencida` : "") +
       `. Caminata 2: ${nf(c2.realizada)}/${nf(c2.exigible)}, ` +
       `con ${nf(c2.programada)} agendadas en plazo y ${nf(c2.pendiente)} sin programar.`],
-    [`Las carpetas avanzan bien salvo un grupo acotado.`,
+    // El promedio de avance no es lo mismo que carpeta terminada: con 97,3% de
+    // promedio quedan 92 carpetas sin cerrar, y el titular las nombra.
+    [(YP.en100 !== undefined && YP.en100 < YP.total * 0.9
+        ? `El promedio de avance no es lo mismo que carpeta terminada: faltan ${nf(YP.total - YP.en100)}.`
+        : `Las carpetas avanzan bien salvo un grupo acotado.`),
       (YP.en100 !== undefined
         ? `${nf(YP.en100)} de ${nf(YP.total)} carpetas están al 100%. `
         : "") +
@@ -651,7 +716,8 @@ if (fs.existsSync(rutaTal)) {
   kicker(s, "Talabre · Frente 3", 0.5, 0.45);
   s.addText("Detalles de terminación", { x: 0.5, y: 0.72, w: 12.3, h: 0.6, fontFace: FH, fontSize: 30, bold: true, color: C.ink, margin: 0 });
   s.addText(`${nf(yg.total)} DT levantados; ${pct(yg.cerrados, yg.total)} cerrados. ` +
-    `Atrasado = DT abierto cuya fecha de compromiso de cierre ya venció al ${Y.meta.hoy}.`,
+    `Atrasado = DT abierto cuya fecha de compromiso de cierre ya venció al ${Y.meta.hoy}.` +
+    (YT.abiertosVivos ? " El abierto por área sale del extracto de pendientes del libro del corte." : ""),
     { x: 0.5, y: 1.35, w: 12.3, h: 0.5, fontFace: FT, fontSize: 13.5, color: C.ink2, margin: 0 });
 
   const lblDY = discOrden.map(([d]) => (Y.discCorta && Y.discCorta[d]) || d);
@@ -659,15 +725,54 @@ if (fs.existsSync(rutaTal)) {
     { name: "Atrasados", labels: lblDY, values: discOrden.map(([, v]) => z(v.atrasados)) },
     { name: "En plazo o sin compromiso", labels: lblDY, values: discOrden.map(([, v]) => z(v.enPlazo)) },
   ], {
-    x: 0.5, y: 2.05, w: 7.7, h: 4.5, barDir: "bar", barGrouping: "stacked",
+    x: 0.5, y: 2.05, w: 3.85, h: 4.5, barDir: "bar", barGrouping: "stacked",
     chartColors: [C.crit, C.blue],
-    showTitle: true, title: "DT abiertos por disciplina", titleFontFace: FT, titleFontSize: 13, titleColor: C.ink,
+    showTitle: true, title: "DT abiertos por disciplina", titleFontFace: FT, titleFontSize: 12.5, titleColor: C.ink,
     ...ETIQ,
-    showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 11, legendColor: C.ink2,
-    catAxisLabelFontFace: FT, catAxisLabelFontSize: 11.5, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
+    showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 9.5, legendColor: C.ink2,
+    catAxisLabelFontFace: FT, catAxisLabelFontSize: 9.5, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
     valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
     barGapWidthPct: 45, chartArea: { fill: { color: C.white } },
   });
+
+  // DT abiertos por área, abiertos por prioridad. Sale de la hoja «DT» del libro
+  // del corte, que es el único extracto de pendientes que llega todas las
+  // semanas: el registro no se emite desde el 02-11-2026 y su bloque se
+  // conserva. Si el extracto no viene se cae al registro, con el total del área
+  // y sin desglose, en vez de dejar la lámina sin la vista por área.
+  const AVY = YT.abiertosVivos;
+  const CORTA_Y = { "PISCINAS Y SEDIMENTADOR": "PISCINAS Y SED.",
+                    "LÍNEAS IMPULSIÓN": "LÍNEAS IMP.",
+                    "IMPULSIÓN ADUCCIÓN": "IMP. ADUCCIÓN",
+                    "CERRO VERDE/PS2": "CERRO VERDE" };
+  const prioY = ["P1", "P2", "P3", "P4"];
+  // El color va por prioridad, no por posición en la serie: con P1 y P2 en cero
+  // se filtran y P3 heredaba el rojo de P1, que lo haría leer como lo urgente.
+  const COLOR_PRIO = { P1: C.crit, P2: C.warnD, P3: C.blue, P4: C.neutral };
+  const areasAb = (AVY
+      ? Object.entries(AVY.porArea).map(([a, d]) => [a, Object.values(d).reduce((x, y) => x + y, 0)])
+      : Object.entries(YT.porArea || {}).map(([a, v]) => [a, v.abiertos]))
+    .filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const lblAY = areasAb.map(([a]) => CORTA_Y[a] || a);
+  const prioVivas = AVY
+    ? prioY.filter((k) => areasAb.some(([a]) => (AVY.porArea[a] || {})[k] > 0))
+    : [];
+  s.addChart(p.ChartType.bar,
+    (AVY
+      ? prioVivas.map((k) => ({ name: k, labels: lblAY,
+                                values: areasAb.map(([a]) => z((AVY.porArea[a] || {})[k] || 0)) }))
+      : [{ name: "Abiertos", labels: lblAY, values: areasAb.map(([, n]) => z(n)) }]),
+    {
+      x: 4.5, y: 2.05, w: 3.7, h: 4.5, barDir: "bar", barGrouping: "stacked",
+      chartColors: AVY ? prioVivas.map((k) => COLOR_PRIO[k]) : [C.blue],
+      showTitle: true, title: AVY ? "DT abiertos por área y prioridad" : "DT abiertos por área",
+      titleFontFace: FT, titleFontSize: 12.5, titleColor: C.ink,
+      ...ETIQ,
+      showLegend: !!AVY, legendPos: "b", legendFontFace: FT, legendFontSize: 9.5, legendColor: C.ink2,
+      catAxisLabelFontFace: FT, catAxisLabelFontSize: 9, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
+      valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+      barGapWidthPct: 40, chartArea: { fill: { color: C.white } },
+    });
 
   s.addShape(p.ShapeType.roundRect, { x: 8.4, y: 2.05, w: 4.43, h: 4.5, rectRadius: 0.06, fill: { color: C.navy }, line: { type: "none" } });
   s.addText("CIERRE POR PRIORIDAD", { x: 8.68, y: 2.28, w: 4, h: 0.3, fontFace: FT, fontSize: 11, bold: true, color: C.copperL, charSpacing: 1.2, margin: 0 });
@@ -821,14 +926,46 @@ if (dProg && dProg.d < 0) {
     `${nf(cam.c100)} de ${nf(cam.subs)} realizadas (${pct(cam.c100, cam.subs)}); ` +
     `${nf(cam.prox)} próximas y ${nf(cam.prog)} por programar.`]);
 }
-reads.push(["Las carpetas TOP siguen sin aprobaciones" + (dRech && dRech.d > 0 ? " y suben los rechazos." : "."),
-  `${nf(top.entregadas)} entregadas de ${nf(top.total)} (${pct(top.entregadas, top.total)}) y ${nf(top.aprob)} aprobadas` +
-  (dRech && dRech.d > 0 ? `; las rechazadas pasaron de ${nf(PREV.topRech)} a ${nf(top.rech)}.` : `; ${nf(top.rech)} rechazadas.`)]);
-reads.push(["El cierre de detalles P1 está prácticamente detenido y crece la deuda vencida.",
-  (dP1c ? `${dP1c.d === 0 ? "Ningún" : dP1c.txt} P1 cerrado desde el corte anterior; ` : "") +
-  `${nf(P1.abiertos)} abiertos, de los cuales ${nf(P1.vencidos)} superaron su fecha de vencimiento` +
-  (dP1v && dP1v.d > 0 ? ` (${dP1v.txt} en el período)` : "") +
-  `. El área ${areaFoco} concentra ${nf(focoAb)} (${pct(focoAb, P1.abiertos)}).`]);
+const colaTop = `${nf(top.entregadas)} entregadas de ${nf(top.total)} (${pct(top.entregadas, top.total)}), ` +
+  `${nf(top.rev)} en revisión y ${nf(top.rech)} rechazadas` +
+  (dRech && dRech.d > 0 ? `; las rechazadas pasaron de ${nf(PREV.topRech)} a ${nf(top.rech)}.` : ".");
+reads.push(lectura([
+  { cuando: top.aprob === 0,
+    h: "Las carpetas TOP siguen sin una sola aprobación del cliente" + (dRech && dRech.d > 0 ? ", y suben los rechazos." : "."),
+    d: colaTop },
+  { cuando: dAprob !== null && dAprob.d > 0,
+    h: `El cliente empezó a aprobar carpetas TOP: ${nf(top.aprob)} de ${nf(top.total)}.`,
+    d: `${dAprob.txt} en el período. ` + colaTop },
+  { cuando: true,
+    h: `Las aprobaciones de carpetas TOP avanzan lento: ${nf(top.aprob)} de ${nf(top.total)}.`,
+    d: colaTop },
+]));
+// El frente 3 de Arqueros dejó de ser P1 cuando P1 llegó a 100%: la lectura
+// nombra la prioridad que de verdad tiene trabajo abierto.
+const abMenores = (P2g ? P2g.abiertos : 0) + (P3g ? P3g.abiertos : 0);
+reads.push(lectura([
+  { cuando: P1.abiertos === 0 && abMenores > 0,
+    h: "El frente de detalles P1 está cerrado; lo que queda son las prioridades menores.",
+    h2: null,
+    d: `${nf(P1.cerrados)}/${nf(P1.total)} P1 cerrados y ninguno abierto` +
+       (dP1c && dP1c.d > 0 ? ` (${dP1c.txt} en el período)` : "") + `. El pendiente son ` +
+       (P2g ? `${nf(P2g.abiertos)} P2 (${nf(P2g.vencidos)} vencidos)` : "") +
+       (P3g ? ` y ${nf(P3g.abiertos)} P3 (${nf(P3g.vencidos)} vencidos)` : "") + "." },
+  { cuando: P1.abiertos === 0,
+    h: "Los detalles de terminación están cerrados en todas las prioridades.",
+    d: `${nf(P1.cerrados)}/${nf(P1.total)} P1 cerrados y ningún abierto en el resto de las prioridades.` },
+  { cuando: dP1c !== null && dP1c.d === 0 && P1.vencidos > 0,
+    h: "El cierre de detalles P1 está detenido y la deuda vencida no baja.",
+    d: `Ningún P1 cerrado desde el corte anterior; ${nf(P1.abiertos)} abiertos, de los cuales ` +
+       `${nf(P1.vencidos)} superaron su fecha de vencimiento` +
+       (dP1v && dP1v.d > 0 ? ` (${dP1v.txt} en el período)` : "") +
+       (focoAb > 0 ? `. El área ${areaFoco} concentra ${nf(focoAb)} (${pct(focoAb, P1.abiertos)}).` : ".") },
+  { cuando: true,
+    h: `El cierre de detalles P1 va en ${pct(P1.cerrados, P1.total)}.`,
+    d: (dP1c ? `${dP1c.txt} P1 cerrado desde el corte anterior; ` : "") +
+       `${nf(P1.abiertos)} abiertos, ${nf(P1.vencidos)} de ellos vencidos` +
+       (focoAb > 0 ? `. El área ${areaFoco} concentra ${nf(focoAb)} (${pct(focoAb, P1.abiertos)}).` : ".") },
+]));
 
 let ry = 4.96;
 reads.forEach(([h, d]) => {
@@ -846,14 +983,16 @@ footer(s, false, CAP, "Arqueros");
 s = p.addSlide(); bg(s, C.paper); logo(s, false);
 kicker(s, "Arqueros · Estado por área", 0.5, 0.45);
 s.addText("Semáforo integrado de los tres frentes", { x: 0.5, y: 0.72, w: 12, h: 0.6, fontFace: FH, fontSize: 30, bold: true, color: C.ink, margin: 0 });
+s.addText("Cada celda lleva su dato principal arriba y, en gris, el frente que lo acompaña: P2 junto a P1, el hito 80% junto al 100% y el estatus de las carpetas entregadas.",
+  { x: 0.5, y: 1.3, w: 12.3, h: 0.35, fontFace: FT, fontSize: 11.5, color: C.ink2, margin: 0 });
 
 const cols = [
   { t: "ÁREA", x: 0.55, w: 3.2, al: "left" },
   { t: "SUBSIST.", x: 3.8, w: 1.0, al: "right" },
   { t: "CAMINATA 100%", x: 4.85, w: 1.7, al: "right" },
   { t: "TOP ENTREGADAS", x: 6.6, w: 1.9, al: "right" },
-  { t: "P1 % CIERRE", x: 8.55, w: 1.4, al: "right" },
-  { t: "P1 ABIERTOS (VENC.)", x: 9.95, w: 1.9, al: "right" },
+  { t: "% CIERRE  P1 · P2", x: 8.55, w: 1.4, al: "right" },
+  { t: "ABIERTOS (VENC.)  P1 · P2", x: 9.95, w: 1.9, al: "right" },
   { t: "ESTADO", x: 11.9, w: 0.95, al: "center" },
 ];
 cols.forEach((c) => s.addText(c.t, { x: c.x, y: 1.72, w: c.w, h: 0.3, fontFace: FT,
@@ -872,11 +1011,23 @@ D.areas.forEach((a, i) => {
   const cy = rowy + 0.14;
   const celda = (idx, txt) => s.addText(txt, { x: cols[idx].x, y: cy, w: cols[idx].w, h: 0.35,
     fontFace: FT, fontSize: 13, color: C.ink, align: "right", margin: 0 });
+  // Segunda línea de la celda, en gris: el mismo dato para P2 y el desglose del
+  // circuito TOP. Van dentro de las columnas que ya existían para no estrechar
+  // la tabla; P2 solo se imprime si el módulo lo publica.
+  const sub = (idx, txt) => s.addText(txt, { x: cols[idx].x, y: cy + 0.33, w: cols[idx].w, h: 0.3,
+    fontFace: FT, fontSize: 9.5, color: C.ink2, align: "right", margin: 0 });
+  const pp2 = (D.dt.p2Area || {})[a];
   celda(1, nf(c.subs));
   celda(2, `${nf(c.c100)}/${nf(c.subs)} · ${pct(c.c100, c.subs)}`);
+  sub(2, `80%: ${nf(c.c80)}/${nf(c.subs)}`);
   celda(3, `${nf(ent)}/${nf(t.total)} · ${pct(ent, t.total)}`);
+  sub(3, `${nf(t.aprob)} apr · ${nf(t.rech)} rech · ${nf(t.rev)} rev`);
   celda(4, pct(pp.cerrados, pp.total));
   celda(5, `${nf(pp.abiertos)} (${nf(pp.vencidos)})`);
+  if (pp2) {
+    sub(4, pct(pp2.cerrados, pp2.total));
+    sub(5, `${nf(pp2.abiertos)} (${nf(pp2.vencidos)})`);
+  }
   s.addShape(p.ShapeType.roundRect, { x: cols[6].x - 0.02, y: rowy + 0.12, w: 1.0, h: 0.42,
     rectRadius: 0.21, fill: { color: COLOR_EST[est[0]] }, line: { type: "none" } });
   s.addText(est[1], { x: cols[6].x - 0.02, y: rowy + 0.13, w: 1.0, h: 0.4, fontFace: FT,
@@ -884,7 +1035,7 @@ D.areas.forEach((a, i) => {
   s.addShape(p.ShapeType.line, { x: 0.55, y: rowy + rh - 0.05, w: 12.3, h: 0, line: { color: "D9DFE6", width: 0.75 } });
   rowy += rh;
 });
-s.addText("Criterio · Crítico: caminata 100% < 60% o cierre P1 < 50%   ·   Atención: algún frente entre 60–90% o carpetas TOP por entregar   ·   Al día: caminatas ≥ 90% y P1 ≥ 90%",
+s.addText("Criterio · Crítico: caminata 100% < 60% o cierre P1 < 50%   ·   Atención: algún frente entre 60–90% o carpetas TOP por entregar   ·   Al día: caminatas ≥ 90% y P1 ≥ 90%   ·   La segunda línea de cada celda es P2, el hito 80% y el desglose del circuito TOP",
   { x: 0.5, y: 6.5, w: 12.3, h: 0.3, fontFace: FT, fontSize: 9.5, italic: true, color: C.ink2, margin: 0 });
 footer(s, false, CAP, "Arqueros");
 
@@ -995,20 +1146,40 @@ footer(s, false, CAP, "Arqueros");
 // Arqueros · Detalles P1
 // =====================================================================
 s = p.addSlide(); bg(s, C.paper); logo(s, false);
-kicker(s, "Arqueros · Frente 3 · Detalles P1", 0.5, 0.45);
-s.addText("Detalles de terminación en condición P1", { x: 0.5, y: 0.72, w: 12.3, h: 0.6, fontFace: FH, fontSize: 30, bold: true, color: C.ink, margin: 0 });
-s.addText(`${nf(P1.total)} P1 levantados; ${pct(P1.cerrados, P1.total)} cerrados. ` +
-  `El pendiente se concentra en ${espOrden.slice(0, 3).map((x) => x[0]).join(", ")}, y físicamente en el área ${areaFoco}.`,
+// La lámina del frente 3 habla de la prioridad que de verdad tiene trabajo
+// abierto. Mientras P1 tuvo pendientes fue P1; con P1 en 100% la lámina decía
+// «0 de 0 P1 abiertos (0%)» y «el pendiente se concentra en Piping», que es lo
+// contrario de informar. Se elige por el abierto, y si no queda ninguno se
+// queda en P1 declarando el frente cerrado.
+const F3 = [{ k: "P1", g: P1, esp: D.dt.p1Esp, area: D.dt.p1Area },
+            { k: "P2", g: P2g, esp: D.dt.p2Esp, area: D.dt.p2Area }]
+  .filter((f) => f.g && f.esp && f.area)
+  .sort((a, b) => (b.g.abiertos || 0) - (a.g.abiertos || 0))[0]
+  || { k: "P1", g: P1, esp: D.dt.p1Esp, area: D.dt.p1Area };
+const F3esp = Object.entries(F3.esp).sort((a, b) => b[1].abiertos - a[1].abiertos);
+const F3top = F3esp.filter(([, v]) => v.abiertos > 0).slice(0, 3).map((x) => x[0]);
+let F3areaFoco = D.areas[0];
+for (const a of D.areas)
+  if ((F3.area[a] || {}).abiertos > (F3.area[F3areaFoco] || {}).abiertos) F3areaFoco = a;
+const F3foco = (F3.area[F3areaFoco] || {}).abiertos || 0;
+
+kicker(s, `Arqueros · Frente 3 · Detalles ${F3.k}`, 0.5, 0.45);
+s.addText(`Detalles de terminación en condición ${F3.k}`, { x: 0.5, y: 0.72, w: 12.3, h: 0.6, fontFace: FH, fontSize: 30, bold: true, color: C.ink, margin: 0 });
+s.addText(`${nf(F3.g.total)} ${F3.k} levantados; ${pct(F3.g.cerrados, F3.g.total)} cerrados. ` +
+  (F3.g.abiertos === 0
+    ? `El frente está cerrado: ningún ${F3.k} abierto al corte.`
+    : `El pendiente se concentra en ${F3top.join(", ")}` +
+      (F3foco > 0 ? `, y físicamente en el área ${F3areaFoco}.` : ".")),
   { x: 0.5, y: 1.35, w: 12.3, h: 0.5, fontFace: FT, fontSize: 13.5, color: C.ink2, margin: 0 });
 
-const espLbl = espOrden.map(([e]) => (e === "Instrumentación y Control" ? "Instrum. y Control" : e));
+const espLbl = F3esp.map(([e]) => (e === "Instrumentación y Control" ? "Instrum. y Control" : e));
 s.addChart(p.ChartType.bar, [
-  { name: "Vencidos al corte", labels: espLbl, values: espOrden.map(([, v]) => z(v.vencidos)) },
-  { name: "En plazo", labels: espLbl, values: espOrden.map(([, v]) => z(v.abiertos - v.vencidos)) },
+  { name: "Vencidos al corte", labels: espLbl, values: F3esp.map(([, v]) => z(v.vencidos)) },
+  { name: "En plazo", labels: espLbl, values: F3esp.map(([, v]) => z(v.abiertos - v.vencidos)) },
 ], {
   x: 0.5, y: 2.05, w: 7.7, h: 4.5, barDir: "bar", barGrouping: "stacked",
   chartColors: [C.crit, C.blue],
-  showTitle: true, title: "P1 abiertos por disciplina", titleFontFace: FT, titleFontSize: 13, titleColor: C.ink,
+  showTitle: true, title: `${F3.k} abiertos por disciplina`, titleFontFace: FT, titleFontSize: 13, titleColor: C.ink,
   ...ETIQ,
   showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 11, legendColor: C.ink2,
   catAxisLabelFontFace: FT, catAxisLabelFontSize: 11.5, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
@@ -1017,18 +1188,18 @@ s.addChart(p.ChartType.bar, [
 });
 
 s.addShape(p.ShapeType.roundRect, { x: 8.4, y: 2.05, w: 4.43, h: 4.5, rectRadius: 0.06, fill: { color: C.navy }, line: { type: "none" } });
-s.addText("ESTADO GLOBAL P1", { x: 8.68, y: 2.28, w: 4, h: 0.3, fontFace: FT, fontSize: 11, bold: true, color: C.copperL, charSpacing: 1.2, margin: 0 });
-s.addChart(p.ChartType.doughnut, [{ name: "P1", labels: ["Cerrados", "Abiertos", "En trámite"],
-  values: [P1.cerrados, P1.abiertos, P1.tramite] }], {
+s.addText(`ESTADO GLOBAL ${F3.k}`, { x: 8.68, y: 2.28, w: 4, h: 0.3, fontFace: FT, fontSize: 11, bold: true, color: C.copperL, charSpacing: 1.2, margin: 0 });
+s.addChart(p.ChartType.doughnut, [{ name: F3.k, labels: ["Cerrados", "Abiertos", "En trámite"],
+  values: [F3.g.cerrados, F3.g.abiertos, F3.g.tramite] }], {
   x: 8.5, y: 2.55, w: 2.2, h: 2.2, holeSize: 62,
   chartColors: [C.good, C.crit, C.copperL],
   showTitle: false, showLegend: false, showValue: false,
   dataBorder: { pct: 1, color: C.navy }, chartArea: { fill: { color: C.navy } },
 });
-s.addText([{ text: pct(P1.cerrados, P1.total), options: { fontSize: 19, bold: true, color: C.white, breakLine: true } },
+s.addText([{ text: pct(F3.g.cerrados, F3.g.total), options: { fontSize: 19, bold: true, color: C.white, breakLine: true } },
            { text: "cerrado", options: { fontSize: 10, color: C.ice } }],
   { x: 8.5, y: 3.28, w: 2.2, h: 0.75, align: "center", valign: "middle", fontFace: FH, margin: 0 });
-const dl = [["Cerrados", P1.cerrados, C.good], ["Abiertos", P1.abiertos, C.crit], ["En trámite", P1.tramite, C.copperL]];
+const dl = [["Cerrados", F3.g.cerrados, C.good], ["Abiertos", F3.g.abiertos, C.crit], ["En trámite", F3.g.tramite, C.copperL]];
 let dly = 2.7;
 dl.forEach(([l, v, c]) => {
   s.addShape(p.ShapeType.ellipse, { x: 10.95, y: dly + 0.04, w: 0.2, h: 0.2, fill: { color: c }, line: { type: "none" } });
@@ -1037,10 +1208,18 @@ dl.forEach(([l, v, c]) => {
   dly += 0.62;
 });
 s.addShape(p.ShapeType.line, { x: 8.68, y: 4.95, w: 3.9, h: 0, line: { color: C.navy2, width: 1 } });
-const casiCerradas = D.areas.filter((a) => pctN(D.dt.p1Area[a].cerrados, D.dt.p1Area[a].total) >= 90);
+// Con el frente cerrado no hay concentración que mostrar: se declara el cierre
+// por área en vez de imprimir «0 de 0 abiertos (0%) están en el área 2000».
+const cerradasArea = D.areas.filter((a) => (F3.area[a] || {}).total > 0
+  && pctN(F3.area[a].cerrados, F3.area[a].total) === 100);
 s.addText([{ text: "Concentración por área\n", options: { bold: true, color: C.copperL, fontSize: 11.5 } },
-           { text: `${nf(focoAb)} de ${nf(P1.abiertos)} P1 abiertos (${pct(focoAb, P1.abiertos)}) están en el área ${areaFoco}.` +
-             (casiCerradas.length ? ` Áreas ${casiCerradas.join(" y ")} sobre 90% de cierre.` : ""),
+           { text: (F3.g.abiertos === 0
+               ? `Sin ${F3.k} abiertos en ninguna de las ${nf(D.areas.length)} áreas` +
+                 (cerradasArea.length === D.areas.length ? `, las ${nf(D.areas.length)} al 100% de cierre.` : ".")
+               : `${nf(F3foco)} de ${nf(F3.g.abiertos)} ${F3.k} abiertos (${pct(F3foco, F3.g.abiertos)}) están en el área ${F3areaFoco}.` +
+                 (cerradasArea.length
+                   ? ` ${cerradasArea.length === 1 ? "El área" : "Las áreas"} ${cerradasArea.join(" y ")} ya ${cerradasArea.length === 1 ? "está" : "están"} al 100%.`
+                   : "")),
              options: { color: C.ice, fontSize: 11.5 } }],
   { x: 8.68, y: 5.1, w: 3.95, h: 1.3, fontFace: FT, lineSpacing: 15, margin: 0, valign: "top" });
 footer(s, true, CAP, "Arqueros");

@@ -236,6 +236,59 @@ def encabezado(ws, requeridas, max_filas=15):
     sys.exit(f"No se encontró el encabezado con {requeridas} en la hoja «{ws.title}»")
 
 
+def _pendientes_dt(ws, subs, avisos):
+    """Pendientes de DT que declara la hoja «DT» del libro de PROTOCOLIZACIÓN.
+
+    Es el ÚNICO corte de DT que llega todas las semanas: el registro
+    (`Detalle_de_Terminaciones`) no se emite desde el 02-11-2026 y su bloque se
+    conserva. Esta hoja trae solo los PENDIENTES, con subsistema y prioridad, así
+    que de aquí sale el abierto por área y por prioridad al día del corte,
+    mientras que total y cerrados siguen saliendo del registro.
+
+    El subsistema viene con el prefijo del sistema —«SWP-1-3716E-06-001» contra
+    «3716E-06-001» en la hoja STATUS—: se cruza por el código, y si no cruza se
+    cae a la UBICACIÓN, que para los pozos trae el pozo (PBO-17) y `area_canon`
+    agrupa en POZOS. Lo que no cruza por ninguna de las dos vías se declara.
+    """
+    nf, c = encabezado(ws, ["subsistema", "prioridades"], max_filas=10)
+    iSub, iPrio = c["subsistema"], c["prioridades"]
+    iUbic = next((c[n] for n in ("ubicacion", "ubicación") if n in c), None)
+
+    mapa = {norm(s["id"]): s["area"] for s in subs}
+
+    def area_de(v, ubic):
+        k = norm(v)
+        if k in mapa:
+            return mapa[k]
+        k2 = re.sub(r"^swp[\s-]*\d*[\s-]*", "", k)
+        if k2 in mapa:
+            return mapa[k2]
+        if ubic not in (None, ""):
+            return area_canon(ubic)
+        return None
+
+    porArea, porPrio, sin, total = {}, {}, [], 0
+    for f in ws.iter_rows(min_row=nf + 1, values_only=True):
+        if f[iSub] in (None, ""):
+            continue
+        total += 1
+        pr = prioridad(f[iPrio])
+        porPrio[pr] = porPrio.get(pr, 0) + 1
+        a = area_de(f[iSub], f[iUbic] if iUbic is not None else None)
+        if a is None:
+            sin.append(str(f[iSub]).strip())
+            a = "Sin área"
+        d = porArea.setdefault(a, {})
+        d[pr] = d.get(pr, 0) + 1
+    if sin:
+        avisos.append(
+            f"{len(set(sin))} subsistemas de la hoja «DT» no cruzan con el listado de "
+            f"STATUS ni traen ubicación: su pendiente queda en «Sin área» "
+            f"({', '.join(sorted(set(sin))[:3])})")
+    return {"total": total, "porPrioridad": porPrio, "porArea": porArea,
+            "sinMapear": sorted(set(sin))}
+
+
 # =============================================================================
 # 1) STATUS — subsistemas, caminatas y avance de carpeta
 # =============================================================================
@@ -394,13 +447,19 @@ def leer_status(ruta, hoy):
         avisos.append("El archivo de STATUS no trae la hoja «Resumen»: se pierde "
                       "el contraste contra los totales que declaraba el proyecto")
 
-    # La hoja «DT» del mismo archivo es el extracto de pendientes: sirve para
-    # contrastar cuántos abiertos declara el proyecto.
+    # La hoja «DT» del mismo archivo es el extracto de pendientes: contrasta
+    # cuántos abiertos declara el proyecto Y, desglosado por área y prioridad, es
+    # la única vía de publicar el abierto al día del corte mientras el registro
+    # de detalles no se emite (ver `_pendientes_dt`).
     declarado["dtAbiertos"] = None
-    if "DT" in wb.sheetnames:
-        declarado["dtAbiertos"] = sum(
-            1 for r in wb["DT"].iter_rows(min_row=2, values_only=True)
-            if r[0] not in (None, ""))
+    declarado["dtPend"] = None
+    hDT = next((n for n in wb.sheetnames if norm(n) == "dt"), None)
+    if hDT is not None:
+        declarado["dtPend"] = _pendientes_dt(wb[hDT], subs, avisos)
+        declarado["dtAbiertos"] = declarado["dtPend"]["total"]
+    else:
+        avisos.append("El libro no trae la hoja «DT»: se pierde el pendiente por "
+                      "área y prioridad al día del corte")
     return corte, subs, declarado
 
 
@@ -723,9 +782,17 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
     # contraste falla y avisa que el registro ya hace falta de verdad.
     dt_conservado = items is None
     if dt_conservado:
-        dt = previo["dt"]
+        dt = dict(previo["dt"])
     else:
         dt = _bloque_dt(items)
+
+    # Pendientes al día del corte, por área y por prioridad, leídos de la hoja
+    # «DT» del libro semanal. Viven APARTE de `dt`, que sale del registro:
+    # mientras el registro no se emite, el lado abierto del registro envejece y
+    # este es el único que se mueve cada semana. Por eso el panel publica el
+    # abierto por área desde aquí y el total/cerrado desde el registro, diciendo
+    # de dónde viene cada mitad en vez de mezclarlas en una sola cifra.
+    dt["abiertosVivos"] = declarado.get("dtPend")
 
     # ---------- control de calidad del dato ----------
     # estadoPropio: si el registro trae su columna STATUS, la regla de atraso es
@@ -812,6 +879,35 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
             avisos.append(f"El extracto de pendientes trae {declarado['dtAbiertos']} DT y el "
                           f"registro completo da {dt['global']['abiertos']} abiertos — revisar "
                           "si los archivos son del mismo corte")
+
+    # El mismo extracto, desglosado: cada área y cada prioridad contra lo que da
+    # el registro. Con el registro conservado este es el contraste que detecta
+    # que el proyecto cerró algo y el bloque conservado ya no sirve.
+    viv = declarado.get("dtPend")
+    if viv:
+        for pr in ("P1", "P2", "P3", "P4"):
+            rv = dt["porPrioridad"].get(pr, {}).get("abiertos")
+            if rv is None:
+                continue
+            sv = viv["porPrioridad"].get(pr, 0)
+            control["contraste"].append({
+                "que": f"DT {pr} abiertos — extracto del libro vs registro",
+                "declarado": str(sv), "calculado": str(rv), "ok": sv == rv})
+        areasViv = sorted(set(viv["porArea"]) | set(dt.get("porArea", {})))
+        malas = []
+        for a in areasViv:
+            sv = sum(viv["porArea"].get(a, {}).values())
+            rv = (dt.get("porArea", {}).get(a) or {}).get("abiertos", 0)
+            if sv != rv:
+                malas.append(f"{a} ({sv} contra {rv})")
+        control["contraste"].append({
+            "que": "DT abiertos por área — extracto del libro vs registro",
+            "declarado": f"{len(areasViv)} áreas",
+            "calculado": ("cuadran todas" if not malas else "; ".join(malas)),
+            "ok": not malas})
+        if malas:
+            avisos.append("El pendiente por área del libro no cuadra con el registro en: "
+                          + "; ".join(malas) + " — el registro de DT ya hace falta")
 
     # DT abiertos: la hoja STATUS lleva su propio conteo por subsistema.
     # Si cuadra con el registro se muestra como contraste OK; si no, va en
