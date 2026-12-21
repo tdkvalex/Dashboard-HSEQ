@@ -6,13 +6,13 @@
   "codigo": "P2407",
   "cliente": "CODELCO",
   "contrato": "4600029355",
-  "corte": "2026-12-14",
-  "corteTexto": "14-12-2026",
-  "hoy": "14-12-2026",
+  "corte": "2026-12-21",
+  "corteTexto": "21-12-2026",
+  "hoy": "21-12-2026",
   "ultimaAgenda": null,
   "corteStatus": null,
   "corteDT": "23-11-2026",
-  "generado": "2026-12-14 18:20"
+  "generado": "2026-12-21 13:51"
  },
  "subsistemas": {
   "total": 218,

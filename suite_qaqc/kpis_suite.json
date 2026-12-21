@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-21 13:36",
+ "generado": "2026-12-21 13:51",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -115,7 +115,7 @@
    },
    "qaqc": "TAL",
    "cierre": {
-    "corte": "14-12-2026",
+    "corte": "21-12-2026",
     "subs": 218,
     "cam": {
      "realizada": 218,
