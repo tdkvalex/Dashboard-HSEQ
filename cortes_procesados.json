@@ -15,9 +15,9 @@
   "corte": "2026-11-23"
  },
  "arqueros": {
-  "sha256": "b5d1d1b2852f656f8d42cc270b5a43fb00ab1e5aa72cff6a9dc8054b64f8a20d",
+  "sha256": "edf512336f98ee1486534b4ecc0ef65fda4b9795ffccb742759d816f6ec16240",
   "archivo": "Estatus_Resumen_General_QAQC.xlsx",
-  "corte": "2026-12-14"
+  "corte": "2026-12-21"
  },
  "des_punch": {
   "sha256": "f05c9c4f778ac230e722c5e028e795bd26a26a11e7746c1465ed588b1aa7910d",

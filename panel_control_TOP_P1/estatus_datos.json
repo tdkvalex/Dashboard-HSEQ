@@ -1,8 +1,8 @@
 {
  "meta": {
-  "corte": "2026-12-14",
-  "corte_texto": "14-12-2026",
-  "generado": "2026-12-14 18:20"
+  "corte": "2026-12-21",
+  "corte_texto": "21-12-2026",
+  "generado": "2026-12-21 13:36"
  },
  "avisoDatos": "",
  "areas": [
@@ -65,34 +65,34 @@
  "ctop": {
   "global": {
    "total": 136,
-   "entregadas": 68,
-   "conRespuesta": 35,
-   "rev": 33,
-   "obs": 6,
-   "rech": 29,
-   "aprob": 0,
-   "pend": 68
+   "entregadas": 73,
+   "conRespuesta": 29,
+   "rev": 44,
+   "obs": 7,
+   "rech": 20,
+   "aprob": 2,
+   "pend": 63
   },
   "byArea": {
    "2000": {
     "total": 35,
-    "rev": 15,
-    "obs": 4,
-    "rech": 16,
-    "aprob": 0
+    "rev": 18,
+    "obs": 5,
+    "rech": 10,
+    "aprob": 2
    },
    "3000": {
     "total": 77,
-    "rev": 10,
+    "rev": 11,
     "obs": 0,
-    "rech": 7,
+    "rech": 6,
     "aprob": 0
    },
    "4000": {
     "total": 22,
-    "rev": 8,
+    "rev": 15,
     "obs": 2,
-    "rech": 6,
+    "rech": 4,
     "aprob": 0
    },
    "8000": {
@@ -122,7 +122,7 @@
    [
     "2000",
     "2000-2200/2300-F03 Estructuras Metálicas",
-    "En revisión"
+    "Aprobada"
    ],
    [
     "2000",
@@ -132,7 +132,7 @@
    [
     "2000",
     "2000-2400-F03 Estructuras Metálicas",
-    "En revisión"
+    "Observada"
    ],
    [
     "2000",
@@ -142,7 +142,7 @@
    [
     "2000",
     "2000-2500-F03 Estructuras Metálicas",
-    "En revisión"
+    "Aprobada"
    ],
    [
     "2000",
@@ -167,7 +167,7 @@
    [
     "3000",
     "3000-3661/3662-F03 Estructuras Metálicas",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "4000",
@@ -187,7 +187,7 @@
    [
     "4000",
     "4000-4200/4300-F03 Estructuras Metálicas",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "4000",
@@ -197,7 +197,7 @@
    [
     "4000",
     "4000-4600-F03 Estructuras Metálicas",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "4000",
@@ -212,17 +212,17 @@
    [
     "2000",
     "2000-2100-S01 Recepción y Chancado Primario",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
     "2000-2100-S02 Correa de Transporte 2100-CV-001",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
     "2000-2100-S03 Sistema de Izamiento Chancado Primario",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
@@ -247,7 +247,7 @@
    [
     "2000",
     "2000-2400-S02 Correa de Transporte 2400-CV-001",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
@@ -302,7 +302,7 @@
    [
     "2000",
     "2000-2600-S04 Suministro de Agua Fresca",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
@@ -396,6 +396,16 @@
    ],
    [
     "4000",
+    "4000-4200-S01 Alimentación a Espesador de Relaves",
+    "En revisión"
+   ],
+   [
+    "4000",
+    "4000-4200-S02 Espesador de Relaves",
+    "En revisión"
+   ],
+   [
+    "4000",
     "4000-4200-S03 Sistema para Derrames",
     "En revisión"
    ],
@@ -411,12 +421,27 @@
    ],
    [
     "4000",
+    "4000-4300-S01 Sistema de Transporte de Relaves hacia Depósito",
+    "En revisión"
+   ],
+   [
+    "4000",
     "4000-4700-S02  NIOs y JB Área Relaves",
     "Rechazada"
    ],
    [
     "4000",
+    "4000-4700-S03 Sistema Alumbrado y alimentación Eléctrica",
+    "En revisión"
+   ],
+   [
+    "4000",
     "4000-4600-S01 Sistema Contra Incendios",
+    "En revisión"
+   ],
+   [
+    "4000",
+    "4000-4600-S02 Sistema de Agua de Sello Área Relaves",
     "En revisión"
    ],
    [
@@ -432,7 +457,7 @@
    [
     "2000",
     "2000-2700-S02 NIOs y JB Area Seca",
-    "Rechazada"
+    "En revisión"
    ],
    [
     "2000",
@@ -449,11 +474,11 @@
  "dt": {
   "global": {
    "total": 4586,
-   "cerrados": 4115,
+   "cerrados": 4253,
    "tramite": 0,
-   "esperandoCliente": 66,
-   "abiertos": 471,
-   "vencidos": 57
+   "esperandoCliente": 25,
+   "abiertos": 333,
+   "vencidos": 41
   },
   "tipos": {
    "P1": {
@@ -466,17 +491,17 @@
    },
    "P2": {
     "total": 1853,
-    "cerrados": 1627,
+    "cerrados": 1765,
     "tramite": 0,
-    "esperandoCliente": 66,
-    "abiertos": 226,
-    "vencidos": 31
+    "esperandoCliente": 24,
+    "abiertos": 88,
+    "vencidos": 15
    },
    "P3": {
     "total": 271,
     "cerrados": 36,
     "tramite": 0,
-    "esperandoCliente": 0,
+    "esperandoCliente": 1,
     "abiertos": 235,
     "vencidos": 26
    }
@@ -634,22 +659,22 @@
   ]
  },
  "previo": {
-  "corte": "2026-12-04",
-  "corte_texto": "04-12-2026",
+  "corte": "2026-12-14",
+  "corte_texto": "14-12-2026",
   "cam80": 136,
   "cam100": 136,
   "subs": 136,
   "camProx": 0,
   "camProg": 0,
-  "topEntregadas": 62,
-  "topRev": 31,
-  "topObs": 2,
+  "topEntregadas": 68,
+  "topRev": 33,
+  "topObs": 6,
   "topRech": 29,
   "topAprob": 0,
-  "topConRespuesta": 31,
+  "topConRespuesta": 35,
   "p1Total": 2417,
-  "p1Cerrados": 2387,
-  "p1Abiertos": 30,
-  "p1Vencidos": 11
+  "p1Cerrados": 2417,
+  "p1Abiertos": 0,
+  "p1Vencidos": 0
  }
 }

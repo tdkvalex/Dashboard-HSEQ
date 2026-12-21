@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-21 12:45",
+ "generado": "2026-12-21 13:36",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -202,7 +202,7 @@
    },
    "qaqc": "MASA",
    "cierre": {
-    "corte": "14-12-2026",
+    "corte": "21-12-2026",
     "subs": 136,
     "cam": {
      "realizada": 136,
@@ -217,16 +217,16 @@
     },
     "det": {
      "total": 4586,
-     "cerrados": 4115,
-     "abiertos": 471,
+     "cerrados": 4253,
+     "abiertos": 333,
      "tramite": 0,
-     "atrasados": 57
+     "atrasados": 41
     },
     "carpeta": {
      "tipo": "estado",
-     "entregadas": 68,
+     "entregadas": 73,
      "total": 136,
-     "completas": 0
+     "completas": 2
     },
     "cierrePct": 100,
     "sem": [
@@ -278,12 +278,12 @@
    "activo": true,
    "proyectos": 3,
    "subs": 449,
-   "carpetasCompletas": 202,
+   "carpetasCompletas": 204,
    "detalles": 10105,
-   "cerrados": 8849,
-   "abiertos": 1256,
+   "cerrados": 8987,
+   "abiertos": 1118,
    "tramite": 0,
-   "atrasados": 308,
+   "atrasados": 292,
    "p1Total": 4694,
    "p1Cerrados": 4490,
    "p1Tramite": 0,
