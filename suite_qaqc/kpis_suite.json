@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-21 14:11",
+ "generado": "2026-12-21 14:13",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -8,20 +8,20 @@
    "cliente": "ANTOFAGASTA MINERALS",
    "protocolos": {
     "kpi": 0.1,
-    "universo": 19673,
+    "universo": 19662,
     "enFalta": 14,
-    "avance": 16410,
-    "remanente": 3249,
-    "base": 16424,
+    "avance": 16658,
+    "remanente": 2990,
+    "base": 16672,
     "estados": {
-     "S": 3249,
-     "C": 15623,
+     "S": 2990,
+     "C": 15848,
      "P": 0,
      "AP": 14,
-     "AE": 787,
+     "AE": 810,
      "rv": 0
     },
-    "actualizado": "14-dic-2026",
+    "actualizado": "21-dic-2026",
     "sem": [
      "good",
      "Aceptable"
@@ -95,19 +95,19 @@
    "protocolos": {
     "kpi": 1.1,
     "universo": 14596,
-    "enFalta": 164,
+    "enFalta": 157,
     "avance": 14397,
     "remanente": 31,
-    "base": 14561,
+    "base": 14554,
     "estados": {
      "S": 31,
      "C": 14395,
      "P": 3,
-     "AP": 161,
+     "AP": 154,
      "AE": 2,
-     "rv": 4
+     "rv": 11
     },
-    "actualizado": "14-dic-2026",
+    "actualizado": "21-dic-2026",
     "sem": [
      "good",
      "Aceptable"
@@ -180,24 +180,24 @@
    "nombre": "Arqueros",
    "cliente": "MASA",
    "protocolos": {
-    "kpi": 0.1,
-    "universo": 30076,
-    "enFalta": 21,
-    "avance": 28833,
-    "remanente": 1222,
-    "base": 28854,
+    "kpi": 0,
+    "universo": 30472,
+    "enFalta": 4,
+    "avance": 29831,
+    "remanente": 637,
+    "base": 29835,
     "estados": {
-     "S": 1222,
-     "C": 27476,
-     "P": 15,
-     "AP": 6,
-     "AE": 1357,
+     "S": 637,
+     "C": 28878,
+     "P": 1,
+     "AP": 3,
+     "AE": 953,
      "rv": 0
     },
-    "actualizado": "14-dic-2026",
+    "actualizado": "21-dic-2026",
     "sem": [
      "good",
-     "Aceptable"
+     "Cumple"
     ]
    },
    "qaqc": "MASA",
@@ -265,13 +265,13 @@
   "protocolos": {
    "activo": true,
    "proyectos": 3,
-   "universo": 64345,
-   "enFalta": 199,
-   "avance": 59640,
-   "remanente": 4502,
-   "rv": 4,
-   "base": 59839,
-   "actualizado": "14-dic-2026",
+   "universo": 64730,
+   "enFalta": 175,
+   "avance": 60886,
+   "remanente": 3658,
+   "rv": 11,
+   "base": 61061,
+   "actualizado": "21-dic-2026",
    "kpi": 0.3
   },
   "cierre": {
