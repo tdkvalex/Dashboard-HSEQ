@@ -1,8 +1,8 @@
 {
  "nc_data": {
-  "sha256": "d4e6a87af814220122426c6d068423363f33cb41c4b7af8b8d64147c3a36b48c",
+  "sha256": "e9e49788bd8e1204467ba77760c762c860ed5dcbf8ff992048c21ae1a6402ad0",
   "archivo": "Data_NCR.xlsx",
-  "corte": "2026-12-14"
+  "corte": "2026-12-21"
  },
  "tal_dt": {
   "sha256": "c6a1f53e0ea0b9215f43d477a7bd9802f4981d1ef5bb6ec3b43d1a4096399211",
@@ -25,9 +25,9 @@
   "corte": "2026-12-14"
  },
  "nc_externas": {
-  "sha256": "191ff53295e78110d37ef8c480a5634c46cb63a6d089293e4d577433cd3272e8",
+  "sha256": "ef6eba17a084baa0352587b3e5ddd5ad37cee79442143bdec19bf8c3037ad964",
   "archivo": "Log_Control_NC_MASA.xlsm",
-  "corte": "2026-12-14"
+  "corte": "2026-12-21"
  },
  "des_reporte": {
   "sha256": "59b39e88834cabb52a5d7fc973f486f8efc48bdbeeb2a198b1db7d717e92220c",

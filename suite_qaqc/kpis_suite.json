@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-14 18:26",
+ "generado": "2026-12-21 12:45",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -63,27 +63,27 @@
    },
    "noConformidades": {
     "nombre": "Desaladora",
-    "cliente": 20,
+    "cliente": 22,
     "obra": true,
-    "total": 86,
-    "cerradas": 83,
-    "abiertas": 3,
+    "total": 88,
+    "cerradas": 84,
+    "abiertas": 4,
     "atrasadas": 2,
-    "pctCierre": 96.5,
+    "pctCierre": 95.5,
     "internas": 57,
-    "externas": 28,
+    "externas": 30,
     "subcontrato": 8,
-    "abiertasCliente": 1,
+    "abiertasCliente": 3,
     "abiertasSubcontrato": 0,
-    "abiertasInternas": 2,
-    "costo": 1420.4,
-    "conCosto": 66,
+    "abiertasInternas": 1,
+    "costo": 1453.4,
+    "conCosto": 67,
     "medianaCierre": 18,
     "promedioCierre": 39,
     "maxCierre": 250,
     "sem": [
-     "good",
-     "Al día"
+     "warn",
+     "Atención"
     ]
    }
   },
@@ -239,21 +239,21 @@
     "cliente": 83,
     "obra": true,
     "total": 176,
-    "cerradas": 163,
-    "abiertas": 13,
-    "atrasadas": 13,
-    "pctCierre": 92.6,
+    "cerradas": 164,
+    "abiertas": 12,
+    "atrasadas": 12,
+    "pctCierre": 93.2,
     "internas": 53,
     "externas": 123,
     "subcontrato": 40,
     "abiertasCliente": 12,
     "abiertasSubcontrato": 0,
-    "abiertasInternas": 1,
-    "costo": 3391.8,
-    "conCosto": 44,
+    "abiertasInternas": 0,
+    "costo": 3416.8,
+    "conCosto": 45,
     "medianaCierre": 140,
     "promedioCierre": 144,
-    "maxCierre": 494,
+    "maxCierre": 501,
     "sem": [
      "warn",
      "Atención"
@@ -292,17 +292,17 @@
   "noConformidades": {
    "activo": true,
    "proyectos": 3,
-   "total": 516,
-   "cerradas": 500,
+   "total": 518,
+   "cerradas": 502,
    "abiertas": 16,
    "pctCierre": 96.9,
-   "costo": 10630.5,
+   "costo": 10688.5,
    "medianaCierre": 33,
-   "conOficina": 524,
+   "conOficina": 526,
    "atrasoCalculable": true,
-   "atrasadas": 15,
+   "atrasadas": 14,
    "plazoRespuesta": 10,
-   "corte": "14-12-2026"
+   "corte": "21-12-2026"
   }
  }
 }
