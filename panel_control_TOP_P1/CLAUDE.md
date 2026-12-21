@@ -119,6 +119,15 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   mira lo que está **antes** de «se ingresa». Esa columna es **opcional**: si no llega, se avisa
   y se sigue. `auditoria_datos.py` comprueba que los tres cubos sumen las que están en revisión.
   *Criterio del usuario (23-11-2026).*
+- **Talabre: se publica la recepción del listado de llaves**, un hito de subsistema que sale
+  de la columna «Recepción Listado Llaves» de la hoja STATUS. El libro la trae como booleano.
+  Va en su propio bloque `llaves` —global, porcentaje y por área—, no dentro de `carpetas`,
+  porque no es un atributo de la carpeta. **Es opcional**: si el libro deja de traer la
+  columna, el módulo publica `llaves: null` y el panel omite el hito, en vez de publicar
+  ceros que se leerían como un retroceso. `auditoria_datos.py` comprueba que sume por área y
+  que su universo sea el de subsistemas. *Pedido del usuario (21-12-2026): ese día el
+  proyecto completó los 108 que faltaban —las ocho áreas de planta— y ninguna cifra publicada
+  lo mostraba, porque el módulo no leía esa columna.*
 - **Talabre: el tramo «≥95%» del avance PEC se publica ESTRICTO, no redondeado.** La hoja
   `Resumen` del proyecto declara 197 carpetas sobre 95% y el panel publica 163. No es un
   descuadre: **el proyecto redondea hacia arriba** —un 94,6% entra a su tramo— y nosotros

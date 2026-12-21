@@ -459,6 +459,29 @@ if _cc is not None:
 chk(tal["carpetas"].get("en100") is not None,
     "Talabre · publica cuántas carpetas están al 100%",
     "falta `carpetas.en100`")
+
+# Recepción del listado de llaves: hito de subsistema que el usuario pidió
+# publicar (21-12-2026). Es opcional —si el libro deja de traer la columna el
+# módulo lo omite a propósito—, así que solo se comprueba cuando está.
+_ll = tal.get("llaves")
+if _ll is None:
+    nota("Talabre · el libro no trae «Recepción Listado Llaves»: el panel omite "
+         "el hito en vez de publicar ceros")
+else:
+    chk(_ll["recibidas"] <= _ll["total"],
+        "Talabre · llaves recibidas no superan el universo",
+        f'{_ll["recibidas"]} de {_ll["total"]}')
+    chk(_ll["total"] == tal["subsistemas"]["total"],
+        "Talabre · el universo de llaves es el de subsistemas",
+        f'{_ll["total"]} vs {tal["subsistemas"]["total"]}')
+    _sa = sum(v["recibidas"] for v in _ll["porArea"].values())
+    chk(_sa == _ll["recibidas"],
+        "Talabre · las llaves por área suman el total",
+        f'{_sa} vs {_ll["recibidas"]}')
+    _su = sum(v["subs"] for v in _ll["porArea"].values())
+    chk(_su == _ll["total"],
+        "Talabre · los subsistemas por área suman el universo de llaves",
+        f'{_su} vs {_ll["total"]}')
 # Los estados tienen que cerrar contra el total, en cada proyecto y en el
 # consolidado. Arqueros tiene un TERCER estado —«en trámite»— y si la portada
 # no lo arrastra, `cerrados + abiertos` queda 60 ítems corto y quien lea el JSON

@@ -320,6 +320,10 @@ def leer_status(ruta, hoy):
     iSub, iArea = c["subsistemas"], c["area"]
     iC1, iC2, iPec = c["caminata 1"], c["caminata 2"], c["% pec"]
     iResp, iAlc = col("responsable"), col("alcance")
+    # Recepción del listado de llaves: hito del traspaso, uno por subsistema.
+    # Opcional —si el libro deja de traerlo, el panel lo omite en vez de
+    # publicar ceros, que se leerían como un retroceso.
+    iLlaves = col("recepcion listado llaves", "recepción listado llaves")
     iP1, iP2 = col("dt p1"), col("dt p2")
     iObs = col("pendientes constructivo", "observaciones")
 
@@ -360,6 +364,10 @@ def leer_status(ruta, hoy):
             "dtP1": int(f[iP1]) if iP1 is not None and isinstance(f[iP1], (int, float)) else 0,
             "dtP2": int(f[iP2]) if iP2 is not None and isinstance(f[iP2], (int, float)) else 0,
             "obs": str(f[iObs]).strip() if iObs is not None and f[iObs] else "",
+            # El libro lo trae como booleano; «SI»/«X» se aceptan por si cambia.
+            "llaves": (None if iLlaves is None
+                       else (f[iLlaves] is True
+                             or norm(f[iLlaves]) in ("si", "x", "verdadero", "true"))),
         })
 
     # Totales que declara el propio archivo, para contrastarlos. La hoja RESUMEN
@@ -511,7 +519,8 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
         subsistemas = previo["subsistemas"]
         return _armar(corte, subsistemas, areas, caminatas, camArea, pendientes,
                       carpetas, declarado, items, incoherentes, hoy, estado_propio,
-                      ultima_emision, previo, None, status_conservado=True)
+                      ultima_emision, previo, None, status_conservado=True,
+                      llaves=previo.get("llaves"))
 
     areas = sorted({s["area"] for s in subs})
 
@@ -604,6 +613,21 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
          for s in subs if isinstance(s["pec"], (int, float)) and s["pec"] < 0.80],
         key=lambda x: x["pec"])
 
+    # ---------- recepción del listado de llaves ----------
+    # Es un hito de subsistema, no de carpeta: va en su propio bloque. El panel
+    # lo omite si el libro no trae la columna. *Pedido del usuario
+    # (21-12-2026): el 21-12 el proyecto completó los 108 que faltaban —las
+    # ocho áreas de planta— y ninguna cifra publicada lo mostraba.*
+    llaves = None
+    if any(s["llaves"] is not None for s in subs):
+        llaves = {"total": len(subs),
+                  "recibidas": sum(1 for s in subs if s["llaves"]),
+                  "porArea": {a: {"subs": sum(1 for s in subs if s["area"] == a),
+                                  "recibidas": sum(1 for s in subs
+                                                   if s["area"] == a and s["llaves"])}
+                              for a in areas}}
+        llaves["pct"] = pct1(llaves["recibidas"], llaves["total"])
+
     subsistemas = {"total": len(subs),
                    "porArea": {a: sum(1 for s in subs if s["area"] == a) for a in areas}}
     dtStatus = {"P1": sum(s["dtP1"] for s in subs),
@@ -612,7 +636,7 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
     # registro de DT puede no haber llegado y entonces su bloque se conserva.
     return _armar(corte, subsistemas, areas, caminatas, camArea, pendientes,
                   carpetas, declarado, items, incoherentes, hoy, estado_propio,
-                  ultima_emision, previo, dtStatus)
+                  ultima_emision, previo, dtStatus, llaves=llaves)
 
 
 def _bloque_dt(items):
@@ -682,7 +706,7 @@ def _bloque_dt(items):
 
 def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
            declarado, items, incoherentes, hoy, estado_propio, ultima_emision,
-           previo, dtStatus, status_conservado=False):
+           previo, dtStatus, status_conservado=False, llaves=None):
     """DT, control y semáforo. Único camino para los modos de carga."""
     # ---------- DT ----------
     # `items is None` = el corte llegó SIN el registro de detalles. El bloque de
@@ -867,6 +891,7 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
             "generado": datetime.now().strftime("%Y-%m-%d %H:%M"),
         },
         "subsistemas": subsistemas,
+        "llaves": llaves,
         "areas": areas,
         "caminatas": caminatas,
         "caminatasPorArea": camArea,
@@ -1006,6 +1031,14 @@ def main():
         print(f"  En revisión del cliente (según el archivo): {CP['enRevisionCliente']}")
 
     g = T["global"]
+    L = datos.get("llaves")
+    if L:
+        print(f"\nRECEPCIÓN DEL LISTADO DE LLAVES: {L['recibidas']}/{L['total']} "
+              f"({pc(L['recibidas'], L['total'])})")
+        faltan = {a: v for a, v in L["porArea"].items() if v["recibidas"] < v["subs"]}
+        if faltan:
+            print("  pendientes por área: " +
+                  " · ".join(f"{a} {v['subs']-v['recibidas']}" for a, v in sorted(faltan.items())))
     print(f"\nDETALLES DE TERMINACIÓN — {g['total']} registros")
     print(f"  Cerrados  {g['cerrados']:5d}  ({pc(g['cerrados'], g['total'])})")
     print(f"  Abiertos  {g['abiertos']:5d}  →  atrasados {g['atrasados']} · "

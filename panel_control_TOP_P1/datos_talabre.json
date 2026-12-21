@@ -12,7 +12,7 @@
   "ultimaAgenda": null,
   "corteStatus": null,
   "corteDT": "23-11-2026",
-  "generado": "2026-12-21 14:03"
+  "generado": "2026-12-21 14:09"
  },
  "subsistemas": {
   "total": 218,
@@ -27,6 +27,49 @@
    "PQS": 13,
    "SALA GAR": 8
   }
+ },
+ "llaves": {
+  "total": 218,
+  "recibidas": 218,
+  "porArea": {
+   "CERRO VERDE/PS2": {
+    "subs": 3,
+    "recibidas": 3
+   },
+   "EBMP": {
+    "subs": 20,
+    "recibidas": 20
+   },
+   "EBMS": {
+    "subs": 25,
+    "recibidas": 25
+   },
+   "IMPULSIÓN ADUCCIÓN": {
+    "subs": 3,
+    "recibidas": 3
+   },
+   "LÍNEAS IMPULSIÓN": {
+    "subs": 14,
+    "recibidas": 14
+   },
+   "PISCINAS Y SEDIMENTADOR": {
+    "subs": 22,
+    "recibidas": 22
+   },
+   "POZOS": {
+    "subs": 110,
+    "recibidas": 110
+   },
+   "PQS": {
+    "subs": 13,
+    "recibidas": 13
+   },
+   "SALA GAR": {
+    "subs": 8,
+    "recibidas": 8
+   }
+  },
+  "pct": 100.0
  },
  "areas": [
   "CERRO VERDE/PS2",
