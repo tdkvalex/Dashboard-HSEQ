@@ -822,6 +822,7 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         avisos.append(f"{sum(1 for i in items if i['cat'] == 'Sin categoría')} ítem(s) de punch "
                       f"sin categoría asignada — no entran en el conteo de P1")
     p1 = [i for i in items if i["cat"] == "P1"]
+    p2 = [i for i in items if i["cat"] == "P2"]
     areas = sorted({i["area"] for i in items})
 
     punch = {
@@ -832,6 +833,12 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         "p1PorDisciplina": {d: resumir([i for i in p1 if i["disc"] == d])
                             for d in DISCIPLINAS if any(i["disc"] == d for i in p1)},
         "p1PorArea": {a: resumir([i for i in p1 if i["area"] == a]) for a in areas},
+        # P2 por área, en paralelo a P1. Las dos prioridades se gestionan, pero
+        # con plazos y responsables distintos, y mirarlas juntas escondía en qué
+        # área está cada una. *Pedido del usuario (21-12-2026).*
+        "p2PorArea": {a: resumir([i for i in p2 if i["area"] == a]) for a in areas},
+        "p2PorDisciplina": {d: resumir([i for i in p2 if i["disc"] == d])
+                            for d in DISCIPLINAS if any(i["disc"] == d for i in p2)},
         "porCaminata": {},
         "categorias": cats,
     }
@@ -946,10 +953,21 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
                 f"pero el detalle da {calc['realizada']}/{calc['aplica']} — revisar")
 
     # ---------- semáforo por zona ----------
+    # De paso se arma el punch POR ZONA separando P1 de P2: las zonas del
+    # proyecto —Desaladora y EB-2— no coinciden con los códigos de área del
+    # punch (0583A, 4515A…), así que esta es la única vía de mirar cada frente
+    # por separado. *Pedido del usuario (21-12-2026).*
     semaforo = {}
+    punch["porZona"] = {}
     for z in zonas:
         ids = {s["id"] for s in subs if s["zona"] == z}
         p1z = [i for i in p1 if i["sub"] in ids]
+        punch["porZona"][z] = {
+            "subs": sum(1 for s in subs if s["zona"] == z),
+            "todos": resumir([i for i in items if i["sub"] in ids]),
+            "P1": resumir(p1z),
+            "P2": resumir([i for i in p2 if i["sub"] in ids]),
+        }
         r = resumir(p1z)
         pct = 100 * r["cerrados"] / r["total"] if r["total"] else 100
         if r["atrasados"] > 40 or pct < 50:

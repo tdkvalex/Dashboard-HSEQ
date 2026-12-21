@@ -300,6 +300,7 @@ def resumir(filas):
 
 def construir(corte, caminatas, detalles):
     p1 = [d for d in detalles if d["tipo"] == "P1"]
+    p2 = [d for d in detalles if d["tipo"] == "P2"]
 
     cam_area = {}
     for a in AREAS:
@@ -415,6 +416,12 @@ def construir(corte, caminatas, detalles):
             "p1Esp": {e: resumir([d for d in p1 if d["especialidad"] == e])
                       for e in ESPECIALIDADES},
             "p1Area": {a: resumir([d for d in p1 if d["area"] == a]) for a in AREAS},
+            # P2 por área y especialidad, en paralelo a P1: las dos se gestionan
+            # y mirarlas juntas escondía dónde está cada una.
+            # *Pedido del usuario (21-12-2026).*
+            "p2Area": {a: resumir([d for d in p2 if d["area"] == a]) for a in AREAS},
+            "p2Esp": {e: resumir([d for d in p2 if d["especialidad"] == e])
+                      for e in ESPECIALIDADES},
             "hm": {"esp": [ESP_CORTA.get(e, e) for e in ESPECIALIDADES], "vals": heat},
             "p1AbiertosPorOrigen": dict(Counter(
                 d["caminata"] for d in p1 if d["grupo"] == "abierto")),

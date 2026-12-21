@@ -217,6 +217,27 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
 
 ---
 
+## 3.0 · P1 y P2 por separado, y por área
+
+Los tres proyectos publican **P1 y P2 como frentes distintos**, no sumados: se gestionan con
+plazos y responsables distintos y mirarlos juntos escondía dónde está cada uno. En el JSON:
+
+| Proyecto | P1 | P2 | Caminatas y carpetas por área |
+|---|---|---|---|
+| Desaladora | `punch.p1PorArea` · `punch.porZona[z].P1` | `punch.p2PorArea` · `punch.porZona[z].P2` | `caminatasPorZona` · `carpetas.porZona` (Desaladora / EB-2) |
+| Talabre | `dt.p1PorArea` | `dt.p2PorArea` | `caminatasPorArea` · `carpetas.porArea` |
+| Arqueros | `dt.p1Area` | `dt.p2Area` | `cam.byArea` · `ctop.byArea` |
+
+**Las zonas de Desaladora no son los códigos de área del punch.** El punch agrupa por
+`0583A`, `4515A`…, mientras que el proyecto se lee por zona —Desaladora y EB-2—, así que
+`punch.porZona` es la única vía de mirar cada frente por separado.
+
+**`dt.p2PorArea` de Talabre puede no estar**: su bloque de DT se conserva entre cortes
+(§3.1) y el campo solo aparece cuando llega un registro de DT nuevo. El panel y la PPT
+muestran solo P1 cuando falta, en vez de publicar ceros que serían falsos.
+
+*Desglose pedido por el usuario (21-12-2026).*
+
 ## 3.1 · Talabre con uno solo de sus dos archivos
 
 Talabre casi nunca manda los dos. **`talabre.py` corre con cualquiera de los dos**, y el que

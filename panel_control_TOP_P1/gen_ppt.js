@@ -80,6 +80,65 @@ function logo(s, portada) {
 
 // Pie: fuente + proyecto al que pertenece la lámina + número de página.
 let nSlide = 1;
+// ---------------------------------------------------------------------
+// Lámina «Dónde poner el esfuerzo»: se pinta SOLO con lo que tiene algo que
+// hacer. Antes la lista era fija de cuatro puntos y se imprimía con la cifra
+// que tocara, así que al corte 21-12-2026 Arqueros pedía «atacar el atraso del
+// área 2000» con 0 P1 abiertos y 0 caminatas pendientes, la declaraba ruta
+// crítica, y pedía «recuperar los 0 P1 vencidos»; Talabre pedía «completar la
+// caminata 2» con 218/218. Recomendar trabajo sobre lo ya terminado quema la
+// credibilidad del informe entero. *Corregido a pedido del usuario.*
+//
+// Cada candidato trae `vale`: cuánto hay que hacer. Con 0 no entra. Los que
+// quedan se ordenan por `vale` y se numeran de nuevo, así que la lámina puede
+// salir con cuatro, con dos o con ninguno.
+function pintarFoco(p, s, candidatos, C, FH, FT) {
+  const vivos = candidatos
+    .filter((f) => Number(f.vale) > 0)
+    .sort((a, b) => Number(b.vale) - Number(a.vale))
+    .slice(0, 4);
+
+  if (!vivos.length) {
+    s.addShape(p.ShapeType.roundRect, { x: 0.5, y: 1.75, w: 12.33, h: 2.1, rectRadius: 0.07,
+      fill: { color: C.navy2 }, line: { type: "none" } });
+    s.addText("✓", { x: 0.8, y: 1.97, w: 1.1, h: 0.7, fontFace: FH, fontSize: 34, bold: true,
+      color: C.good, margin: 0 });
+    s.addText("Sin frentes pendientes al corte", { x: 1.85, y: 1.95, w: 10.6, h: 0.66,
+      fontFace: FT, fontSize: 15, bold: true, color: C.white, margin: 0, valign: "middle" });
+    s.addText("Caminatas, carpetas y detalles no dejan trabajo abierto que priorizar esta " +
+      "semana. El esfuerzo se sostiene en no perder lo cerrado y en responder lo que el " +
+      "cliente devuelva.",
+      { x: 1.85, y: 2.63, w: 10.6, h: 1.1, fontFace: FT, fontSize: 11.5, color: C.ice,
+        margin: 0, lineSpacing: 15, valign: "top" });
+    return;
+  }
+
+  vivos.forEach((f, i) => {
+    const px = 0.5 + (i % 2) * (6.0 + 0.33);
+    const py = 1.75 + Math.floor(i / 2) * 2.35;
+    s.addShape(p.ShapeType.roundRect, { x: px, y: py, w: 6.0, h: 2.1, rectRadius: 0.07,
+      fill: { color: C.navy2 }, line: { type: "none" } });
+    s.addText(String(i + 1).padStart(2, "0"), { x: px + 0.3, y: py + 0.22, w: 1.1, h: 0.7,
+      fontFace: FH, fontSize: 34, bold: true, color: f.c, margin: 0 });
+    s.addText(f.t, { x: px + 1.35, y: py + 0.22, w: 6.0 - 1.6, h: 0.62, fontFace: FT,
+      fontSize: 14, bold: true, color: C.white, margin: 0, valign: "middle" });
+    s.addText(f.d, { x: px + 1.35, y: py + 0.88, w: 6.0 - 1.65, h: 1.1, fontFace: FT,
+      fontSize: 11, color: C.ice, margin: 0, lineSpacing: 14, valign: "top" });
+  });
+}
+
+
+// Áreas de Talabre con su P1 y su P2, de mayor a menor carga abierta. Tolera
+// que `p2PorArea` no esté: el bloque de DT se conserva entre cortes y el campo
+// solo aparece cuando llega un registro nuevo.
+function areasY_orden(p1Area, p2Area) {
+  const vacio = { total: 0, cerrados: 0, abiertos: 0, atrasados: 0 };
+  return Object.keys(p1Area)
+    .map((a) => [a, p1Area[a] || vacio, p2Area[a] || vacio])
+    .sort((x, y) => (y[1].abiertos + y[2].abiertos) - (x[1].abiertos + x[2].abiertos))
+    .slice(0, 2);
+}
+
 function footer(s, dark, cap, proy) {
   s.addText(cap || CAP, { x: 0.5, y: 7.08, w: 10.6, h: 0.3, fontFace: FT, fontSize: 8.5,
     color: dark ? C.steel : C.ink2, align: "left", margin: 0 });
@@ -377,29 +436,41 @@ if (fs.existsSync(rutaDes)) {
   const zonaFoco = zonas
     .map((z) => [z, (X.semaforo[z] && X.semaforo[z][2]) || { abiertos: 0, atrasados: 0 }])
     .sort((a, b) => b[1].atrasados - a[1].atrasados)[0];
+  // Repertorio de frentes posibles. `vale` es cuánto hay que hacer: con 0 el
+  // punto no se imprime. Se incluyen P1 y P2 por separado, que es como se
+  // gestionan. *Desglose pedido por el usuario (21-12-2026).*
+  const xp2 = XU.porCategoria.P2 || { total: 0, abiertos: 0, atrasados: 0 };
+  const xp3 = XU.porCategoria.P3 || { total: 0, cerrados: 0, abiertos: 0 };
+  const zonaP = (XU.porZona || {});
   const focusX = [
-    { n: "01", t: `Recuperar los ${nf(xg.atrasados)} ítems atrasados`, c: C.crit,
-      d: `${pct(xg.atrasados, xg.abiertos)} de los ${nf(xg.abiertos)} abiertos ya venció su fecha requerida. ` +
+    { vale: xp1.atrasados, t: `Recuperar los ${nf(xp1.atrasados)} P1 atrasados`, c: C.crit,
+      d: `${pct(xp1.atrasados, xp1.abiertos)} de los ${nf(xp1.abiertos)} P1 abiertos ya venció su ` +
+         `fecha requerida. ` +
          (discAbiertas.length ? `Foco en ${discAbiertas.slice(0, 3).map(([d, v]) => `${d} (${nf(v.atrasados)})`).join(", ")}.` : "") },
-    { n: "02", t: opV ? `Ejecutar las ${nf(opV.pendiente)} caminatas de Operables pendientes` : "Ejecutar las caminatas pendientes", c: C.copper,
+    { vale: xp2.atrasados, t: `Recuperar los ${nf(xp2.atrasados)} P2 atrasados`, c: C.warn,
+      d: `De ${nf(xp2.abiertos)} P2 abiertos sobre ${nf(xp2.total)} levantados. ` +
+         `Los P2 no bloquean la entrega como los P1, pero arrastran el cierre de la carpeta.` },
+    { vale: opV ? opV.pendiente : 0,
+      t: opV ? `Ejecutar las ${nf(opV.pendiente)} caminatas de Operables pendientes` : "", c: C.copper,
       d: opV ? `La Caminata ${XC.Operable.vigente} va en ${pct(opV.realizada, opV.aplica)} (${nf(opV.realizada)}/${nf(opV.aplica)}). ` +
          `Sin caminata no se levanta el punch final ni se habilita la entrega de la carpeta.` : "" },
-    { n: "03", t: `Sacar del armado interno las ${nf(XP.enPreparacion + XP.sinEntregar)} carpetas retenidas`, c: C.warn,
+    { vale: XP.enPreparacion + XP.sinEntregar,
+      t: `Sacar del armado interno las ${nf(XP.enPreparacion + XP.sinEntregar)} carpetas retenidas`, c: C.warn,
       d: `${nf(XP.enPreparacion)} están en preparación y ${nf(XP.sinEntregar)} sin iniciar. ` +
-         `Solo ${nf(XP.entregadas)} de ${nf(XP.total)} (${pct(XP.entregadas, XP.total)}) llegaron al cliente; ` +
-         `${nf(XP.rechazadas)} volvieron rechazadas y hay que rearmarlas.` },
-    { n: "04", t: zonaFoco ? `Atender la zona ${zonaFoco[0]}` : "Atender la zona crítica", c: C.good,
-      d: zonaFoco ? `Concentra ${nf(zonaFoco[1].abiertos)} P1 abiertos y ${nf(zonaFoco[1].atrasados)} atrasados ` +
-         `sobre ${nf(XS.porZona[zonaFoco[0]])} subsistemas. Es la ruta crítica del proyecto.` : "" },
+         `${nf(XP.entregadas)} de ${nf(XP.total)} (${pct(XP.entregadas, XP.total)}) llegaron al cliente.` },
+    { vale: XP.rechazadas, t: `Rearmar las ${nf(XP.rechazadas)} carpetas rechazadas`, c: C.crit,
+      d: `Volvieron del cliente y hay que corregirlas y reingresarlas. ` +
+         `Hay ${nf(XP.aprobadas)} aprobadas de ${nf(XP.total)}.` },
+    ...zonas.map((z) => {
+      const v = zonaP[z] || {}; const a = (v.P1 || {}).atrasados || 0;
+      return { vale: a,
+        t: `Atender la zona ${z}: ${nf(a)} P1 atrasados`, c: C.good,
+        d: `Sobre ${nf(v.subs || 0)} subsistemas. P1 ${nf((v.P1 || {}).abiertos || 0)} abiertos ` +
+           `(${nf(a)} atrasados) · P2 ${nf((v.P2 || {}).abiertos || 0)} abiertos ` +
+           `(${nf((v.P2 || {}).atrasados || 0)} atrasados).` };
+    }),
   ];
-  focusX.forEach((f, i) => {
-    const px = 0.5 + (i % 2) * (6.0 + 0.33);
-    const py = 1.75 + Math.floor(i / 2) * 2.35;
-    s.addShape(p.ShapeType.roundRect, { x: px, y: py, w: 6.0, h: 2.1, rectRadius: 0.07, fill: { color: C.navy2 }, line: { type: "none" } });
-    s.addText(f.n, { x: px + 0.3, y: py + 0.22, w: 1.1, h: 0.7, fontFace: FH, fontSize: 34, bold: true, color: f.c, margin: 0 });
-    s.addText(f.t, { x: px + 1.35, y: py + 0.2, w: 6.0 - 1.6, h: 0.66, fontFace: FT, fontSize: 14, bold: true, color: C.white, margin: 0, valign: "middle" });
-    s.addText(f.d, { x: px + 1.35, y: py + 0.88, w: 6.0 - 1.65, h: 1.1, fontFace: FT, fontSize: 11, color: C.ice, margin: 0, lineSpacing: 14, valign: "top" });
-  });
+  pintarFoco(p, s, focusX, C, FH, FT);
   footer(s, true, CAPX, "Desaladora");
 
   console.log(`Desaladora: 5 láminas agregadas (corte ${X.meta.corteTexto}).`);
@@ -638,32 +709,39 @@ if (fs.existsSync(rutaTal)) {
   const camCrit = areasY.map((a) => [a, Y.caminatasPorArea[a]["2"]])
     .filter(([, c]) => c.total && c.realizada / c.total < 0.6)
     .sort((a, b) => (a[1].realizada / a[1].total) - (b[1].realizada / b[1].total));
+  const p3y = YT.porPrioridad.P3 || { total: 0, cerrados: 0, abiertos: 0 };
+  const areaY = YT.p1PorArea || {};
+  const areaY2 = YT.p2PorArea || {};
   const focusY = [
-    { n: "01", t: `Recuperar los ${nf(yg.atrasados)} DT atrasados`, c: C.crit,
-      d: `${nf(p2.atrasados)} son P2 y ${nf(yp1.atrasados)} son P1. La mediana de atraso es de ` +
-         `${nf(YT.antiguedad.mediana)} días y ${nf((YT.antiguedad.tramos["91-180 días"] || 0) + (YT.antiguedad.tramos[">180 días"] || 0))} ` +
-         `superan los 90 días.` },
-    { n: "02", t: camCrit.length ? `Ejecutar la caminata 2 en ${camCrit.slice(0, 2).map(([a]) => a).join(" y ")}` : "Completar la caminata 2", c: C.copper,
+    { vale: yp1.atrasados, t: `Recuperar los ${nf(yp1.atrasados)} DT P1 atrasados`, c: C.crit,
+      d: `Sobre ${nf(yp1.abiertos)} P1 abiertos. La mediana de atraso es de ` +
+         `${nf(YT.antiguedad.mediana)} días.` },
+    { vale: p2.atrasados, t: `Recuperar los ${nf(p2.atrasados)} DT P2 atrasados`, c: C.warn,
+      d: `Sobre ${nf(p2.abiertos)} P2 abiertos de ${nf(p2.total)} levantados ` +
+         `(${pct(p2.cerrados, p2.total)} de cierre).` },
+    { vale: yg.atrasados - yp1.atrasados - p2.atrasados,
+      t: `Recuperar los ${nf(yg.atrasados - yp1.atrasados - p2.atrasados)} DT atrasados de P3 y P4`, c: C.warn,
+      d: `De ${nf(yg.atrasados)} atrasados totales, ${nf(yp1.atrasados)} son P1 y ${nf(p2.atrasados)} P2; ` +
+         `el resto son prioridades bajas que igual arrastran el cierre.` },
+    { vale: camCrit.length ? (camCrit[0][1].total - camCrit[0][1].realizada) : 0,
+      t: camCrit.length ? `Ejecutar la caminata 2 en ${camCrit.slice(0, 2).map(([a]) => a).join(" y ")}` : "", c: C.copper,
       d: camCrit.length
          ? camCrit.slice(0, 2).map(([a, c]) => `${a}: ${nf(c.realizada)}/${nf(c.total)} (${pct(c.realizada, c.total)})`).join(" · ") +
-           `. A nivel proyecto la caminata 2 va ${pct(c2.realizada, c2.total)} con ${nf(c2.programada)} ya agendadas.`
-         : `Van ${nf(c2.realizada)}/${nf(c2.total)} (${pct(c2.realizada, c2.total)}), con ${nf(c2.programada)} agendadas.` },
-    { n: "03", t: `Destrabar P4: ${nf(p4.abiertos)} abiertos y ninguno cerrado`, c: C.warn,
-      d: `De ${nf(p4.total)} DT levantados en P4 no se ha cerrado ninguno (${pct(p4.cerrados, p4.total)}). ` +
-         `P3 tampoco despega: ${pct((YT.porPrioridad.P3 || {}).cerrados || 0, (YT.porPrioridad.P3 || {}).total || 1)} de cierre.` },
-    { n: "04", t: areaFocoY ? `Atender ${areaFocoY[0]}` : "Atender el área crítica", c: C.good,
-      d: areaFocoY ? `Concentra ${nf(areaFocoY[1].abiertos)} de los ${nf(yg.abiertos)} DT abiertos ` +
-         `(${pct(areaFocoY[1].abiertos, yg.abiertos)}), con ${nf(areaFocoY[1].atrasados)} atrasados. ` +
-         `Además hay ${nf(YP.bajo80)} carpetas bajo 80% de avance que conviene cerrar en paralelo.` : "" },
+           `. A nivel proyecto la caminata 2 va ${pct(c2.realizada, c2.total)}.` : "" },
+    { vale: p4.abiertos, t: `Destrabar P4: ${nf(p4.abiertos)} abiertos`, c: C.warn,
+      d: `De ${nf(p4.total)} DT levantados en P4 van ${nf(p4.cerrados)} cerrados (${pct(p4.cerrados, p4.total)}). ` +
+         `P3 va en ${pct(p3y.cerrados, p3y.total || 1)} de cierre con ${nf(p3y.abiertos)} abiertos.` },
+    { vale: YP.total - (YP.en100 ?? YP.sobre95),
+      t: `Cerrar las ${nf(YP.total - (YP.en100 ?? YP.sobre95))} carpetas que no llegan al 100%`, c: C.good,
+      d: `${nf(YP.en100 ?? YP.sobre95)} de ${nf(YP.total)} están al 100% de PEC. ` +
+         `${nf(YP.bajo80)} siguen bajo 80% de avance.` },
+    ...areasY_orden(areaY, areaY2).map(([a, v1, v2]) => ({
+      vale: v1.abiertos + v2.abiertos,
+      t: `Atender ${a}: ${nf(v1.abiertos + v2.abiertos)} DT P1+P2 abiertos`, c: C.good,
+      d: `P1 ${nf(v1.abiertos)} abiertos (${nf(v1.atrasados)} atrasados) · ` +
+         `P2 ${nf(v2.abiertos)} abiertos (${nf(v2.atrasados)} atrasados).` })),
   ];
-  focusY.forEach((f, i) => {
-    const px = 0.5 + (i % 2) * (6.0 + 0.33);
-    const py = 1.75 + Math.floor(i / 2) * 2.35;
-    s.addShape(p.ShapeType.roundRect, { x: px, y: py, w: 6.0, h: 2.1, rectRadius: 0.07, fill: { color: C.navy2 }, line: { type: "none" } });
-    s.addText(f.n, { x: px + 0.3, y: py + 0.22, w: 1.1, h: 0.7, fontFace: FH, fontSize: 34, bold: true, color: f.c, margin: 0 });
-    s.addText(f.t, { x: px + 1.35, y: py + 0.2, w: 6.0 - 1.6, h: 0.66, fontFace: FT, fontSize: 13.5, bold: true, color: C.white, margin: 0, valign: "middle" });
-    s.addText(f.d, { x: px + 1.35, y: py + 0.88, w: 6.0 - 1.65, h: 1.1, fontFace: FT, fontSize: 11, color: C.ice, margin: 0, lineSpacing: 14, valign: "top" });
-  });
+  pintarFoco(p, s, focusY, C, FH, FT);
   footer(s, true, CAPY, "Talabre");
 
   console.log(`Talabre: 5 láminas agregadas (atrasos al ${Y.meta.hoy}).`);
@@ -975,28 +1053,42 @@ s.addShape(p.ShapeType.ellipse, { x: 10.8, y: -1.8, w: 4.6, h: 4.6, fill: { colo
 kicker(s, "Arqueros · Foco de gestión", 0.5, 0.5, C.copperL);
 s.addText("Dónde poner el esfuerzo esta semana", { x: 0.5, y: 0.78, w: 12, h: 0.6, fontFace: FH, fontSize: 30, bold: true, color: C.white, margin: 0 });
 
+const P2 = D.dt.tipos.P2 || { total: 0, cerrados: 0, abiertos: 0, vencidos: 0 };
+const P3 = D.dt.tipos.P3 || { total: 0, cerrados: 0, abiertos: 0, vencidos: 0 };
+const areaAb = D.areas
+  .map((a) => [a, D.dt.p1Area[a] || {abiertos:0,vencidos:0}, (D.dt.p2Area || {})[a] || {abiertos:0,vencidos:0}])
+  .sort((x, y) => (y[1].abiertos + y[2].abiertos) - (x[1].abiertos + x[2].abiertos));
 const focus = [
-  { n: "01", t: "Destrabar aprobaciones de carpetas TOP", c: C.copper,
-    d: `${nf(top.aprob)} aprobadas de ${nf(top.total)}. Priorizar el cierre de las ${nf(top.rev)} en revisión y ` +
-       `el rearmado de las ${nf(top.rech)} rechazadas para convertir entregas en aprobaciones.` },
-  { n: "02", t: `Atacar el atraso del área ${areaFoco}`, c: C.crit,
-    d: `${nf(focoAb)} P1 abiertos (${pct(focoAb, P1.abiertos)} del total) y ${nf(pendPorArea[areaFoco] || 0)} caminatas 100% pendientes. ` +
-       `Es la ruta crítica: sin esta área no mejora ningún indicador global.` },
-  { n: "03", t: `Recuperar los ${nf(P1.vencidos)} P1 vencidos`, c: C.warn,
-    d: `${pct(P1.vencidos, P1.abiertos)} de los P1 abiertos superó su fecha de vencimiento. Foco en ` +
-       espTopVenc.slice(0, 3).map(([e, v]) => `${e} (${nf(v.vencidos)})`).join(", ") + "." },
-  { n: "04", t: "Ejecutar las caminatas ya programadas", c: C.good,
-    d: `${nf(D.cam.pend.length)} subsistemas pendientes: ${nf(cam.prox)} próximos a realizar y ${nf(cam.prog)} por programar. ` +
-       `La programación ya está hecha; falta ejecutarla para habilitar la entrega de carpetas.` },
+  { vale: top.rev + top.rech,
+    t: "Destrabar aprobaciones de carpetas TOP", c: C.copper,
+    d: `${nf(top.aprob)} aprobadas de ${nf(top.total)}. Cerrar las ${nf(top.rev)} en revisión y ` +
+       `rearmar las ${nf(top.rech)} rechazadas para convertir entregas en aprobaciones.` },
+  { vale: top.total - top.entregadas,
+    t: `Entregar las ${nf(top.total - top.entregadas)} carpetas TOP sin entregar`, c: C.warn,
+    d: `${nf(top.entregadas)} de ${nf(top.total)} llegaron al cliente (${pct(top.entregadas, top.total)}). ` +
+       `Lo que no entra al circuito no se puede aprobar.` },
+  { vale: P1.vencidos, t: `Recuperar los ${nf(P1.vencidos)} P1 vencidos`, c: C.crit,
+    d: `${pct(P1.vencidos, P1.abiertos || 1)} de los ${nf(P1.abiertos)} P1 abiertos superó su fecha. ` +
+       (espTopVenc.length ? `Foco en ` + espTopVenc.slice(0, 3).map(([e, v]) => `${e} (${nf(v.vencidos)})`).join(", ") + "." : "") },
+  { vale: P2.vencidos, t: `Recuperar los ${nf(P2.vencidos)} P2 vencidos`, c: C.warn,
+    d: `Sobre ${nf(P2.abiertos)} P2 abiertos de ${nf(P2.total)} levantados ` +
+       `(${pct(P2.cerrados, P2.total)} de cierre).` },
+  { vale: P2.abiertos, t: `Cerrar los ${nf(P2.abiertos)} P2 abiertos`, c: C.copper,
+    d: `P1 ya está en ${pct(P1.cerrados, P1.total)}; el frente que queda es P2, ` +
+       `con ${pct(P2.cerrados, P2.total)} de cierre.` },
+  { vale: P3.abiertos, t: `Definir qué pasa con los ${nf(P3.abiertos)} P3 abiertos`, c: C.good,
+    d: `De ${nf(P3.total)} levantados van ${nf(P3.cerrados)} cerrados (${pct(P3.cerrados, P3.total)}). ` +
+       `Es la prioridad que menos avanza.` },
+  { vale: D.cam.pend.length, t: `Ejecutar las caminatas de ${nf(D.cam.pend.length)} subsistemas`, c: C.good,
+    d: `${nf(cam.prox)} próximos a realizar y ${nf(cam.prog)} por programar. ` +
+       `Sin caminata no se habilita la entrega de la carpeta.` },
+  ...areaAb.slice(0, 2).map(([a, v1, v2]) => ({
+    vale: v1.abiertos + v2.abiertos,
+    t: `Atender el área ${a}: ${nf(v1.abiertos + v2.abiertos)} P1+P2 abiertos`, c: C.crit,
+    d: `P1 ${nf(v1.abiertos)} abiertos (${nf(v1.vencidos)} vencidos) · ` +
+       `P2 ${nf(v2.abiertos)} abiertos (${nf(v2.vencidos)} vencidos).` })),
 ];
-focus.forEach((f, i) => {
-  const px = 0.5 + (i % 2) * (6.0 + 0.33);
-  const py = 1.75 + Math.floor(i / 2) * 2.35;
-  s.addShape(p.ShapeType.roundRect, { x: px, y: py, w: 6.0, h: 2.1, rectRadius: 0.07, fill: { color: C.navy2 }, line: { type: "none" } });
-  s.addText(f.n, { x: px + 0.3, y: py + 0.22, w: 1.1, h: 0.7, fontFace: FH, fontSize: 34, bold: true, color: f.c, margin: 0 });
-  s.addText(f.t, { x: px + 1.35, y: py + 0.24, w: 6.0 - 1.6, h: 0.6, fontFace: FT, fontSize: 15, bold: true, color: C.white, margin: 0, valign: "middle" });
-  s.addText(f.d, { x: px + 1.35, y: py + 0.88, w: 6.0 - 1.65, h: 1.1, fontFace: FT, fontSize: 11.5, color: C.ice, margin: 0, lineSpacing: 15, valign: "top" });
-});
+pintarFoco(p, s, focus, C, FH, FT);
 footer(s, true, CAP, "Arqueros");
 
 // =====================================================================

@@ -115,6 +115,15 @@ se lee como «sin avance» y no como «sin dato».
 Lo que **no** se versiona es la suite armada (`suite_qaqc/Suite_QAQC.html`): se
 regenera con `node armar_suite.js` a partir de lo que sí está en el repositorio.
 
+**La lámina «Dónde poner el esfuerzo» solo propone lo que tiene algo que
+hacer.** Antes era una lista fija de cuatro puntos que se imprimía con la cifra
+que tocara: el 21-12-2026 Arqueros pedía «recuperar los 0 P1 vencidos» y
+«atacar el atraso del área 2000» con 0 abiertos, y Talabre «completar la
+caminata 2» con 218/218. Ahora cada acción trae cuánto hay que hacer y con cero
+no se imprime, así que la lámina puede salir con cuatro puntos, con dos o con
+ninguno —y en ese caso lo dice—. `verificar_suite.py` falla si alguna acción
+vuelve a referirse a una cantidad cero.
+
 **El corte de la portada sale de `corteTexto`, no de `hoy`.** Son cosas distintas: `hoy` es
 la fecha contra la que se calculan los atrasos y `corteTexto` la que declara el archivo de
 origen. En Desaladora se separan —el REPORTE puede venir de días antes— y `armar_suite.js`

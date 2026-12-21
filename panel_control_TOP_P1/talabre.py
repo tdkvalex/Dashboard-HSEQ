@@ -647,6 +647,7 @@ def _bloque_dt(items):
     """
     prios = ["P1", "P2", "P3", "P4", "Sin asignar"]
     p1 = [i for i in items if i["prio"] == "P1"]
+    p2 = [i for i in items if i["prio"] == "P2"]
     areasDT = sorted({i["area"] for i in items})
 
     dt = {
@@ -657,6 +658,11 @@ def _bloque_dt(items):
         "p1PorDisciplina": {d: resumir([i for i in p1 if i["disc"] == d])
                             for d in DISCIPLINAS if any(i["disc"] == d for i in p1)},
         "p1PorArea": {a: resumir([i for i in p1 if i["area"] == a]) for a in areasDT},
+        # P2 en paralelo a P1: se gestionan las dos, con plazos distintos.
+        # *Pedido del usuario (21-12-2026).*
+        "p2PorArea": {a: resumir([i for i in p2 if i["area"] == a]) for a in areasDT},
+        "p2PorDisciplina": {d: resumir([i for i in p2 if i["disc"] == d])
+                            for d in DISCIPLINAS if any(i["disc"] == d for i in p2)},
         "porArea": {a: resumir([i for i in items if i["area"] == a]) for a in areasDT},
         "porCaminata": {},
         "prioridades": [p for p in prios if any(i["prio"] == p for i in items)],

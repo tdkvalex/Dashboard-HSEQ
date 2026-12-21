@@ -250,6 +250,39 @@ def revisar_desgloses(ruta):
             falla(x)
     else:
         bien("Los desgloses cuadran con su fracción")
+    revisar_foco(ruta)
+
+
+# La lámina «Dónde poner el esfuerzo» no puede pedir trabajo sobre algo que ya
+# está terminado. Antes la lista de acciones era fija y se imprimía con la cifra
+# que tocara: al corte 21-12-2026 Arqueros pedía «recuperar los 0 P1 vencidos» y
+# Talabre «completar la caminata 2» con 218/218. Un informe que recomienda
+# trabajar sobre ceros pierde credibilidad entera, así que se comprueba.
+RE_CERO = re.compile(
+    r"\b(?:los|las)\s+0\s+\w"            # «recuperar los 0 P1 vencidos»
+    r"|\b0\s+(?:subsistemas|caminatas|carpetas|abiertos|pendientes)\b"
+    r"|\bninguno\b.*\b0\b", re.I)
+
+
+def revisar_foco(ruta):
+    """Ninguna acción propuesta puede referirse a una cantidad cero."""
+    from pptx import Presentation
+    pr = Presentation(ruta)
+    malos = []
+    for n, s in enumerate(pr.slides, 1):
+        txt = "\n".join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame)
+        if "esfuerzo" not in txt.lower():
+            continue
+        for linea in (l.strip() for l in txt.split("\n") if l.strip()):
+            m = RE_CERO.search(linea)
+            if m:
+                malos.append(f"Lámina {n} propone trabajo sobre una cantidad cero: "
+                             f"«{linea[:90]}»")
+    if malos:
+        for x in malos:
+            falla(x)
+    else:
+        bien("La lámina de foco no propone trabajo sobre cantidades cero")
 
 
 def revisar_suite(anchos):
