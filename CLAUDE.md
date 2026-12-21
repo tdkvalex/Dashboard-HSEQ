@@ -80,6 +80,16 @@ tres. `auditoria_datos.py` comprueba que esté y que sume. *Pedido del usuario
 (01-12-2026): antes Talabre solo publicaba el tramo «sobre 95%», que dice cuántas están
 cerca y no cuántas están listas.*
 
+**Y SIEMPRE junto a ellas, cuántas faltan por cerrar** —universo menos terminadas—, en
+todas partes donde aparezca una cifra de carpeta: la portada, las tarjetas de KPI y los
+subtítulos de los tres proyectos, la vista comparada, la tabla cifra a cifra y las PPT.
+«126 de 218» obliga a restar de cabeza para saber qué queda. La tabla comparada lleva
+además un bloque **Carpetas de entrega** con universo, terminadas, % y las que faltan,
+porque antes no decía nada de carpetas. *Pedido del usuario (21-12-2026).*
+
+Al corte 21-12-2026: **201 terminadas de 449, faltan 248** —Desaladora 73 (faltan 22),
+Talabre 126 (faltan 92), Arqueros 2 (faltan 134)—.
+
 ## 0 · `suite_qaqc/` — Suite QAQC (consola ejecutiva)
 
 Reúne los dashboards de calidad en un solo archivo con portada que cruza **proyectos ×

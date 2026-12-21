@@ -144,6 +144,9 @@
   td.c { text-align:center; }
   .pj { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:.5px; }
   .cli { font-size:10px; color:var(--t3); }
+  /* Las que faltan por cerrar, bajo las terminadas: «126 de 218» obliga a restar
+     de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
+  .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
   .chip { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
     padding:2px 8px; border-radius:4px; white-space:nowrap; }
   .chip.good { color:var(--green); background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.3); }
@@ -486,7 +489,7 @@ document.querySelectorAll('.mtab').forEach(b =>
     r += `<tr><th>Proyecto</th><th class="num">Subsistemas</th>
       <th class="num sep">Protocolos<br>en universo</th><th class="num">Protocolos<br>en falta</th>
       <th class="num">%<br>pendiente</th>
-      <th class="num sep">Carpetas<br>terminadas</th>
+      <th class="num sep">Carpetas terminadas<br>y por cerrar</th>
       <th class="num">Detalles<br>levantados</th>
       <th class="num">Detalles<br>cerrados</th><th class="num">Detalles<br>atrasados</th>
       <th class="num">% cierre<br>de P1</th>
@@ -516,7 +519,8 @@ document.querySelectorAll('.mtab').forEach(b =>
         <td class="num${a ? ' pctq' : ''}" title="${qProt(a)}">${a ? pc(a.kpi) : '—'}</td>
         <td class="num sep${b && b.carpeta ? ' pctq' : ''}" title="${qCarp(b)}">${
           b && b.carpeta && b.carpeta.completas !== undefined
-            ? `${nf(b.carpeta.completas)} de ${nf(b.carpeta.total)}` : '—'}</td>
+            ? `${nf(b.carpeta.completas)} de ${nf(b.carpeta.total)}`
+              + `<div class="falta">faltan ${nf(b.carpeta.total - b.carpeta.completas)}</div>` : '—'}</td>
         <td class="num">${b ? nf(b.det.total) : '—'}</td>
         <td class="num">${b ? nf(b.det.cerrados) : '—'}</td>
         <td class="num">${b ? nf(b.det.atrasados) : '—'}</td>
@@ -532,7 +536,9 @@ document.querySelectorAll('.mtab').forEach(b =>
       <td class="num"><b>${nf(s(x => x.protocolos && x.protocolos.enFalta))}</b></td>
       <td class="num pctq" title="${nf(M.protocolos.enFalta)} en falta de ${nf(M.protocolos.base)} que puntúan — el universo incluye ${nf(M.protocolos.remanente)} de remanente, que queda fuera del KPI"><b>${pc(M.protocolos.kpi)}</b></td>
       <td class="num sep"><b>${M.cierre.carpetasCompletas !== undefined
-          ? `${nf(M.cierre.carpetasCompletas)} de ${nf(M.cierre.subs)}` : '—'}</b></td>
+          ? `${nf(M.cierre.carpetasCompletas)} de ${nf(M.cierre.subs)}` : '—'}</b>${
+          M.cierre.carpetasCompletas !== undefined
+            ? `<div class="falta">faltan ${nf(M.cierre.subs - M.cierre.carpetasCompletas)}</div>` : ''}</td>
       <td class="num"><b>${nf(M.cierre.detalles)}</b></td>
       <td class="num"><b>${nf(M.cierre.cerrados)}</b></td>
       <td class="num"><b>${nf(M.cierre.atrasados)}</b></td>
@@ -552,6 +558,7 @@ document.querySelectorAll('.mtab').forEach(b =>
     `con su fecha comprometida ya cumplida. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
     `cliente en Desaladora y Arqueros, y las que están al <b>100% de avance (PEC)</b> en Talabre, ` +
     `que no usa estado de aprobación: es la única cifra de carpeta comparable entre los tres. ` +
+    `Cada celda dice además <b>cuántas faltan por cerrar</b>, que es el universo menos las terminadas. ` +
     `<b>No Conformidades:</b> % de hallazgos cerrados, donde <b>más es mejor</b>. El consolidado del ` +
     `módulo son los 3 proyectos; Oficina Central se informa dentro del propio módulo. ` +
     `<b>En «Detalle por proyecto»</b> las columnas van agrupadas por el módulo del que salen. ` +

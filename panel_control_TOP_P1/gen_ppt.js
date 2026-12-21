@@ -294,7 +294,8 @@ if (fs.existsSync(rutaDes)) {
       // Las tres partes desglosan las ENTREGADAS. «En preparación» no lo está
       // —es interna, aún no llega al cliente—, así que sumarla aquí daba 43
       // bajo un número que dice 37. Va en el texto de la lámina de carpetas.
-      d: `${nf(XP.aprobadas)} aprobadas · ${nf(XP.enRevision)} en revisión · ${nf(XP.rechazadas)} rechazadas`, c: C.copper },
+      d: `${nf(XP.aprobadas)} aprobadas (terminadas) · faltan ${nf(XP.total - XP.aprobadas)} por cerrar · ` +
+         `${nf(XP.enRevision)} en revisión · ${nf(XP.rechazadas)} rechazadas`, c: C.copper },
     { p: pct(xp1.cerrados, xp1.total), v: `${nf(xp1.cerrados)}/${nf(xp1.total)}`, t: "Cierre de punch P1",
       d: `${nf(xp1.abiertos)} abiertos · ${nf(xp1.atrasados)} atrasados`, c: C.crit },
   ];
@@ -592,7 +593,8 @@ if (fs.existsSync(rutaTal)) {
       v: YP.en100 !== undefined ? `${nf(YP.en100)}/${nf(YP.total)} al 100%`
                                 : `${nf(YP.sobre95)}/${nf(YP.total)} sobre 95%`,
       t: "Carpetas PEC terminadas",
-      d: `${nf(YP.sobre95)} sobre 95% · promedio ${YP.promedio.toLocaleString("es-CL")}% · ${nf(YP.bajo80)} bajo 80%`,
+      d: (YP.en100 !== undefined ? `faltan ${nf(YP.total - YP.en100)} por cerrar · ` : "") +
+         `${nf(YP.sobre95)} sobre 95% · promedio ${YP.promedio.toLocaleString("es-CL")}% · ${nf(YP.bajo80)} bajo 80%`,
       c: C.copper },
     { p: pct(yp1.cerrados, yp1.total), v: `${nf(yp1.cerrados)}/${nf(yp1.total)}`, t: "Cierre de DT P1",
       d: `${nf(yp1.abiertos)} abiertos · ${nf(yp1.atrasados)} atrasados`, c: C.crit },
@@ -884,7 +886,8 @@ const cards = [
   { p: pct(cam.c100, cam.subs), v: `${nf(cam.c100)}/${nf(cam.subs)}`, t: "Caminatas 100% realizadas",
     d: `${nf(cam.prox)} próximas · ${nf(cam.prog)} por programar`, c: C.blue, dd: dCam100 },
   { p: pct(top.entregadas, top.total), v: `${nf(top.entregadas)}/${nf(top.total)}`, t: "Carpetas TOP entregadas",
-    d: `${nf(top.aprob)} aprobadas · ${nf(top.rech)} rechazadas · ${nf(top.rev)} en revisión`
+    d: `${nf(top.aprob)} aprobadas (terminadas) · faltan ${nf(top.total - top.aprob)} por cerrar · ` +
+       `${nf(top.rech)} rechazadas · ${nf(top.rev)} en revisión`
        + (top.obs ? ` · ${nf(top.obs)} observadas` : ""), c: C.copper, dd: dTop },
   // El «en trámite» va en la tarjeta, no solo en el dónut de la lámina de
   // detalle: sin él, total − cerrados no da los abiertos y quien lee la tarjeta
