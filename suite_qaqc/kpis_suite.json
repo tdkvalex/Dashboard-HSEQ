@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-21 14:09",
+ "generado": "2026-12-21 14:11",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -29,33 +29,33 @@
    },
    "qaqc": "DES",
    "cierre": {
-    "corte": "08-12-2026",
+    "corte": "15-12-2026",
     "subs": 95,
     "cam": {
-     "realizada": 88,
+     "realizada": 89,
      "aplica": 95
     },
     "p1": {
-     "total": 1833,
-     "cerrados": 1629,
-     "abiertos": 204,
-     "atrasados": 144
+     "total": 1977,
+     "cerrados": 1694,
+     "abiertos": 283,
+     "atrasados": 120
     },
     "det": {
-     "total": 3338,
-     "cerrados": 2772,
-     "abiertos": 566,
-     "atrasados": 242,
-     "enPlazo": 324,
+     "total": 3598,
+     "cerrados": 2927,
+     "abiertos": 671,
+     "atrasados": 274,
+     "enPlazo": 397,
      "sinFecha": 0
     },
     "carpeta": {
      "tipo": "estado",
-     "entregadas": 85,
+     "entregadas": 86,
      "total": 95,
-     "completas": 76
+     "completas": 73
     },
-    "cierrePct": 88.9,
+    "cierrePct": 85.7,
     "sem": [
      "warn",
      "Atención"
@@ -278,16 +278,16 @@
    "activo": true,
    "proyectos": 3,
    "subs": 449,
-   "carpetasCompletas": 204,
-   "detalles": 10105,
-   "cerrados": 8987,
-   "abiertos": 1118,
+   "carpetasCompletas": 201,
+   "detalles": 10365,
+   "cerrados": 9142,
+   "abiertos": 1223,
    "tramite": 0,
-   "atrasados": 292,
-   "p1Total": 4694,
-   "p1Cerrados": 4490,
+   "atrasados": 324,
+   "p1Total": 4838,
+   "p1Cerrados": 4555,
    "p1Tramite": 0,
-   "p1Atrasados": 144
+   "p1Atrasados": 120
   },
   "noConformidades": {
    "activo": true,

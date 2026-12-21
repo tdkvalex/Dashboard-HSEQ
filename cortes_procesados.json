@@ -20,9 +20,9 @@
   "corte": "2026-12-21"
  },
  "des_punch": {
-  "sha256": "f05c9c4f778ac230e722c5e028e795bd26a26a11e7746c1465ed588b1aa7910d",
-  "archivo": "Listado_Puntos_Punch_Consolidado_2026_12_13.xlsx",
-  "corte": "2026-12-14"
+  "sha256": "2e7fefc7d6280a8d429908594ed5a6191caaf80fa2a71e8a5d76c995113a5d32",
+  "archivo": "Listado_Puntos_Punch_Consolidado_2026_12_21.xlsx",
+  "corte": "2026-12-21"
  },
  "nc_externas": {
   "sha256": "ef6eba17a084baa0352587b3e5ddd5ad37cee79442143bdec19bf8c3037ad964",
@@ -30,9 +30,9 @@
   "corte": "2026-12-21"
  },
  "des_reporte": {
-  "sha256": "59b39e88834cabb52a5d7fc973f486f8efc48bdbeeb2a198b1db7d717e92220c",
-  "archivo": "REPORTE_GERENCIAL_2026-12-07_Rev_0.xlsx",
-  "corte": "2026-12-14"
+  "sha256": "5a7d4f0c054c6f0c163ee94b662ecfeefa21589e5a85f801587b6ea4ca69ee3f",
+  "archivo": "REPORTE_GERENCIAL_2026-12-14_Rev_0.xlsx",
+  "corte": "2026-12-21"
  },
  "tal_status": {
   "sha256": "700108a7bd8b0433b041b4e1863fb31d0491e8753180df0afcc9c4478bc0d194",

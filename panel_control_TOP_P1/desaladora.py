@@ -640,12 +640,22 @@ def leer_punch(ruta, hoy):
                     f"reciente la rejuvenece sin que se haya cerrado nada: las cifras de "
                     f"antigüedad de este corte dicen menos de lo que el ítem lleva abierto")
             else:
+                # Con la fecha en el futuro hay DOS lecturas y este archivo no
+                # permite distinguirlas: pueden ser ítems recién levantados en
+                # una misma caminata, que es normal, o ítems que ya estaban
+                # atrasados y se movieron en bloque, que no es avance. El
+                # 14-12-2026 fue lo segundo; el 21-12-2026, lo primero —158 de
+                # los 160 eran nuevos—. Se declara el hecho y cómo distinguirlo,
+                # en vez de afirmar la lectura que toca más veces.
                 avisos.append(
                     f"{n_top} de los {len(abiertos)} ítems de punch abiertos con fecha "
                     f"comparten la MISMA fecha requerida ({d.strftime('%d-%m-%Y')}"
                     f"{' — el día del corte' if d.date() == hoy.date() else ''}): "
-                    f"{desglose}. Es un recompromiso en bloque, no avance: el atraso baja "
-                    f"sin que se haya cerrado nada y vuelve a subir cuando esa fecha pase")
+                    f"{desglose}. Si son ítems recién levantados con un plazo común, es "
+                    f"normal; si son ítems que ya estaban atrasados y se movieron a esa "
+                    f"fecha, es un recompromiso en bloque y el atraso baja sin cierres, "
+                    f"para volver a subir cuando la fecha pase. Para distinguirlo hay que "
+                    f"cruzar por «Número de Punch» contra el punch del corte anterior")
     return items
 
 
