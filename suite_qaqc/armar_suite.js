@@ -104,6 +104,11 @@ function leerProtocolos() {
 }
 
 // ------------------------------------------------------ módulo · Cierre QAQC
+// Las dos prioridades que se gestionan van por separado y sumadas. P3 y P4 no se
+// abordan mientras el cliente no formalice su ejecución y P0 va aparte, así que
+// el % de cierre de la portada es el de P1+P2.
+const prio = (v) => { const q = v || {}; return { total: q.total || 0, cerrados: q.cerrados || 0,
+  abiertos: q.abiertos || 0, atrasados: q.atrasados ?? q.vencidos ?? 0 }; };
 function leerCierre() {
   const lee = (f) => {
     const r = path.join(AQUI, "..", "panel_control_TOP_P1", f);
@@ -121,6 +126,7 @@ function leerCierre() {
       // y le sobran ítems. Es el mismo error que apareció en la lámina 12.
       p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos,
             tramite: p1.tramite || 0, atrasados: p1.vencidos },
+      p2: prio(D.dt.tipos.P2),
       det: { total: D.dt.global.total, cerrados: D.dt.global.cerrados,
              abiertos: D.dt.global.abiertos, tramite: D.dt.global.tramite || 0,
              atrasados: D.dt.global.vencidos },
@@ -144,7 +150,7 @@ function leerCierre() {
     // corregido dentro del panel; aquí había quedado vivo.
     out.DES = { corte: X.meta.corteTexto, subs: X.subsistemas.total,
       cam: { realizada: r, aplica: a },
-      p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos, atrasados: p1.atrasados },
+      p1: prio(p1), p2: prio(X.punch.porCategoria.P2),
       det: X.punch.global,
       carpeta: { tipo: "estado", entregadas: X.carpetas.entregadas, total: X.carpetas.total,
                  completas: X.carpetas.aprobadas } };
@@ -156,7 +162,7 @@ function leerCierre() {
     // cuatro módulos se leen del mismo campo.
     out.TAL = { corte: Y.meta.corteTexto, subs: Y.subsistemas.total,
       cam: { realizada: Y.caminatas["2"].realizada, aplica: Y.caminatas["2"].total },
-      p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos, atrasados: p1.atrasados },
+      p1: prio(p1), p2: prio(Y.dt.porPrioridad.P2),
       det: Y.dt.global,
       carpeta: { tipo: "avance", promedio: Y.carpetas.promedio, total: Y.carpetas.total,
                  sobre95: Y.carpetas.sobre95, completas: Y.carpetas.en100 } };
@@ -192,10 +198,13 @@ const semNC = (v) => {                    // % de hallazgos cerrados: más es me
   return ["good", "Al día"];
 };
 
-const semCierre = (v) => {                // % cierre de P1: más es mejor
-  const c = pct1(v.p1.cerrados, v.p1.total);
-  if (c < 60 || v.p1.atrasados > 300) return ["crit", "Crítico"];
-  if (c < 90 || v.p1.atrasados > 50) return ["warn", "Atención"];
+// % de cierre, sobre el PEOR de P1 y P2: más es mejor. Es el mismo criterio del
+// panel y de la PPT; mirar solo P1 dejaba «Al día» a un proyecto con P2 atrasado.
+const semCierre = (v) => {
+  const c = Math.min(...[v.p1, v.p2].map((q) => (q.total ? pct1(q.cerrados, q.total) : 100)));
+  const atr = Math.max(v.p1.atrasados, v.p2.atrasados);
+  if (c < 60 || atr > 300) return ["crit", "Crítico"];
+  if (c < 90 || atr > 50) return ["warn", "Atención"];
   return ["good", "Al día"];
 };
 
@@ -213,7 +222,11 @@ const filas = PROYECTOS.map((p) => {
                       avance: a.avance, remanente: a.remanente, base: a.base,
                       estados: a.estados, actualizado: a.actualizado,
                       sem: semProtocolos(a.kpi) } : null,
-    cierre: b ? { ...b, cierrePct: pct1(b.p1.cerrados, b.p1.total), sem: semCierre(b) } : null,
+    cierre: b ? { ...b, cierrePct: pct1(b.p1.cerrados, b.p1.total),
+                  p2Pct: pct1(b.p2.cerrados, b.p2.total),
+                  gestion: { total: b.p1.total + b.p2.total, cerrados: b.p1.cerrados + b.p2.cerrados,
+                             abiertos: b.p1.abiertos + b.p2.abiertos, atrasados: b.p1.atrasados + b.p2.atrasados },
+                  sem: semCierre(b) } : null,
     noConformidades: (() => {
       const c = nc && nc.proyectos[p.id];
       return c ? { ...c, sem: semNC(c) } : null;
@@ -249,6 +262,9 @@ const datos = {
       // siempre. *Pedido del usuario (01-12-2026).*
       carpetasCompletas: sum((x) => x.cierre && x.cierre.carpeta &&
                                     x.cierre.carpeta.completas),
+      carpetas: sum((x) => x.cierre && x.cierre.carpeta && x.cierre.carpeta.total),
+      caminatas: sum((x) => x.cierre && x.cierre.cam.realizada),
+      caminatasAplica: sum((x) => x.cierre && x.cierre.cam.aplica),
       detalles: sum((x) => x.cierre && x.cierre.det.total),
       cerrados: sum((x) => x.cierre && x.cierre.det.cerrados),
       abiertos: sum((x) => x.cierre && x.cierre.det.abiertos),
@@ -260,6 +276,11 @@ const datos = {
       p1Cerrados: sum((x) => x.cierre && x.cierre.p1.cerrados),
       p1Tramite: sum((x) => x.cierre && (x.cierre.p1.tramite || 0)),
       p1Atrasados: sum((x) => x.cierre && x.cierre.p1.atrasados),
+      p1Abiertos: sum((x) => x.cierre && x.cierre.p1.abiertos),
+      p2Total: sum((x) => x.cierre && x.cierre.p2.total),
+      p2Cerrados: sum((x) => x.cierre && x.cierre.p2.cerrados),
+      p2Abiertos: sum((x) => x.cierre && x.cierre.p2.abiertos),
+      p2Atrasados: sum((x) => x.cierre && x.cierre.p2.atrasados),
     } : { activo: false },
     noConformidades: nc ? {
       activo: true,

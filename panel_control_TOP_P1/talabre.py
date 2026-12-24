@@ -85,6 +85,8 @@ from datetime import datetime
 from math import floor
 from pathlib import Path
 
+import historial_cierre
+
 warnings.filterwarnings("ignore")
 
 # La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
@@ -713,15 +715,15 @@ def _bloque_dt(items):
         "global": resumir(items),
         "porPrioridad": {p: resumir([i for i in items if i["prio"] == p]) for p in prios},
         "porDisciplina": {d: resumir([i for i in items if i["disc"] == d])
-                          for d in DISCIPLINAS if any(i["disc"] == d for i in items)},
+                          for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in items)},
         "p1PorDisciplina": {d: resumir([i for i in p1 if i["disc"] == d])
-                            for d in DISCIPLINAS if any(i["disc"] == d for i in p1)},
+                            for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in p1)},
         "p1PorArea": {a: resumir([i for i in p1 if i["area"] == a]) for a in areasDT},
         # P2 en paralelo a P1: se gestionan las dos, con plazos distintos.
         # *Pedido del usuario (21-12-2026).*
         "p2PorArea": {a: resumir([i for i in p2 if i["area"] == a]) for a in areasDT},
         "p2PorDisciplina": {d: resumir([i for i in p2 if i["disc"] == d])
-                            for d in DISCIPLINAS if any(i["disc"] == d for i in p2)},
+                            for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in p2)},
         "porArea": {a: resumir([i for i in items if i["area"] == a]) for a in areasDT},
         "porCaminata": {},
         "prioridades": [p for p in prios if any(i["prio"] == p for i in items)],
@@ -733,7 +735,7 @@ def _bloque_dt(items):
 
     # heatmap: abiertos (P1) por disciplina × caminata
     dt["heatmap"] = {
-        "disc": [d for d in DISCIPLINAS if any(i["disc"] == d for i in p1)],
+        "disc": [d for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in p1)],
         "cam": [str(n) for n in (1, 2, 3) if any(i["cam"] == n for i in p1)],
     }
     dt["heatmap"]["vals"] = [
@@ -769,6 +771,32 @@ def _bloque_dt(items):
     return dt
 
 
+def _envejecer(previo, hoy):
+    """Antigüedad del atraso al día del corte cuando el registro de DT se conserva.
+
+    El bloque conservado trae la antigüedad medida el día en que llegó el
+    registro, y el informe la rotulaba con la fecha del corte: «el más antiguo
+    lleva 150 días» se publicó igual cinco cortes seguidos, del 23-11 al 21-12.
+    Un ítem que sigue abierto envejece un día por día, así que la mediana y el
+    máximo se corren exactamente lo transcurrido. Eso vale mientras ningún
+    abierto con fecha comprometida esté en plazo —si lo hubiera, podría haber
+    vencido entre medio y faltaría en la cuenta—: en ese caso se conserva la
+    medición original y se declara su fecha.
+
+    Los tramos no se pueden correr sin el ítem a ítem: se dejan de publicar.
+    """
+    a = dict(previo["dt"]["antiguedad"])
+    base = a.get("base") or {"mediana": a["mediana"], "max": a["max"],
+                             "tramos": a["tramos"], "medidaAl": previo["meta"].get("corteDT")}
+    g = previo["dt"]["global"]
+    enPlazoConFecha = g["abiertos"] - g["atrasados"] - g.get("sinCompromiso", 0)
+    if not base["max"] or not base["medidaAl"] or enPlazoConFecha:
+        return {**base, "base": base}
+    paso = (hoy - datetime.strptime(base["medidaAl"], "%d-%m-%Y")).days
+    return {"mediana": base["mediana"] + paso, "max": base["max"] + paso,
+            "tramos": base["tramos"] if paso == 0 else {}, "base": base}
+
+
 def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
            declarado, items, incoherentes, hoy, estado_propio, ultima_emision,
            previo, dtStatus, status_conservado=False, llaves=None):
@@ -783,6 +811,7 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
     dt_conservado = items is None
     if dt_conservado:
         dt = dict(previo["dt"])
+        dt["antiguedad"] = _envejecer(previo, hoy)
     else:
         dt = _bloque_dt(items)
 
@@ -1108,6 +1137,10 @@ def main():
 
     datos = construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
                       ultima_emision, previo, conservar)
+    q, cp0 = datos["dt"]["porPrioridad"], datos["carpetas"]
+    datos["historia"], datos["previo"] = historial_cierre.registrar(
+        "TALABRE", hoy.strftime("%Y-%m-%d"), q.get("P1"), q.get("P2"),
+        cp0.get("en100"), cp0["total"])
 
     destino.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
     inyectado = inyectar_en_html(AQUI / "index.html", datos)

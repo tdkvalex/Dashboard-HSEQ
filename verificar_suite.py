@@ -32,6 +32,8 @@ PPTS = [RAIZ / "panel_control_TOP_P1" / "Panel_Control_TOP_P1.pptx",
 PPT_DE_MODULO = {"cierre": PPTS[0], "nc": PPTS[1], "protocolos": PPTS[2]}
 # Protocolos llega de otro equipo y su botón se llama distinto.
 BOTON_INFORME = "#pptBtn, #reportBtn"
+TABLAS_CORTADAS = """[...document.querySelectorAll('table')].filter(t => t.offsetParent && !t.closest('details'))
+  .some(t => { const c = t.parentElement; return c.scrollWidth > c.clientWidth + 2; })"""
 def chromium():
     """El Chromium instalado, buscándolo por el NOMBRE DEL BINARIO.
 
@@ -107,7 +109,7 @@ def revisar_ppt(ruta):
     for i, s in enumerate(p.slides, 1):
         vistos = [sh.text_frame.text.strip() for sh in s.shapes
                   if sh.has_text_frame and sh.text_frame.text.strip().isdigit()
-                  and sh.left / 914400 > 12.0]
+                  and sh.left / 914400 > 12.0 and sh.top / 914400 > 7.0]
         nums.append(int(vistos[0]) if vistos else None)
     if nums != list(range(1, n + 1)):
         faltan = [i for i, v in enumerate(nums, 1) if v != i]
@@ -216,6 +218,19 @@ def _desgloses(texto_frac, vecinos):
     return r, n, etiquetas
 
 
+# «Faltan 22: 6 en revisión · 7 rechazadas · 3 en preparación · 6 sin entregar».
+# Aquí las partes suman lo que FALTA y no el numerador, así que se revisan solas y
+# se sacan del cruce con la fracción de la tarjeta.
+_FALTAN = re.compile(r"faltan?\s+(\d[\d.]*)\s*:\s*(.*)$", re.I)
+
+
+def _partes_faltan(resto):
+    """Suma de «N etiqueta» separados por «·»; el paréntesis y lo que sigue a un
+    punto son comentario, no una parte."""
+    tramo = re.split(r"\.\s", re.sub(r"\([^)]*\)", "", resto))[0]
+    return sum(_n(m.group(1)) for q in tramo.split("·") if (m := re.match(r"\s*(\d[\d.]*)\s+\S", q)))
+
+
 def revisar_desgloses(ruta):
     """Cada tarjeta con una fracción: lo que dice debajo tiene que cuadrar."""
     from pptx import Presentation
@@ -238,7 +253,18 @@ def revisar_desgloses(ruta):
             # caja ancha del texto narrativo, que cruza las cuatro columnas.
             vecinos = [v[4] for v in cajas
                        if v[0] < x1 and v[2] > x0 and 0 <= v[1] - y0 <= 2.2 and v[3] < w0 * 1.6]
-            resto, numer, etq = _desgloses(txt, vecinos)
+            limpios = []
+            for v in vecinos:
+                # «▲ +79 abiertos vs. 14-12» es la variación semanal, no una parte.
+                v = re.split(r"[▲▼]", v)[0]
+                f = _FALTAN.search(v)
+                if f:
+                    suma = _partes_faltan(f.group(2))
+                    if suma != _n(f.group(1)):
+                        malos.append(f"lámina {i}: «{v[:80]}» → las partes suman {suma}")
+                    v = v[:f.start()]
+                limpios.append(v)
+            resto, numer, etq = _desgloses(txt, limpios)
             if resto is not None and resto != tot - c:
                 malos.append(f"lámina {i}: «{txt}» → el resto es {tot - c} pero el "
                              f"desglose suma {resto} ({' · '.join(etq)})")
@@ -288,6 +314,9 @@ def revisar_foco(ruta):
             if accion and RE_CERO.search(linea):
                 malos.append(f"Lámina {n} propone trabajo sobre una cantidad cero: "
                              f"«{linea[:90]}»")
+            elif accion and re.search(r"\bP[34]\b", linea) and not re.search(r"\bfuera de", linea, re.I):
+                malos.append(f"Lámina {n} propone trabajo de P3 o P4, que no se abordan sin "
+                             f"formalización del cliente: «{linea[:90]}»")
             elif RE_SINSENTIDO.search(linea):
                 malos.append(f"Lámina {n} calcula una proporción sobre cero: "
                              f"«{linea[:90]}»")
@@ -296,6 +325,153 @@ def revisar_foco(ruta):
             falla(x)
     else:
         bien("Ninguna lámina propone trabajo sobre ceros ni calcula proporciones sobre cero")
+
+
+# =============================================================================
+# 1b) Lo que solo se ve mirando la lámina
+# =============================================================================
+# El 24-12-2026 se dibujaron por primera vez las tres PPT y aparecieron defectos
+# que llevaban meses saliendo: el logo azul sobre fondo azul y tapado por un
+# círculo, una tabla con dos meses fuera de la lámina, otra detrás de un panel,
+# textos montados. Ninguno se ve leyendo el texto del XML. Estas comprobaciones
+# los calculan desde la geometría, sin tener que dibujar nada.
+_METR = None
+
+
+def _metricas():
+    """Ancho de cada letra, el mismo archivo con que ppt_comun.js mide antes de
+    escribir: el que dibuja y el que revisa no pueden medir distinto."""
+    global _METR
+    if _METR is None:
+        import json
+        _METR = json.loads((RAIZ / "ppt_metricas.json").read_text(encoding="utf-8"))
+    return _METR
+
+
+def _ancho(txt, pt, fuente, negrita):
+    M = _metricas()
+    t = M.get(f"{fuente}{'-b' if negrita else ''}") or M.get(fuente) or next(iter(M.values()))
+    medio = sum(t.values()) / len(t)
+    return sum(t.get(c, medio) for c in txt) / 1000 * pt / 72
+
+
+def _tinta(sh):
+    """Rectángulo que ocupa de verdad el texto de una caja y el alto que necesita."""
+    E = 914400
+    x, y, w, h = sh.left / E, sh.top / E, sh.width / E, sh.height / E
+    tf = sh.text_frame
+    ml = (tf.margin_left or 0) / E if tf.margin_left is not None else .1
+    util, alto, ancho_max, al = max(.05, w - 2 * ml), 0.0, 0.0, None
+    for p in tf.paragraphs:
+        rs = [r for r in p.runs if r.text]
+        pt = max([r.font.size.pt for r in rs if r.font.size] or [12])
+        al = al or p.alignment
+        linea, n = 0.0, 1
+        for r in rs:
+            f = (r.font.name or "Calibri")
+            for pal in re.findall(r"\S+\s*|\s+", r.text):
+                a = _ancho(pal.rstrip(), pt, f, bool(r.font.bold))
+                if linea and linea + a > util * 1.015:
+                    n += 1
+                    ancho_max = max(ancho_max, util)
+                    linea = 0.0
+                linea += _ancho(pal, pt, f, bool(r.font.bold))
+        ancho_max = max(ancho_max, min(linea, util) if n > 1 else linea)
+        alto += n * pt * 1.2 / 72
+    xi = x + ml if al in (None, 1) else x + w - ml - ancho_max if al == 3 else x + (w - ancho_max) / 2
+    anc = str(tf.vertical_anchor or "")
+    yi = y if "TOP" in anc or not anc else y + h - alto if "BOTTOM" in anc else y + (h - alto) / 2
+    return (xi, yi, xi + ancho_max, yi + alto), alto, h
+
+
+def _relleno(sh):
+    try:
+        return str(sh.fill.fore_color.rgb) if sh.fill.type == 1 else None
+    except Exception:
+        return None
+
+
+def _color_logo(img):
+    """Luminancia mediana de los píxeles opacos de un logo: la media la sube el
+    amarillo del «80 años» y daba por visible el logo azul sobre fondo azul."""
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(img)).convert("RGBA").resize((160, 40))
+    b = im.tobytes()
+    px = [b[k:k + 4] for k in range(0, len(b), 4) if b[k + 3] > 128]
+    return sorted(lum("%02X%02X%02X" % tuple(q[:3])) for q in px)[len(px) // 2] if px else None
+
+
+def revisar_diseno(ruta):
+    from pptx import Presentation
+    E = 914400
+    p = Presentation(str(ruta))
+    W, H = p.slide_width / E, p.slide_height / E
+    malos, luces = [], {}
+    for i, s in enumerate(p.slides, 1):
+        fondo = "FFFFFF"
+        try:
+            fondo = str(s.background.fill.fore_color.rgb)
+        except Exception:
+            pass
+        sh_ = list(s.shapes)
+        caja = lambda q: (q.left / E, q.top / E, (q.left + q.width) / E, (q.top + q.height) / E)
+        cruza = lambda a, b, m=0.03: min(a[2], b[2]) - max(a[0], b[0]) > m and min(a[3], b[3]) - max(a[1], b[1]) > m
+        textos_ = []
+        for k, q in enumerate(sh_):
+            tabla = getattr(q, "has_table", False) and q.has_table
+            con_txt = q.has_text_frame and q.text_frame.text.strip()
+            # Fuera de la lámina. Los círculos decorativos de las portadas se
+            # salen a propósito y no llevan nada escrito.
+            if tabla or con_txt or q.shape_type == 13 or getattr(q, "has_chart", False):
+                a = caja(q)
+                if tabla:
+                    ancho = sum(c.width for c in q.table.columns) / E
+                    a = (a[0], a[1], a[0] + ancho, a[1] + sum(r.height for r in q.table.rows) / E)
+                    if a[3] > 7.08:
+                        malos.append(f"lámina {i}: una tabla llega a {a[3]:.2f}\" y pisa el pie")
+                if a[0] < -.02 or a[2] > W + .02 or a[3] > H + .02:
+                    malos.append(f"lámina {i}: {'tabla' if tabla else 'objeto'} fuera de la lámina "
+                                 f"(llega a {a[2]:.2f}\" de {W:.2f}\")")
+                # Tapado por un relleno dibujado después.
+                for z_ in sh_[k + 1:]:
+                    if _relleno(z_) and not (z_.has_text_frame and z_.text_frame.text.strip()):
+                        if cruza(a, caja(z_), .06) and (tabla or q.shape_type == 13 or con_txt) \
+                                and z_.width / E > .2 and z_.height / E > .1:
+                            que = "el logo" if q.shape_type == 13 else "una tabla" if tabla else f"«{con_txt[:30]}»"
+                            malos.append(f"lámina {i}: {que} queda detrás de un relleno")
+                            break
+            if q.shape_type == 13:
+                b = q.image.blob
+                l_ = luces.setdefault(q.image.sha1, _color_logo(b))
+                if l_ is not None:
+                    f_ = lum(fondo)
+                    c = (max(l_, f_) + .05) / (min(l_, f_) + .05)
+                    if c < 2.5:
+                        malos.append(f"lámina {i}: el logo casi no se distingue del fondo ({c:.1f}:1)")
+            if con_txt:
+                t_, alto, h = _tinta(q)
+                if alto > h + .09 and alto > h * 1.12:
+                    malos.append(f"lámina {i}: «{con_txt[:40]}» necesita {alto:.2f}\" y su caja mide {h:.2f}\"")
+                textos_.append((t_, con_txt))
+                for m in re.finditer(r"(?<![\d.])\d+\.\d{1,2}(?![\d.])", con_txt):
+                    malos.append(f"lámina {i}: «{m.group(0)}» lleva punto decimal — va con coma")
+            if tabla:
+                for r in q.table.rows:
+                    for c in r.cells:
+                        if re.search(r"(?<![\d.])\d+\.\d{1,2}(?![\d.])", c.text):
+                            malos.append(f"lámina {i}: «{c.text[:20]}» lleva punto decimal — va con coma")
+        for a in range(len(textos_)):
+            for b in range(a + 1, len(textos_)):
+                if cruza(textos_[a][0], textos_[b][0], .05):
+                    malos.append(f"lámina {i}: «{textos_[a][1][:28]}» y «{textos_[b][1][:28]}» se montan")
+    if malos:
+        for x in malos[:12]:
+            falla(x)
+        if len(malos) > 12:
+            falla(f"… y {len(malos) - 12} defectos de diseño más")
+    else:
+        bien("Diseño: nada fuera de la lámina, tapado, montado ni con punto decimal")
 
 
 def revisar_suite(anchos):
@@ -325,6 +501,11 @@ def revisar_suite(anchos):
             problemas = []
             if pg.evaluate("document.documentElement.scrollWidth") > W:
                 problemas.append("la portada desborda")
+            # Una tabla más ancha que su recuadro no desborda la página: se corre
+            # por dentro y las últimas columnas quedan escondidas. Así salió la de
+            # «Detalle por proyecto», sin No Conformidades a la vista en 1366 px.
+            if pg.evaluate(TABLAS_CORTADAS):
+                problemas.append("la portada tiene una tabla con columnas escondidas")
 
             for mod, etq in (("protocolos", "Protocolos"), ("cierre", "Cierre QAQC"),
                              ("nc", "No Conformidades")):
@@ -344,6 +525,9 @@ def revisar_suite(anchos):
                         pass
                     if fr.evaluate("document.documentElement.scrollWidth") > W:
                         problemas.append(f"{etq} desborda en una pestaña")
+                        break
+                    if mod != "protocolos" and fr.evaluate(TABLAS_CORTADAS):
+                        problemas.append(f"{etq}: una tabla esconde columnas")
                         break
                 # La PPT tiene que descargar de verdad Y ser la vigente. Que sea
                 # un .pptx no basta: si se corre `gen_ppt.js` antes que el script
@@ -445,6 +629,7 @@ def main():
         revisar_ppt(r)
         if r.exists():          # si falta, revisar_ppt ya lo dijo en una línea
             revisar_desgloses(r)
+            revisar_diseno(r)
     revisar_suite(anchos)
 
     print("\n" + "=" * 74)

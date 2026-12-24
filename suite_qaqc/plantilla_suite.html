@@ -141,12 +141,18 @@
   tr:last-child td { border-bottom:none; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums;
     font-family:'Rajdhani',sans-serif; font-weight:600; font-size:12.5px; }
+  /* El título numérico heredaba el cuerpo de la celda: más grande que el resto
+     de la cabecera, y a 1366 px empujaba No Conformidades fuera de la tabla. */
+  th.num { font-family:inherit; font-weight:700; font-size:9px; }
+  #detalle th, #detalle td { padding-left:8px; padding-right:8px; }
+  #detalle .pj { white-space:nowrap; font-size:13px; }
   td.c { text-align:center; }
   .pj { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:.5px; }
   .cli { font-size:10px; color:var(--t3); }
   /* Las que faltan por cerrar, bajo las terminadas: «126 de 218» obliga a restar
      de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
   .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
+  .falta.atr { color:var(--red); font-weight:700; }
   .chip { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
     padding:2px 8px; border-radius:4px; white-space:nowrap; }
   .chip.good { color:var(--green); background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.3); }
@@ -156,6 +162,8 @@
   .celda { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .celda .k { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; }
   .celda .l { font-size:9.5px; color:var(--t3); }
+  .celda .dos + .dos { margin-left:18px; }
+  .celda .dos i { font-style:normal; font-size:10px; font-weight:600; color:var(--t2); margin-right:5px; }
   th.mod-h { text-align:center; font-size:10px; color:var(--t1); letter-spacing:1px; }
   th.mod-h span { display:block; font-size:8.5px; color:var(--t3); font-weight:400;
     letter-spacing:.3px; text-transform:none; margin-top:2px; }
@@ -174,13 +182,12 @@
   th.grp.g-none { background:transparent; border-bottom-color:transparent; }
   /* Línea vertical donde empieza cada módulo, en la cabecera y en los datos. */
   th.sep, td.sep { border-left:1px solid var(--bdr); }
-  /* Los dos porcentajes no se dividen sobre la columna de al lado —el de
-     Protocolos deja fuera el remanente y el de Cierre QAQC mide solo P1—, así
-     que llevan su denominador real al pasar el cursor. */
+  /* El % pendiente de Protocolos deja fuera el remanente: no se divide sobre la
+     columna de al lado, así que lleva su denominador real al pasar el cursor. */
   td.pctq { cursor:help; border-bottom:1px dotted rgba(255,255,255,.18); }
 
   .lectura { background: var(--s2); border:1px solid var(--bdr); border-radius:10px;
-    padding:14px 16px; margin:0 18px 16px; }
+    padding:14px 16px; margin:14px 18px 16px; }
   .lectura .t { font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700;
     letter-spacing:1.5px; color:var(--gold); text-transform:uppercase; margin-bottom:9px; }
   .lectura p { margin:0 0 8px; font-size:11.5px; line-height:1.6; color:var(--t2); }
@@ -285,6 +292,9 @@
 const $ = (id) => document.getElementById(id);
 const nf = (n) => (n == null ? "—" : n.toLocaleString('es-CL'));
 const pc = (v) => (v == null ? "—" : v.toLocaleString('es-CL') + "%");
+const raz = (a, b) => (b ? Math.round(1000 * a / b) / 10 : null);
+const pl = (n, uno, varios) => `${nf(n)} ${n === 1 ? uno : varios}`;
+const lista = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
 
 if (LOGO) $('logo').src = LOGO; else $('logo').style.display = 'none';
 
@@ -335,6 +345,9 @@ document.querySelectorAll('.mtab').forEach(b =>
 (function(){
   if (!KPIS) return;
   const P = KPIS.proyectos, M = KPIS.modulos;
+  // P1+P2: lo que se gestiona. Las otras prioridades se ven dentro del módulo.
+  const K = M.cierre, C = { total: K.p1Total + K.p2Total, cerrados: K.p1Cerrados + K.p2Cerrados,
+    abiertos: K.p1Abiertos + K.p2Abiertos, atrasados: K.p1Atrasados + K.p2Atrasados };
 
   /* El corte de la franja es el MÁS RECIENTE de los tres módulos, no el de uno
      solo: cada uno se actualiza por su lado y mostrar el de Cierre QAQC dejaba
@@ -386,11 +399,11 @@ document.querySelectorAll('.mtab').forEach(b =>
            ${M.protocolos.proyectos} proyectos · actualizado ${M.protocolos.actualizado || '—'}`
         : 'Módulo no incluido', M.protocolos.activo) +
     tarjeta('cierre', 'Cierre QAQC',
-      M.cierre.activo ? pc(Math.round(1000*M.cierre.cerrados/M.cierre.detalles)/10) : '—',
-      M.cierre.activo ? 'cerrado' : '',
+      M.cierre.activo ? pc(raz(C.cerrados, C.total)) : '—',
+      M.cierre.activo ? 'cerrado de P1 y P2' : '',
       M.cierre.activo
-        ? `<b>${nf(M.cierre.detalles)}</b> detalles · <b>${nf(M.cierre.atrasados)}</b> atrasados<br>
-           ${nf(M.cierre.subs)} subsistemas en ${M.cierre.proyectos} proyectos`
+        ? `P1 <b>${pc(raz(M.cierre.p1Cerrados, M.cierre.p1Total))}</b> · P2 <b>${pc(raz(M.cierre.p2Cerrados, M.cierre.p2Total))}</b> · <b>${nf(C.atrasados)}</b> atrasados<br>
+           <b>${nf(M.cierre.carpetasCompletas)}</b> de ${nf(M.cierre.carpetas)} carpetas terminadas · faltan <b>${nf(M.cierre.carpetas - M.cierre.carpetasCompletas)}</b>`
         : 'Módulo no incluido', M.cierre.activo) +
     tarjeta('nc', 'No Conformidades', M.noConformidades.activo ? pc(M.noConformidades.pctCierre) : '—',
       M.noConformidades.activo ? 'cerrado' : '',
@@ -412,14 +425,16 @@ document.querySelectorAll('.mtab').forEach(b =>
     : `<div class="celda"><span class="chip na">Sin módulo</span></div>`;
   let r = `<tr><th>Proyecto</th>
     <th class="mod-h">Protocolos<span>% pendiente · menos es mejor</span></th>
-    <th class="mod-h">Cierre QAQC<span>% cierre de P1 · más es mejor</span></th>
+    <th class="mod-h">Cierre QAQC<span>% cierre de P1 y de P2 · más es mejor</span></th>
     <th class="mod-h">No Conformidades<span>% cerrado · más es mejor</span></th></tr>`;
   for (const p of P) {
     r += `<tr><td><div class="pj">${p.codigo ? p.codigo + " · " + p.nombre : p.nombre}</div><div class="cli">${p.cliente}</div></td>
       <td class="c">${p.protocolos ? celda(pc(p.protocolos.kpi),
           `${nf(p.protocolos.enFalta)} en falta de ${nf(p.protocolos.base)}`, p.protocolos.sem) : celda(null,null,null)}</td>
-      <td class="c">${p.cierre ? celda(pc(p.cierre.cierrePct),
-          `${nf(p.cierre.p1.atrasados)} P1 atrasados`, p.cierre.sem) : celda(null,null,null)}</td>
+      <td class="c">${p.cierre ? celda(
+          `<span class="dos"><i>P1</i>${pc(p.cierre.cierrePct)}</span><span class="dos"><i>P2</i>${pc(p.cierre.p2Pct)}</span>`,
+          p.cierre.gestion.abiertos ? `${nf(p.cierre.gestion.abiertos)} abiertos · atrasados: ${nf(p.cierre.p1.atrasados)} P1 y ${nf(p.cierre.p2.atrasados)} P2`
+            : 'sin P1 ni P2 abiertos', p.cierre.sem) : celda(null,null,null)}</td>
       <td class="c">${p.noConformidades ? celda(pc(p.noConformidades.pctCierre),
           `${nf(p.noConformidades.abiertas)} abiertos de ${nf(p.noConformidades.total)}`,
           p.noConformidades.sem) : celda(null,null,null)}</td></tr>`;
@@ -431,28 +446,31 @@ document.querySelectorAll('.mtab').forEach(b =>
   /* lectura ejecutiva — se redacta desde los números */
   (function(){
     const conProt = P.filter(p => p.protocolos), conCie = P.filter(p => p.cierre);
-    const peorCie = [...conCie].sort((a,b) => a.cierre.cierrePct - b.cierre.cierrePct)[0];
-    const peorProt = [...conProt].sort((a,b) => b.protocolos.kpi - a.protocolos.kpi)[0];
-    const atras = conCie.reduce((a,p) => a + p.cierre.p1.atrasados, 0);
-    const brecha = conProt.length && conCie.length && M.protocolos.kpi <= 3;
+    const conAtr = conCie.filter(p => p.cierre.gestion.atrasados).sort((a,b) => b.cierre.gestion.atrasados - a.cierre.gestion.atrasados);
+    const falta = (p) => p.cierre.carpeta.total - p.cierre.carpeta.completas, faltan = K.carpetas - K.carpetasCompletas;
     let h = '<div class="t">Lo que muestra el cruce</div>';
-    if (brecha) h += `<p><b>La documentación va muy por delante del cierre físico.</b>
-      Protocolos está en ${pc(M.protocolos.kpi)} de pendiente global —prácticamente al día— mientras
-      el cierre de detalles P1 va en ${pc(Math.round(1000*M.cierre.p1Cerrados/M.cierre.p1Total)/10)}
-      con <b>${nf(atras)} ítems atrasados</b>. El cuello de botella no está en los protocolos: está en terreno.</p>`;
-    if (peorCie) h += `<p><b>${peorCie.nombre} es la ruta crítica.</b>
-      Cierra ${pc(peorCie.cierre.cierrePct)} de sus P1 y arrastra ${nf(peorCie.cierre.p1.atrasados)} atrasados,
-      con los protocolos en ${pc(peorCie.protocolos ? peorCie.protocolos.kpi : null)} de pendiente:
-      el papel está listo, falta ejecutar.</p>`;
-    if (peorProt && peorProt.protocolos.kpi > 0) h += `<p><b>En protocolos, ${peorProt.nombre} es el único con pendiente relevante</b>
-      (${pc(peorProt.protocolos.kpi)}, ${nf(peorProt.protocolos.enFalta)} en falta de ${nf(peorProt.protocolos.base)}).
-      Los otros están en cero.</p>`;
+    // Cada párrafo se escribe solo si el dato lo sostiene: con cero atrasados no
+    // hay ruta crítica que nombrar.
+    if (conProt.length && conCie.length && M.protocolos.kpi <= 3 && (C.atrasados || faltan))
+      h += `<p><b>Lo que falta ya no es documentación.</b> Protocolos está en ${pc(M.protocolos.kpi)} de pendiente;
+        en Cierre QAQC quedan <b>${pl(C.atrasados, 'detalle P1 o P2 atrasado', 'detalles P1 y P2 atrasados')}</b>
+        y <b>${pl(faltan, 'carpeta', 'carpetas')} por cerrar</b> de ${nf(K.carpetas)}.</p>`;
+    if (conAtr.length) { const w = conAtr[0], g = w.cierre.gestion;
+      h += `<p><b>${w.nombre} es la ruta crítica del cierre.</b> Tiene ${nf(g.atrasados)} de los ${nf(C.atrasados)} atrasados
+        (${pc(raz(g.atrasados, C.atrasados))}): ${nf(w.cierre.p1.atrasados)} P1 y ${nf(w.cierre.p2.atrasados)} P2.
+        Cierra ${pc(w.cierre.cierrePct)} de sus P1 y ${pc(w.cierre.p2Pct)} de sus P2.</p>`; }
+    if (faltan) { const o = conCie.filter(falta).sort((a,b) => falta(b) - falta(a));
+      h += `<p><b>Faltan ${nf(faltan)} carpetas por cerrar.</b> ${o.map(p => `${p.nombre} ${nf(falta(p))} de ${nf(p.cierre.carpeta.total)}`).join(' · ')}.</p>`; }
+    const conF = conProt.filter(p => p.protocolos.enFalta).sort((a,b) => b.protocolos.enFalta - a.protocolos.enFalta);
+    if (conF.length) { const w = conF[0];
+      h += `<p><b>En protocolos, ${w.nombre} tiene ${nf(w.protocolos.enFalta)} de los ${nf(M.protocolos.enFalta)} en falta</b>
+        (${pc(w.protocolos.kpi)} de pendiente).${conF.length > 1 ? ` El resto: ${conF.slice(1).map(p => `${p.nombre} ${nf(p.protocolos.enFalta)}`).join(' · ')}.` : ''}</p>`; }
     if (M.noConformidades.activo) {
       const peorNC = P.filter(x => x.noConformidades)
-        .sort((a,b) => a.noConformidades.pctCierre - b.noConformidades.pctCierre)[0];
+        .sort((a,b) => b.noConformidades.abiertas - a.noConformidades.abiertas)[0];
       h += `<p><b>En no conformidades el cierre global va ${pc(M.noConformidades.pctCierre)}</b>,
         con ${nf(M.noConformidades.abiertas)} hallazgos abiertos de ${nf(M.noConformidades.total)}` +
-        (peorNC ? ` — ${peorNC.nombre} concentra ${nf(peorNC.noConformidades.abiertas)}` : '') +
+        (peorNC && peorNC.noConformidades.abiertas ? ` — ${peorNC.nombre} tiene ${nf(peorNC.noConformidades.abiertas)}` : '') +
         `. La mediana de cierre es de ${nf(M.noConformidades.medianaCierre)} días
         y el costo declarado suma ${nf(Math.round(M.noConformidades.costo))} UF.</p>`;
       if (M.noConformidades.atrasoCalculable && M.noConformidades.atrasadas)
@@ -484,15 +502,14 @@ document.querySelectorAll('.mtab').forEach(b =>
     let r = `<tr>
       <th class="grp g-none" colspan="2"></th>
       <th class="grp g-prot sep" colspan="3">Protocolos<span>Registros constructivos · menos es mejor</span></th>
-      <th class="grp g-cier sep" colspan="5">Cierre QAQC<span>Carpetas · caminatas · detalles · más es mejor</span></th>
+      <th class="grp g-cier sep" colspan="6">Cierre QAQC<span>Carpetas · caminatas · detalles · más es mejor</span></th>
       <th class="grp g-nc sep" colspan="3">No Conformidades<span>Hallazgos y su corrección · más es mejor</span></th></tr>`;
     r += `<tr><th>Proyecto</th><th class="num">Subsistemas</th>
       <th class="num sep">Protocolos<br>en universo</th><th class="num">Protocolos<br>en falta</th>
       <th class="num">%<br>pendiente</th>
-      <th class="num sep">Carpetas terminadas<br>y por cerrar</th>
-      <th class="num">Detalles<br>levantados</th>
-      <th class="num">Detalles<br>cerrados</th><th class="num">Detalles<br>atrasados</th>
-      <th class="num">% cierre<br>de P1</th>
+      <th class="num sep">Caminata<br>vigente</th><th class="num">Carpetas<br>terminadas</th>
+      <th class="num">P1<br>cierre</th><th class="num">P1<br>abiertos</th>
+      <th class="num">P2<br>cierre</th><th class="num">P2<br>abiertos</th>
       <th class="num sep">Hallazgos<br>levantados</th><th class="num">Hallazgos<br>abiertos</th>
       <th class="num">% hallazgos<br>cerrados</th></tr>`;
     // Ninguno de los dos porcentajes se divide sobre la columna que tiene al
@@ -508,8 +525,12 @@ document.querySelectorAll('.mtab').forEach(b =>
       ? `carpetas al 100% de avance (PEC) — Talabre no usa estado de aprobación` +
         (b.carpeta.sobre95 !== undefined ? `; ${nf(b.carpeta.sobre95)} están sobre 95%` : '')
       : `carpetas APROBADAS por el cliente, de ${nf(b.carpeta.entregadas)} entregadas`);
-    const qCie = (b) => b ? `${nf(b.p1.cerrados)} de ${nf(b.p1.total)} detalles P1 cerrados` +
-      ` — las columnas de detalles son de TODAS las prioridades (${nf(b.det.total)})` : '';
+    // P1 y P2 con el mismo peso: cierre con su fracción, abiertos con sus atrasados.
+    const sub = (t, rojo) => `<div class="${rojo ? 'falta atr' : 'falta'}">${t}</div>`;
+    const dosPrio = (v, neg) => { const n = (x) => neg ? `<b>${x}</b>` : x;
+      return `<td class="num">${n(pc(v.total ? raz(v.cerrados, v.total) : 100))}${sub(`${nf(v.cerrados)}/${nf(v.total)}`)}</td>
+        <td class="num">${n(nf(v.abiertos))}${v.abiertos ? sub(v.atrasados ? pl(v.atrasados, 'atrasado', 'atrasados') : 'en plazo', v.atrasados) : ''}</td>`; };
+    const cam = (r, a, neg) => `<td class="num sep">${neg ? '<b>' : ''}${pc(raz(r, a))}${neg ? '</b>' : ''}${sub(`${nf(r)}/${nf(a)}`)}</td>`;
     for (const p of P) {
       const a = p.protocolos, b = p.cierre, c = p.noConformidades;
       r += `<tr><td><div class="pj">${p.codigo ? p.codigo + " · " + p.nombre : p.nombre}</div><div class="cli">${p.cliente}</div></td>
@@ -517,14 +538,12 @@ document.querySelectorAll('.mtab').forEach(b =>
         <td class="num sep">${a ? nf(a.universo) : '—'}</td>
         <td class="num">${a ? nf(a.enFalta) : '—'}</td>
         <td class="num${a ? ' pctq' : ''}" title="${qProt(a)}">${a ? pc(a.kpi) : '—'}</td>
-        <td class="num sep${b && b.carpeta ? ' pctq' : ''}" title="${qCarp(b)}">${
+        ${b ? cam(b.cam.realizada, b.cam.aplica) : '<td class="num sep">—</td>'}
+        <td class="num${b && b.carpeta ? ' pctq' : ''}" title="${qCarp(b)}">${
           b && b.carpeta && b.carpeta.completas !== undefined
-            ? `${nf(b.carpeta.completas)} de ${nf(b.carpeta.total)}`
+            ? `${nf(b.carpeta.completas)}/${nf(b.carpeta.total)}`
               + `<div class="falta">faltan ${nf(b.carpeta.total - b.carpeta.completas)}</div>` : '—'}</td>
-        <td class="num">${b ? nf(b.det.total) : '—'}</td>
-        <td class="num">${b ? nf(b.det.cerrados) : '—'}</td>
-        <td class="num">${b ? nf(b.det.atrasados) : '—'}</td>
-        <td class="num${b ? ' pctq' : ''}" title="${qCie(b)}">${b ? pc(b.cierrePct) : '—'}</td>
+        ${b ? dosPrio(b.p1) + dosPrio(b.p2) : '<td class="num">—</td>'.repeat(4)}
         <td class="num sep">${c ? nf(c.total) : '—'}</td>
         <td class="num">${c ? nf(c.abiertas) : '—'}</td>
         <td class="num">${c ? pc(c.pctCierre) : '—'}</td></tr>`;
@@ -535,14 +554,10 @@ document.querySelectorAll('.mtab').forEach(b =>
       <td class="num sep"><b>${nf(s(x => x.protocolos && x.protocolos.universo))}</b></td>
       <td class="num"><b>${nf(s(x => x.protocolos && x.protocolos.enFalta))}</b></td>
       <td class="num pctq" title="${nf(M.protocolos.enFalta)} en falta de ${nf(M.protocolos.base)} que puntúan — el universo incluye ${nf(M.protocolos.remanente)} de remanente, que queda fuera del KPI"><b>${pc(M.protocolos.kpi)}</b></td>
-      <td class="num sep"><b>${M.cierre.carpetasCompletas !== undefined
-          ? `${nf(M.cierre.carpetasCompletas)} de ${nf(M.cierre.subs)}` : '—'}</b>${
-          M.cierre.carpetasCompletas !== undefined
-            ? `<div class="falta">faltan ${nf(M.cierre.subs - M.cierre.carpetasCompletas)}</div>` : ''}</td>
-      <td class="num"><b>${nf(M.cierre.detalles)}</b></td>
-      <td class="num"><b>${nf(M.cierre.cerrados)}</b></td>
-      <td class="num"><b>${nf(M.cierre.atrasados)}</b></td>
-      <td class="num pctq" title="${nf(M.cierre.p1Cerrados)} de ${nf(M.cierre.p1Total)} detalles P1 cerrados — las columnas de detalles son de TODAS las prioridades (${nf(M.cierre.detalles)})"><b>${pc(Math.round(1000*M.cierre.p1Cerrados/M.cierre.p1Total)/10)}</b></td>
+      ${cam(K.caminatas, K.caminatasAplica, true)}
+      <td class="num"><b>${nf(K.carpetasCompletas)}/${nf(K.carpetas)}</b><div class="falta">faltan ${nf(K.carpetas - K.carpetasCompletas)}</div></td>
+      ${dosPrio({ total:K.p1Total, cerrados:K.p1Cerrados, abiertos:K.p1Abiertos, atrasados:K.p1Atrasados }, true)}
+      ${dosPrio({ total:K.p2Total, cerrados:K.p2Cerrados, abiertos:K.p2Abiertos, atrasados:K.p2Atrasados }, true)}
       <td class="num sep"><b>${M.noConformidades.activo ? nf(M.noConformidades.total) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? nf(M.noConformidades.abiertas) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? pc(M.noConformidades.pctCierre) : '—'}</b></td></tr>`;
@@ -550,22 +565,21 @@ document.querySelectorAll('.mtab').forEach(b =>
   })();
 
   $('notas').innerHTML =
-    `<b>Alcance:</b> 3 módulos sobre los mismos 3 proyectos — Desaladora (AMSA), Talabre (Codelco) ` +
-    `y Arqueros/MASA. En Protocolos se llaman P2416, P2407 y P2342. ` +
+    `<b>Alcance:</b> 3 módulos sobre los mismos 3 proyectos: ${P.map(p => `${p.codigo} ${p.nombre} (${p.cliente})`).join(', ')}. ` +
     `<b>Protocolos:</b> KPI = (AP + P) / (AP + P + AE + C) = % pendiente, donde <b>menos es mejor</b> ` +
     `(0% cumple · 1–3% aceptable · 4–15% medianamente · 16–50% deficiente · >50% no cumple). ` +
-    `<b>Cierre QAQC:</b> % de detalles P1 cerrados, donde <b>más es mejor</b>; atrasado = ítem abierto ` +
-    `con su fecha comprometida ya cumplida. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
+    `<b>Cierre QAQC:</b> % de detalles P1 y P2 cerrados, donde <b>más es mejor</b>; atrasado = ítem abierto ` +
+    `con su fecha comprometida ya cumplida. El estado se puntúa sobre el peor de P1 y P2. P3 y P4 no se abordan ` +
+    `mientras el cliente no formalice su ejecución y P0 va aparte: contando todas las prioridades hay ` +
+    `${nf(K.detalles)} detalles, ${nf(K.cerrados)} cerrados (${pc(raz(K.cerrados, K.detalles))}) y ${nf(K.atrasados)} atrasados. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
     `cliente en Desaladora y Arqueros, y las que están al <b>100% de avance (PEC)</b> en Talabre, ` +
     `que no usa estado de aprobación: es la única cifra de carpeta comparable entre los tres. ` +
     `Cada celda dice además <b>cuántas faltan por cerrar</b>, que es el universo menos las terminadas. ` +
     `<b>No Conformidades:</b> % de hallazgos cerrados, donde <b>más es mejor</b>. El consolidado del ` +
     `módulo son los 3 proyectos; Oficina Central se informa dentro del propio módulo. ` +
     `<b>En «Detalle por proyecto»</b> las columnas van agrupadas por el módulo del que salen. ` +
-    `Ojo con los dos porcentajes: <b>ninguno se divide sobre la columna que tiene al lado</b> — ` +
-    `el de Protocolos deja fuera el remanente y el de Cierre QAQC mide solo P1, mientras que las ` +
-    `columnas de detalles son de todas las prioridades. El denominador real de cada uno aparece al ` +
-    `pasar el cursor sobre la cifra. ` +
+    `El % pendiente de Protocolos no se divide sobre el universo sino sobre lo exigible: deja fuera el remanente; ` +
+    `el denominador aparece al pasar el cursor sobre la cifra. ` +
     `<b>Las escalas no se mezclan:</b> cada módulo mide una cosa distinta y no se promedian entre sí. ` +
     `Los módulos abren en su propio documento aislado; para el detalle de cada uno, entrar a su pestaña. ` +
     `Generado el ${KPIS.generado}.`;

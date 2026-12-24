@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-21 19:26",
+ "generado": "2026-12-24 15:11",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -41,6 +41,12 @@
      "abiertos": 283,
      "atrasados": 120
     },
+    "p2": {
+     "total": 1343,
+     "cerrados": 1124,
+     "abiertos": 219,
+     "atrasados": 80
+    },
     "det": {
      "total": 3598,
      "cerrados": 2927,
@@ -56,6 +62,13 @@
      "completas": 73
     },
     "cierrePct": 85.7,
+    "p2Pct": 83.7,
+    "gestion": {
+     "total": 3320,
+     "cerrados": 2818,
+     "abiertos": 502,
+     "atrasados": 200
+    },
     "sem": [
      "warn",
      "Atención"
@@ -127,6 +140,12 @@
      "abiertos": 0,
      "atrasados": 0
     },
+    "p2": {
+     "total": 1433,
+     "cerrados": 1433,
+     "abiertos": 0,
+     "atrasados": 0
+    },
     "det": {
      "total": 2181,
      "cerrados": 1962,
@@ -143,6 +162,13 @@
      "completas": 126
     },
     "cierrePct": 100,
+    "p2Pct": 100,
+    "gestion": {
+     "total": 1877,
+     "cerrados": 1877,
+     "abiertos": 0,
+     "atrasados": 0
+    },
     "sem": [
      "good",
      "Al día"
@@ -215,6 +241,12 @@
      "tramite": 0,
      "atrasados": 0
     },
+    "p2": {
+     "total": 1853,
+     "cerrados": 1765,
+     "abiertos": 88,
+     "atrasados": 15
+    },
     "det": {
      "total": 4586,
      "cerrados": 4253,
@@ -229,6 +261,13 @@
      "completas": 2
     },
     "cierrePct": 100,
+    "p2Pct": 95.3,
+    "gestion": {
+     "total": 4270,
+     "cerrados": 4182,
+     "abiertos": 88,
+     "atrasados": 15
+    },
     "sem": [
      "good",
      "Al día"
@@ -279,6 +318,9 @@
    "proyectos": 3,
    "subs": 449,
    "carpetasCompletas": 201,
+   "carpetas": 449,
+   "caminatas": 443,
+   "caminatasAplica": 449,
    "detalles": 10365,
    "cerrados": 9142,
    "abiertos": 1223,
@@ -287,7 +329,12 @@
    "p1Total": 4838,
    "p1Cerrados": 4555,
    "p1Tramite": 0,
-   "p1Atrasados": 120
+   "p1Atrasados": 120,
+   "p1Abiertos": 283,
+   "p2Total": 4629,
+   "p2Cerrados": 4322,
+   "p2Abiertos": 307,
+   "p2Atrasados": 95
   },
   "noConformidades": {
    "activo": true,

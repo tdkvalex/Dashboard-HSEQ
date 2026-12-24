@@ -10,7 +10,7 @@ ejecutiva: una portada que cruza **proyectos × módulos** y, dentro, cada dashb
 | **No Conformidades** | Hallazgos de calidad y su corrección | % cerrado — **más es mejor** | activo |
 
 Cierre QAQC y No Conformidades traen además su **PPT ejecutiva embebida**: el botón «Descargar
-Informe» de cada módulo entrega el mazo del corte (17 y 16 láminas) sin salir de la suite.
+Informe» de cada módulo entrega el mazo del corte (21 láminas Cierre QAQC, 16 No Conformidades, 11 Protocolos) sin salir de la suite.
 
 Los tres cubren **los mismos tres proyectos**, y los tres los nombran igual: el código, el
 nombre y el cliente salen del módulo de **Protocolos**, que es la referencia de identidad.
@@ -277,10 +277,10 @@ disco: si alguien regenera el mazo sin rearmar la suite, lo dice.
 | Láminas | Contenido |
 |---|---|
 | 1 | Portada del consolidado |
-| 2 | Resumen ejecutivo — 4 tarjetas + lectura del corte |
+| 2 | Resumen ejecutivo — 5 tarjetas + lectura del corte |
 | 3 | Semáforo por proyecto, con universo, avance, remanente y base del KPI |
 | 4 | Pendiente por disciplina — gráfico + tabla, agregando los tres frentes |
-| 5 | Tendencia del pendiente por corte (de `KPI_HISTORY`) |
+| 5 | Tendencia por corte (de `KPI_HISTORY`), con lo que se movió cada proyecto y en qué disciplina |
 | 6-11 | Portada + **panel** de cada proyecto |
 
 Las definiciones son las mismas que usa la portada de la suite, para que las cifras no se

@@ -7,7 +7,7 @@
   "hoy": "21-12-2026",
   "corte": "2026-12-21",
   "corteTexto": "21-12-2026",
-  "generado": "2026-12-21 19:26",
+  "generado": "2026-12-24 15:11",
   "fuente": "Data_NCR.xlsx"
  },
  "orden": [
@@ -769,6 +769,55 @@
       "cliente": 0,
       "subcontrato": 0,
       "abiertas": 0
+     }
+    ],
+    "cierres": [
+     {
+      "fecha": "03-12-2026",
+      "cierre": "18-12-2026",
+      "dias": 15,
+      "proy": "Desaladora",
+      "n": "99",
+      "tipo": "No Conformidad",
+      "emision": "Interna BSMT",
+      "origen": "Interna",
+      "especialidad": "ELÉCTRICA",
+      "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+      "estatus": "Cerrado",
+      "estado": "Cerrada",
+      "titulo": "Daño y deformación de mufas de media tensión por condición de montaje de cepo de sujeción – Motor 0585-PP-7033A."
+     }
+    ],
+    "posteriores": [
+     {
+      "fecha": "21-12-2026",
+      "cierre": null,
+      "dias": null,
+      "proy": "Desaladora",
+      "n": "102",
+      "tipo": "No Conformidad",
+      "emision": "Externa Cliente",
+      "origen": "Externa",
+      "especialidad": "ELÉCTRICA",
+      "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+      "estatus": "Iniciado",
+      "estado": "Abierta",
+      "titulo": "Tendido de alimentadores de control"
+     },
+     {
+      "fecha": "21-12-2026",
+      "cierre": null,
+      "dias": null,
+      "proy": "Desaladora",
+      "n": "103",
+      "tipo": "No Conformidad",
+      "emision": "Externa Cliente",
+      "origen": "Externa",
+      "especialidad": "CALIDAD",
+      "responsable": "Juan Vergara B.,\nPilar Aguirre",
+      "estatus": "Iniciado",
+      "estado": "Abierta",
+      "titulo": "Ineficacia de acciones correctivas ante la recurrencia de trabajos declarados como finalizados sin ejecución completa."
      }
     ]
    },
@@ -1559,7 +1608,9 @@
       "subcontrato": 0,
       "abiertas": 0
      }
-    ]
+    ],
+    "cierres": [],
+    "posteriores": []
    },
    "porMes": {
     "2025-05": 5,
@@ -2471,7 +2522,25 @@
       "subcontrato": 0,
       "abiertas": 0
      }
-    ]
+    ],
+    "cierres": [
+     {
+      "fecha": "25-05-2026",
+      "cierre": "17-12-2026",
+      "dias": 206,
+      "proy": "Arqueros",
+      "n": "Calidad - 0094",
+      "tipo": "No Conformidad",
+      "emision": "Interna BSMT",
+      "origen": "Interna",
+      "especialidad": "OO.CC",
+      "responsable": "Renato Muñoz F.",
+      "estatus": "Cerrado",
+      "estado": "Cerrada",
+      "titulo": "Incumplimiento en requisito para ejecución de soldadura por extrusión HDPE"
+     }
+    ],
+    "posteriores": []
    },
    "porMes": {
     "2024-05": 1,
@@ -3009,7 +3078,9 @@
       "subcontrato": 0,
       "abiertas": 0
      }
-    ]
+    ],
+    "cierres": [],
+    "posteriores": []
    },
    "porMes": {
     "2023-02": 3,
@@ -3957,6 +4028,70 @@
      "cliente": 0,
      "subcontrato": 0,
      "abiertas": 0
+    }
+   ],
+   "cierres": [
+    {
+     "fecha": "25-05-2026",
+     "cierre": "17-12-2026",
+     "dias": 206,
+     "proy": "Arqueros",
+     "n": "Calidad - 0094",
+     "tipo": "No Conformidad",
+     "emision": "Interna BSMT",
+     "origen": "Interna",
+     "especialidad": "OO.CC",
+     "responsable": "Renato Muñoz F.",
+     "estatus": "Cerrado",
+     "estado": "Cerrada",
+     "titulo": "Incumplimiento en requisito para ejecución de soldadura por extrusión HDPE"
+    },
+    {
+     "fecha": "03-12-2026",
+     "cierre": "18-12-2026",
+     "dias": 15,
+     "proy": "Desaladora",
+     "n": "99",
+     "tipo": "No Conformidad",
+     "emision": "Interna BSMT",
+     "origen": "Interna",
+     "especialidad": "ELÉCTRICA",
+     "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+     "estatus": "Cerrado",
+     "estado": "Cerrada",
+     "titulo": "Daño y deformación de mufas de media tensión por condición de montaje de cepo de sujeción – Motor 0585-PP-7033A."
+    }
+   ],
+   "posteriores": [
+    {
+     "fecha": "21-12-2026",
+     "cierre": null,
+     "dias": null,
+     "proy": "Desaladora",
+     "n": "102",
+     "tipo": "No Conformidad",
+     "emision": "Externa Cliente",
+     "origen": "Externa",
+     "especialidad": "ELÉCTRICA",
+     "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+     "estatus": "Iniciado",
+     "estado": "Abierta",
+     "titulo": "Tendido de alimentadores de control"
+    },
+    {
+     "fecha": "21-12-2026",
+     "cierre": null,
+     "dias": null,
+     "proy": "Desaladora",
+     "n": "103",
+     "tipo": "No Conformidad",
+     "emision": "Externa Cliente",
+     "origen": "Externa",
+     "especialidad": "CALIDAD",
+     "responsable": "Juan Vergara B.,\nPilar Aguirre",
+     "estatus": "Iniciado",
+     "estado": "Abierta",
+     "titulo": "Ineficacia de acciones correctivas ante la recurrencia de trabajos declarados como finalizados sin ejecución completa."
     }
    ]
   },
@@ -5176,6 +5311,70 @@
      "cliente": 0,
      "subcontrato": 0,
      "abiertas": 0
+    }
+   ],
+   "cierres": [
+    {
+     "fecha": "25-05-2026",
+     "cierre": "17-12-2026",
+     "dias": 206,
+     "proy": "Arqueros",
+     "n": "Calidad - 0094",
+     "tipo": "No Conformidad",
+     "emision": "Interna BSMT",
+     "origen": "Interna",
+     "especialidad": "OO.CC",
+     "responsable": "Renato Muñoz F.",
+     "estatus": "Cerrado",
+     "estado": "Cerrada",
+     "titulo": "Incumplimiento en requisito para ejecución de soldadura por extrusión HDPE"
+    },
+    {
+     "fecha": "03-12-2026",
+     "cierre": "18-12-2026",
+     "dias": 15,
+     "proy": "Desaladora",
+     "n": "99",
+     "tipo": "No Conformidad",
+     "emision": "Interna BSMT",
+     "origen": "Interna",
+     "especialidad": "ELÉCTRICA",
+     "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+     "estatus": "Cerrado",
+     "estado": "Cerrada",
+     "titulo": "Daño y deformación de mufas de media tensión por condición de montaje de cepo de sujeción – Motor 0585-PP-7033A."
+    }
+   ],
+   "posteriores": [
+    {
+     "fecha": "21-12-2026",
+     "cierre": null,
+     "dias": null,
+     "proy": "Desaladora",
+     "n": "102",
+     "tipo": "No Conformidad",
+     "emision": "Externa Cliente",
+     "origen": "Externa",
+     "especialidad": "ELÉCTRICA",
+     "responsable": "Luis Carrasco,\nMarcelo Vilugron V",
+     "estatus": "Iniciado",
+     "estado": "Abierta",
+     "titulo": "Tendido de alimentadores de control"
+    },
+    {
+     "fecha": "21-12-2026",
+     "cierre": null,
+     "dias": null,
+     "proy": "Desaladora",
+     "n": "103",
+     "tipo": "No Conformidad",
+     "emision": "Externa Cliente",
+     "origen": "Externa",
+     "especialidad": "CALIDAD",
+     "responsable": "Juan Vergara B.,\nPilar Aguirre",
+     "estatus": "Iniciado",
+     "estado": "Abierta",
+     "titulo": "Ineficacia de acciones correctivas ante la recurrencia de trabajos declarados como finalizados sin ejecución completa."
     }
    ]
   },

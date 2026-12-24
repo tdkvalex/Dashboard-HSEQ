@@ -54,7 +54,7 @@ bloque y el panel declara de qué corte viene. Desde el 23-11-2026 el proyecto m
 único (`STATUS_PROTOCOLIZACIÓN.xlsx`) y su registro de DT puede no venir.
 
 `verificar_suite.py` revisa las tres PPT y la suite en tres anchos antes de enviar.
-`auditoria_datos.py` cruza la misma cifra en todas las capas —Excel, JSON, portada y PPT— y
+`dibujar_ppt.py` convierte las PPT a imágenes para mirarlas. `auditoria_datos.py` cruza la misma cifra en todas las capas —Excel, JSON, portada y PPT— y
 además **contra el corte anterior**: hay cifras que solo pueden subir, y si una cae a cero no
 es el proyecto retrocediendo sino una columna que se dejó de leer. Eso pasó sin que nadie lo
 viera: la tarjeta verde de Desaladora venía en 25, 28, 29 y se publicó en **0** los cortes del
@@ -236,5 +236,8 @@ suma `rv` aparte. Restarlo dos veces fue un error real y está documentado en el
   para el 3.13, así que las dependencias hay que poner con `python3 -m pip install openpyxl
   python-pptx playwright` y, si `python-pptx` falla al importar `PIL._imaging`, además
   `python3 -m pip install --force-reinstall Pillow`.
-- **LibreOffice no abre PPTX** en este contenedor: falta el filtro de Impress. Verificar las
-  presentaciones leyendo su XML con `python-pptx`, no intentando convertirlas.
+- **Las PPT se pueden dibujar:** `python3 dibujar_ppt.py` las convierte a imágenes con LibreOffice
+  Impress y arma hojas de contacto. `verificar_suite.py` calcula además, sin dibujar, si algo se
+  sale de la lámina, queda tapado, se monta o lleva punto decimal. *Antes se decía que aquí no se
+  podía renderizar y por eso nadie veía las láminas: el logo azul sobre fondo azul, una tabla de
+  costo con dos meses fuera y otra detrás de un panel salieron así durante meses (24-12-2026).*

@@ -25,6 +25,8 @@
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
+const K = require("../ppt_comun.js");
+const { C, nf, pc, pct, plural, signo, corta, lista, z, BARRAS, X0, ANCHO } = K;
 
 const AQUI = __dirname;
 const MOD = path.join(AQUI, "modulos", "protocolos.html");
@@ -41,35 +43,8 @@ if (!fs.existsSync(MOD)) {
 }
 const HTML0 = fs.readFileSync(MOD, "utf8");
 
-// ---------- formato (mismo que los otros dos mazos) ----------
-const nf = (n) => (n || 0).toLocaleString("es-CL");
-const pct1 = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : 0);
-const pc = (v) => Number(v).toLocaleString("es-CL") + "%";
-const corta = (t, n) => {
-  const v = String(t || "").trim();
-  return v.length > n ? v.slice(0, n - 1) + "…" : v;
-};
+const pct1 = K.pctN;
 
-const C = {
-  navy: "12233B", navy2: "1B3252", steel: "6E8CA8", ice: "DCE6F0",
-  paper: "F4F6F9", white: "FFFFFF", ink: "1A2433", ink2: "56606E",
-  copper: "C87A32", copperL: "E3A55B",
-  good: "2E9E5B", goodD: "1F7A44", warn: "E0A32E", crit: "C0392B",
-  blue: "2E6FB5", blueL: "9DBDE0", track: "D9DFE6",
-  neutral: "5B6B7C", blueM: "3A6FA8", warnD: "9A6B0F", copperD: "8A5520",
-};
-const FT = "Calibri", FH = "Cambria";
-const z = (v) => (v > 0 ? v : null);
-const ETIQ = { showValue: true, dataLabelPosition: "ctr", dataLabelFontFace: FT,
-  dataLabelFontSize: 11, dataLabelColor: "FFFFFF", dataLabelFontBold: true };
-const BARRAS = {
-  barDir: "bar", barGrouping: "stacked", ...ETIQ,
-  titleFontFace: FT, titleFontSize: 13, titleColor: C.ink, showTitle: true,
-  showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 11, legendColor: C.ink2,
-  catAxisLabelFontFace: FT, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
-  valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-  chartArea: { fill: { color: C.white } },
-};
 // Escala del KPI — las mismas cinco bandas y los mismos rótulos que muestra el
 // dashboard en su leyenda. El KPI es el % PENDIENTE sobre lo exigible: menos es
 // mejor, al revés que un avance.
@@ -107,54 +82,6 @@ const COD_DISC = {
   "Eléctrico": "ELEC", "Instrumentación": "INST", "Precomisionamiento": "PCOM",
 };
 const cod = (n) => COD_DISC[n] || String(n).slice(0, 4).toUpperCase();
-
-// Las tres partes en que se reparte el universo, con los mismos nombres y
-// colores del tablero: lo avanzado, lo que falta y lo que todavía no se exige.
-const PARTES = (t) => [
-  { n: "Avance (C+AE)",   v: t.C + t.AE,  c: C.blue },
-  { n: "En Falta (AP+P)", v: t.AP + t.P,  c: C.crit },
-  { n: "Remanente (S)",   v: t.S,         c: C.track },
-];
-
-/** Dona de avance con el universo escrito en el centro. */
-function dona(s, t, x, y, d, leyenda) {
-  const pr = PARTES(t).filter((q) => q.v > 0);
-  s.addChart(p.ChartType.doughnut,
-    [{ name: "Universo", labels: pr.map((q) => q.n), values: pr.map((q) => q.v) }],
-    { x, y, w: d, h: d, chartColors: pr.map((q) => q.c), holeSize: 62,
-      showLegend: false, showValue: false, dataBorder: { pt: 1, color: "FFFFFF" },
-      chartArea: { fill: { color: C.white } } });
-  s.addText(nf(t.universo), { x: x + d * 0.18, y: y + d * 0.42, w: d * 0.64, h: d * 0.2,
-    fontFace: FH, fontSize: d > 2 ? 17 : 10, bold: true, color: C.ink,
-    align: "center", margin: 0, valign: "middle" });
-  // La leyenda se sitúa aparte: colgarla de la dona la hacía chocar con la
-  // fila de disciplinas de más abajo.
-  if (leyenda) {
-    let ly = leyenda[1];
-    PARTES(t).forEach((q) => {
-      s.addShape(p.ShapeType.rect, { x: leyenda[0], y: ly + 0.05, w: 0.12, h: 0.12,
-        fill: { color: q.c }, line: { color: C.steel, width: 0.5 } });
-      s.addText(`${q.n}  ${pct1(q.v, t.universo)}%`, { x: leyenda[0] + 0.2, y: ly - 0.02,
-        w: 1.9, h: 0.24, fontFace: FT, fontSize: 8.5, color: C.ink2, margin: 0, valign: "middle" });
-      ly += 0.23;
-    });
-  }
-}
-
-/** Dibuja la escala del KPI como cinco chips seguidos. */
-function escala(s, x0, y, ancho) {
-  const w = ancho || 2.28;
-  s.addText("ESCALA DEL KPI · % PENDIENTE, MENOS ES MEJOR", { x: x0, y: y - 0.28, w: 8, h: 0.24,
-    fontFace: FT, fontSize: 8.5, bold: true, color: C.ink2, charSpacing: 1.2, margin: 0 });
-  let x = x0;
-  ESCALA.forEach((b) => {
-    s.addShape(p.ShapeType.roundRect, { x, y, w: w - 0.12, h: 0.34, rectRadius: 0.16,
-      fill: { color: b.c }, line: { type: "none" } });
-    s.addText(`${b.txt}  ${b.rango}`, { x, y: y + 0.005, w: w - 0.12, h: 0.33, fontFace: FT,
-      fontSize: 9, bold: true, color: C.white, align: "center", margin: 0, valign: "middle" });
-    x += w;
-  });
-}
 
 // ---------- lectura del módulo ----------
 /** Extrae un literal `const NOMBRE = {...}` / `let NOMBRE = [...]` contando
@@ -236,408 +163,192 @@ const CAP = `Fuente: dashboard de Protocolos · Corte ${CORTE}` +
   (CORTES.length > 1 ? ` · cortes mixtos: ${CORTES.join(" · ")}` : "") +
   ` · ${nf(TOT.universo)} protocolos`;
 
+
 // ---------- lienzo ----------
 const p = new pptxgen();
 p.defineLayout({ name: "W", width: 13.333, height: 7.5 });
 p.layout = "W";
 p.author = "Gestión de Calidad";
 p.title = "Control de Protocolos — Gestión de Calidad";
-const bg = (s, color) => { s.background = { color }; };
+const B = K.crear(p, { aqui: AQUI, cap: CAP });
+const FORMULA = "KPI = (P) + (AP) sobre (P) + (AP) + (AE) + (C): es el % pendiente, así que menos es mejor.";
 
-const LOGO = [path.join(AQUI, "besalco_logo.png"),
-              path.join(AQUI, "..", "panel_control_TOP_P1", "besalco_logo.png")]
-  .find((r) => fs.existsSync(r));
-if (!LOGO) console.log("Aviso: no se encontró besalco_logo.png — la PPT sale sin logo.");
-function logo(s, portadaP) {
-  if (!LOGO) return;
-  const g = portadaP ? { x: 9.14, y: 0.46, w: 3.88, h: 0.84 }
-                     : { x: 9.97, y: 0.24, w: 3.03, h: 0.65 };
-  s.addImage({ path: LOGO, ...g });
+// ---------- historia ----------
+const HIST = KPI_HISTORY.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+const ULT = HIST[HIST.length - 1], PRE = HIST[HIST.length - 2], MES4 = HIST[Math.max(0, HIST.length - 5)];
+const dia = (d) => `${String(d).slice(8, 10)}-${MESES[+String(d).slice(5, 7) - 1]}`;
+const val = (h, id) => (h && h.kpi && h.kpi[id] != null ? h.kpi[id] : null);
+const pts = (v) => `${Math.abs(Math.round(v * 100) / 100).toLocaleString("es-CL")} ${Math.abs(v) === 1 ? "punto" : "puntos"}`;
+/** «baja 0,05 puntos» / «sube…» / «no se mueve». */
+const mueve = (d) => (d === null ? "" : Math.abs(d) < 0.005 ? "no se mueve" : `${d < 0 ? "baja" : "sube"} ${pts(d)}`);
+const dKpi = (id) => (val(ULT, id) === null || val(PRE, id) === null ? null : val(ULT, id) - val(PRE, id));
+const colD = (d) => (d === null || Math.abs(d) < 0.005 ? C.ink2 : d < 0 ? C.goodD : C.crit);
+
+/** Las partes en que se reparte el universo. (RV) va aparte cuando existe: sin
+ *  ella la dona y la leyenda no sumaban 100%. */
+const PARTES = (t) => [
+  { n: "Avance (C+AE)", v: t.C + t.AE, c: C.blue }, { n: "En falta (AP+P)", v: t.AP + t.P, c: C.crit },
+  { n: "Remanente (S)", v: t.S, c: "B8C4D0" }, { n: "En revisión (RV)", v: t.rv, c: C.warnD }];
+function dona(s, t, x, y, d) {
+  const pr = PARTES(t).filter((q) => q.v > 0);
+  s.addChart(p.ChartType.doughnut, [{ name: "Universo", labels: pr.map((q) => q.n), values: pr.map((q) => q.v) }],
+    { x, y, w: d, h: d, chartColors: pr.map((q) => q.c), holeSize: 64, showLegend: false, showValue: false, showPercent: false, dataBorder: { pt: 1, color: "FFFFFF" }, layout: { x: 0.02, y: 0.02, w: 0.96, h: 0.96 } });
+  B.T(s, nf(t.universo), { x: x + d * 0.18, y: y + d * 0.4, w: d * 0.64, h: d * 0.2, fontFace: K.FH, fontSize: d > 1.8 ? 17 : 9.5, bold: true, align: "center", valign: "middle" });
 }
-let nSlide = 1;
-function footer(s, dark, cap, proy) {
-  s.addText(cap || CAP, { x: 0.5, y: 7.08, w: 10.6, h: 0.3, fontFace: FT, fontSize: 8.5,
-    color: dark ? C.steel : C.ink2, align: "left", margin: 0 });
-  if (proy) s.addText(`PROYECTO ${proy.toUpperCase()}`,
-    { x: 2.0, y: 7.09, w: 10.67, h: 0.3, fontFace: FT, fontSize: 8.5,
-      color: dark ? C.steel : C.ink2, align: "right", margin: 0 });
-  s.addText(String(nSlide++), { x: 12.5, y: 7.08, w: 0.4, h: 0.3, fontFace: FT, fontSize: 9,
-    color: dark ? C.steel : C.ink2, align: "right", margin: 0 });
+/** La escala del KPI como cinco chips a todo el ancho. */
+function escala(s, y) {
+  B.T(s, "ESCALA DEL KPI · % PENDIENTE, MENOS ES MEJOR", { x: X0, y, w: 8, h: 0.22, fontSize: 9, bold: true, color: C.ink2, charSpacing: 1 });
+  const g = 0.12, w = (ANCHO - g * 4) / 5;
+  ESCALA.forEach((b, i) => B.pastilla(s, `${b.txt}  ${b.rango}`, b.c, X0 + i * (w + g), y + 0.27, w, 0.32));
 }
-const kicker = (s, txt, x, y, color) =>
-  s.addText(txt.toUpperCase(), { x, y, w: 8, h: 0.28, fontFace: FT, fontSize: 11,
-    bold: true, color: color || C.copper, charSpacing: 2, margin: 0, align: "left" });
-const dot = (s, x, y, color, d) =>
-  s.addShape(p.ShapeType.ellipse, { x, y, w: d || 0.14, h: d || 0.14,
-    fill: { color }, line: { type: "none" } });
-const titulo = (s, txt, color) =>
-  s.addText(txt, { x: 0.5, y: 0.72, w: 12.3, h: 0.6, fontFace: FH, fontSize: 30,
-    bold: true, color: color || C.ink, margin: 0 });
-const bajada = (s, txt) =>
-  s.addText(txt, { x: 0.5, y: 1.35, w: 12.3, h: 0.55, fontFace: FT, fontSize: 13.5,
-    color: C.ink2, margin: 0, valign: "top" });
-
-function portada(s, num, nombre, descripcion, detalle, kpis, pie, cap) {
-  bg(s, C.navy);
-  s.addShape(p.ShapeType.ellipse, { x: 11.0, y: -1.6, w: 4.2, h: 4.2, fill: { color: C.navy2 }, line: { type: "none" } });
-  s.addShape(p.ShapeType.ellipse, { x: 12.1, y: 5.0, w: 3.0, h: 3.0, fill: { color: C.navy2 }, line: { type: "none" } });
-  logo(s, true);
-  dot(s, 0.55, 1.35, C.copper, 0.22);
-  s.addText(num, { x: 0.85, y: 1.2, w: 10, h: 0.4, fontFace: FT, fontSize: 13,
-    bold: true, color: C.copperL, charSpacing: 3, margin: 0 });
-  s.addText(nombre, { x: 0.82, y: 1.72, w: 11.6, h: 1.1, fontFace: FH, fontSize: 46,
-    bold: true, color: C.white, margin: 0 });
-  s.addText(descripcion, { x: 0.85, y: 2.9, w: 10.5, h: 0.5, fontFace: FT, fontSize: 16,
-    color: C.ice, margin: 0 });
-  s.addText(detalle, { x: 0.85, y: 3.45, w: 9.6, h: 1.5, fontFace: FT, fontSize: 13.5,
-    color: C.steel, lineSpacing: 20, margin: 0, valign: "top" });
-  let kx = 0.85;
-  kpis.forEach(([v, l]) => {
-    s.addText(v, { x: kx, y: 5.3, w: 2.9, h: 0.7, fontFace: FH, fontSize: 34, bold: true, color: C.copperL, margin: 0 });
-    s.addText(l, { x: kx, y: 6.0, w: 2.9, h: 0.55, fontFace: FT, fontSize: 11.5, color: C.ice, margin: 0 });
-    kx += 3.0;
-  });
-  s.addText(pie, { x: 0.85, y: 6.75, w: 8, h: 0.3, fontFace: FT, fontSize: 11,
-    italic: true, color: C.steel, margin: 0 });
-  footer(s, true, cap);
-}
-function tarjetas(s, cards) {
-  let cx = 0.5; const cw = 3.0, gp = 0.13;
-  cards.forEach((cd) => {
-    s.addShape(p.ShapeType.roundRect, { x: cx, y: 1.6, w: cw, h: 2.5, rectRadius: 0.08,
-      fill: { color: C.white }, line: { color: "E4E9EF", width: 1 },
-      shadow: { type: "outer", color: "9AA7B5", blur: 7, offset: 2, angle: 90, opacity: 0.28 } });
-    dot(s, cx + 0.28, 1.88, cd.c, 0.16);
-    s.addText(cd.p, { x: cx + 0.28, y: 2.12, w: cw - 0.5, h: 0.82, fontFace: FH, fontSize: 40, bold: true, color: cd.c, margin: 0 });
-    s.addText(cd.v, { x: cx + 0.3, y: 2.95, w: cw - 0.5, h: 0.32, fontFace: FT, fontSize: 14, bold: true, color: C.ink, margin: 0 });
-    s.addText(cd.t, { x: cx + 0.3, y: 3.28, w: cw - 0.55, h: 0.32, fontFace: FT, fontSize: 12, color: C.ink2, margin: 0 });
-    s.addText(cd.d, { x: cx + 0.3, y: 3.60, w: cw - 0.55, h: 0.42, fontFace: FT, fontSize: 9.5, color: C.ink2, margin: 0, valign: "top" });
-    cx += cw + gp;
-  });
-}
-function tabla(s, cols, filas, y0, rh, opt) {
-  const o = opt || {};
-  const W = o.ancho || 12.3;
-  cols.forEach((c) => s.addText(c.t, { x: c.x, y: y0, w: c.w, h: 0.3, fontFace: FT,
-    fontSize: 9.5, bold: true, color: C.ink2, align: c.al || "right", charSpacing: 0.5, margin: 0 }));
-  s.addShape(p.ShapeType.line, { x: cols[0].x, y: y0 + 0.34, w: W, h: 0, line: { color: C.steel, width: 1 } });
-  let y = y0 + 0.48;
-  filas.forEach((f, i) => {
-    if (i % 2 === 1) s.addShape(p.ShapeType.rect, { x: cols[0].x - 0.05, y: y - 0.05, w: W + 0.05, h: rh,
-      fill: { color: C.white }, line: { type: "none" } });
-    f.forEach((celda, j) => {
-      if (celda == null) return;
-      const cc = typeof celda === "object" ? celda : { txt: celda };
-      s.addText(String(cc.txt), { x: cols[j].x, y: y, w: cols[j].w, h: rh - 0.1,
-        fontFace: FT, fontSize: cc.size || o.size || 11.5, bold: !!cc.bold,
-        color: cc.color || C.ink, align: cols[j].al || "right", margin: 0, valign: "middle" });
-    });
-    s.addShape(p.ShapeType.line, { x: cols[0].x, y: y + rh - 0.06, w: W, h: 0, line: { color: "D9DFE6", width: 0.75 } });
-    y += rh;
-  });
-  return y;
-}
+const GLOSA = ESTADOS.map(([c, n]) => `${c} ${n}`).join("   ·   ");
+const mayor = PROY.slice().sort((a, b) => b.enFalta - a.enFalta)[0];
+let s, y;
 
 // =====================================================================
-// 1 — Portada · consolidado
+// Portada · consolidado
 // =====================================================================
-let s = p.addSlide();
-const peor = PROY.slice().sort((a, b) => b.kpi - a.kpi)[0];
-portada(s, "CONTROL DE PROTOCOLOS", "Gestión de Calidad",
-  "Estado de protocolos de los tres proyectos",
-  `Universo ${nf(TOT.universo)} = (S) ${nf(TOT.S)} + (AE) ${nf(TOT.AE)} + (AP) ${nf(TOT.AP)} + ` +
-  `(P) ${nf(TOT.P)} + (RV) ${nf(TOT.rv)} + (C) ${nf(TOT.C)}.\n` +
-  `KPI = (P) + (AP) sobre (P) + (AP) + (AE) + (C) — el % pendiente, donde menos es mejor.`,
-  [[pc(TOT.kpi), "KPI\n% pendiente"],
-   [nf(TOT.C), "(C)\nCerrados"],
-   [nf(TOT.enFalta), "(P) + (AP)\nnumerador del KPI"],
-   [String(PROY.length), "PROYECTOS\nactivos"]],
-  `Corte ${CORTE}`, CAP);
+s = p.addSlide();
+B.portada(s, "CONTROL DE PROTOCOLOS", "Protocolos", `Estado de protocolización de los ${PROY.length} proyectos`,
+  `Universo de ${nf(TOT.universo)} protocolos (${PROY.map((x) => `${x.nombre} ${nf(x.universo)}`).join(" · ")}).\n${FORMULA}`,
+  [[pc(TOT.kpi), `KPI pendiente · ${SEM(TOT.kpi)[1]}`], [nf(TOT.enFalta), "En falta · (P) + (AP)"], [nf(TOT.C), `Cerrados · ${pct(TOT.C, TOT.universo)} del universo`], [nf(TOT.S), "Por ejecutar · (S)"]], `Corte: ${CORTE}`);
 
-// =====================================================================
-// 2 — Resumen ejecutivo
-// =====================================================================
-s = p.addSlide(); bg(s, C.paper); logo(s, false);
-kicker(s, "Resumen ejecutivo", 0.5, 0.45);
-titulo(s, "Dónde está el pendiente de protocolos");
-const semT = SEM(TOT.kpi);
-bajada(s, `El KPI corporativo es ${pc(TOT.kpi)} de pendiente sobre ${nf(TOT.base)} protocolos exigibles. ` +
-  `${peor.nombre} es el frente con más pendiente (${pc(peor.kpi)}).`);
-tarjetas(s, [
-  { p: pc(TOT.kpi), v: semT[1], t: "KPI — % pendiente",
-    d: `(P) + (AP) sobre (P)+(AP)+(AE)+(C) · ${nf(TOT.enFalta)} de ${nf(TOT.base)}`, c: semT[0] },
-  { p: nf(TOT.C), v: pct1(TOT.C, TOT.universo) + "% del universo", t: "(C) Cerrados",
-    d: `Más ${nf(TOT.AE)} en (AE) Ab. Ejecución`, c: C.blue },
-  { p: nf(TOT.enFalta), v: `${nf(TOT.P)} en (P) · ${nf(TOT.AP)} en (AP)`, t: "(P) + (AP)",
-    d: "Es el numerador del KPI", c: TOT.enFalta ? C.warnD : C.goodD },
-  { p: nf(TOT.remanente), v: `${pct1(TOT.remanente, TOT.universo)}% del universo`, t: "(S) Sí Aplica",
-    d: "Aplica pero todavía no se exige: queda fuera del KPI", c: C.neutral },
-]);
-escala(s, 0.5, 4.5);
-s.addShape(p.ShapeType.roundRect, { x: 0.5, y: 5.08, w: 12.33, h: 1.42, rectRadius: 0.08,
-  fill: { color: C.navy }, line: { type: "none" } });
-kicker(s, "Lectura del corte", 0.8, 5.26, C.copperL);
-s.addText(
-  `Universo ${nf(TOT.universo)} = (S) ${nf(TOT.S)} + (AE) ${nf(TOT.AE)} + (AP) ${nf(TOT.AP)} + ` +
-  `(P) ${nf(TOT.P)} + (RV) ${nf(TOT.rv)} + (C) ${nf(TOT.C)}. El KPI deja fuera el (S): se mide sobre ` +
-  `${nf(TOT.base)}.\n` +
-  PROY.map((x) => `${x.nombre} ${pc(x.kpi)} (${SEM(x.kpi)[1]}).`).join(" ") +
-  (CORTES.length > 1 ? ` Cortes mixtos: ${CORTES.join(" · ")}.` : ""),
-  { x: 0.8, y: 5.58, w: 11.7, h: 0.85, fontFace: FT, fontSize: 12, color: C.ice,
-    lineSpacing: 17, margin: 0, valign: "top" });
-footer(s, false, CAP, "consolidado");
-
-// =====================================================================
-// 3 — Semáforo por proyecto
-// =====================================================================
-s = p.addSlide(); bg(s, C.paper); logo(s, false);
-kicker(s, "Estado por frente", 0.5, 0.45);
-titulo(s, "Semáforo de protocolos");
-bajada(s, `KPI = (P) + (AP) sobre (P) + (AP) + (AE) + (C). El (S) queda fuera del denominador: ` +
-  `aplica, pero todavía no se exige.`);
-// Mismas columnas y mismo orden que la tabla del dashboard, para que quien mire
-// las dos no tenga que traducir nada.
-const colsSem = [
-  { t: "FRENTE", x: 0.55, w: 2.5, al: "left" },
-  { t: "(S)", x: 3.15, w: 1.0 },
-  { t: "(AE)", x: 4.25, w: 1.0 },
-  { t: "(AP)", x: 5.35, w: 0.9 },
-  { t: "(P)", x: 6.35, w: 0.9 },
-  { t: "(RV)", x: 7.35, w: 0.9 },
-  { t: "(C)", x: 8.35, w: 1.2 },
-  { t: "UNIVERSO", x: 9.65, w: 1.2 },
-  { t: "KPI %", x: 10.95, w: 0.9 },
-  { t: "ESTADO", x: 11.95, w: 1.0, al: "center" },
-];
-colsSem.forEach((c) => s.addText(c.t, { x: c.x, y: 2.1, w: c.w, h: 0.3, fontFace: FT,
-  fontSize: 9.5, bold: true, color: C.ink2, align: c.al || "right", charSpacing: 0.5, margin: 0 }));
-s.addShape(p.ShapeType.line, { x: 0.55, y: 2.44, w: 12.3, h: 0, line: { color: C.steel, width: 1 } });
-let rowy = 2.58; const rh = 0.82;
-PROY.forEach((x, i) => {
-  const est = SEM(x.kpi);
-  if (i % 2 === 1) s.addShape(p.ShapeType.rect, { x: 0.5, y: rowy - 0.05, w: 12.35, h: rh, fill: { color: C.white }, line: { type: "none" } });
-  s.addText(x.nombre, { x: colsSem[0].x, y: rowy, w: 2.45, h: 0.32, fontFace: FT, fontSize: 14, bold: true, color: C.ink, margin: 0 });
-  s.addText(corta(`${x.cliente}${x.corte ? " · corte " + x.corte : ""}`, 34),
-    { x: colsSem[0].x, y: rowy + 0.33, w: 2.45, h: 0.28, fontFace: FT, fontSize: 9, color: C.ink2, margin: 0 });
-  const cy = rowy + 0.08;
-  const celda = (i2, txt, color) => s.addText(txt, { x: colsSem[i2].x, y: cy, w: colsSem[i2].w, h: 0.4,
-    fontFace: FT, fontSize: 13, color: color || C.ink, align: "right", margin: 0, valign: "middle" });
-  celda(1, nf(x.S)); celda(2, nf(x.AE));
-  celda(3, nf(x.AP), x.AP ? C.copper : C.ink); celda(4, nf(x.P), x.P ? C.copper : C.ink);
-  celda(5, nf(x.rv)); celda(6, nf(x.C)); celda(7, nf(x.universo));
-  celda(8, pc(x.kpi), est[0]);
-  s.addShape(p.ShapeType.roundRect, { x: colsSem[9].x, y: rowy + 0.1, w: 1.0, h: 0.4,
-    rectRadius: 0.2, fill: { color: est[0] }, line: { type: "none" } });
-  s.addText(est[1], { x: colsSem[9].x, y: rowy + 0.11, w: 1.0, h: 0.38, fontFace: FT,
-    fontSize: 9, bold: true, color: C.white, align: "center", margin: 0 });
-  s.addShape(p.ShapeType.line, { x: 0.55, y: rowy + rh - 0.05, w: 12.3, h: 0, line: { color: "D9DFE6", width: 0.75 } });
-  rowy += rh;
-});
-s.addText("Los 3 proyectos", { x: colsSem[0].x, y: rowy + 0.02, w: 2.45, h: 0.32, fontFace: FT, fontSize: 14, bold: true, color: C.ink, margin: 0 });
-s.addText("consolidado", { x: colsSem[0].x, y: rowy + 0.35, w: 2.45, h: 0.28, fontFace: FT, fontSize: 9.5, color: C.ink2, margin: 0 });
-[[1, nf(TOT.S)], [2, nf(TOT.AE)], [3, nf(TOT.AP)], [4, nf(TOT.P)],
- [5, nf(TOT.rv)], [6, nf(TOT.C)], [7, nf(TOT.universo)], [8, pc(TOT.kpi)]].forEach(([i2, t]) =>
-  s.addText(t, { x: colsSem[i2].x, y: rowy + 0.1, w: colsSem[i2].w, h: 0.4, fontFace: FT,
-    fontSize: 13, bold: true, color: C.ink, align: "right", margin: 0, valign: "middle" }));
-escala(s, 0.55, 5.95);
-s.addText(ESTADOS.map(([c, n]) => `${c} ${n}`).join("   ·   "),
-  { x: 0.55, y: 6.48, w: 12.3, h: 0.3, fontFace: FT, fontSize: 9.5, color: C.ink2, margin: 0 });
-s.addText(`El (S) no entra en el denominador del KPI: son ${nf(TOT.S)} protocolos que aplican pero ` +
-  `todavía no se exigen, y contarlos haría ver mejor de lo que se está.`,
-  { x: 0.55, y: 6.76, w: 12.3, h: 0.3, fontFace: FT, fontSize: 9.5, italic: true, color: C.ink2, margin: 0 });
-footer(s, false, CAP, "consolidado");
-
-// =====================================================================
-// 4 — Pendiente por disciplina
-// =====================================================================
-s = p.addSlide(); bg(s, C.paper); logo(s, false);
-kicker(s, "Dónde está lo que falta", 0.5, 0.45);
-titulo(s, "Pendiente por disciplina");
-// Se agregan las disciplinas de los tres proyectos por nombre: es el corte que
-// se mira en la reunión, y una disciplina puede estar en más de un frente.
+// ---------- disciplinas de los tres proyectos ----------
 const porDisc = {};
-PROY.forEach((x) => x.disc.forEach((d) => {
-  const t = porDisc[d.nombre] || (porDisc[d.nombre] = cero());
-  for (const k of ["S", "C", "P", "AP", "AE", "rv"]) t[k] += d[k];
-}));
-const DISC = Object.entries(porDisc).map(([nombre, t]) => ({ nombre, ...metricas(t) }))
-  .sort((a, b) => b.enFalta - a.enFalta || b.base - a.base);
-const conFalta = DISC.filter((d) => d.enFalta > 0).slice(0, 8);
-if (conFalta.length) {
-  s.addChart(p.ChartType.bar, [{
-    name: "En falta", labels: conFalta.map((d) => d.nombre), values: conFalta.map((d) => z(d.enFalta)),
-  }], { ...BARRAS, x: 0.5, y: 1.95, w: 6.5, h: 4.2, chartColors: [C.warnD],
-        title: `(P) + (AP) por disciplina · ${nf(TOT.enFalta)} en total`,
-        catAxisLabelFontSize: 11, barGapWidthPct: 55, showLegend: false });
-} else {
-  s.addText("Ninguna disciplina tiene protocolos en (P) ni en (AP).",
-    { x: 0.5, y: 3.4, w: 6.5, h: 0.5, fontFace: FT, fontSize: 14, color: C.goodD, margin: 0 });
-}
-bajada(s, conFalta.length
-  ? `${nf(TOT.enFalta)} protocolos en (P) o (AP) —el numerador del KPI—, repartidos en ` +
-    `${DISC.filter((d) => d.enFalta > 0).length} disciplinas. ${conFalta[0].nombre} concentra ${nf(conFalta[0].enFalta)}.`
-  : `Ninguna de las ${DISC.length} disciplinas tiene protocolos en (P) ni en (AP).`);
-tabla(s, [
-  { t: "DISCIPLINA", x: 7.3, w: 2.1, al: "left" },
-  { t: "(C)", x: 9.5, w: 1.0 },
-  { t: "(P)+(AP)", x: 10.6, w: 1.1 },
-  { t: "UNIVERSO", x: 11.8, w: 1.05 },
-], DISC.slice(0, 8).map((d) => [
-  { txt: d.nombre, bold: true }, nf(d.C),
-  { txt: nf(d.enFalta), color: d.enFalta ? C.copper : C.ink2 }, nf(d.universo),
-]), 2.1, 0.44, { ancho: 5.55, size: 11 });
-s.addText(ESTADOS.map(([c, n]) => `${c} ${n}`).join("   ·   "),
-  { x: 0.5, y: 6.22, w: 12.3, h: 0.3, fontFace: FT, fontSize: 9.5, color: C.ink2, margin: 0 });
-footer(s, false, CAP, "consolidado");
+PROY.forEach((x) => x.disc.forEach((d) => { const t = porDisc[d.nombre] || (porDisc[d.nombre] = cero()); for (const k of ["S", "C", "P", "AP", "AE", "rv"]) t[k] += d[k]; }));
+const DISC = Object.entries(porDisc).map(([nombre, t]) => ({ nombre, ...metricas(t) })).sort((a, b) => b.enFalta - a.enFalta || b.base - a.base);
+const conF = DISC.filter((d) => d.enFalta > 0);
 
 // =====================================================================
-// 5 — Tendencia del KPI
+// Resumen ejecutivo
 // =====================================================================
-if (KPI_HISTORY.length >= 2) {
-  s = p.addSlide(); bg(s, C.paper); logo(s, false);
-  kicker(s, "Cómo viene la curva", 0.5, 0.45);
-  titulo(s, "Tendencia del pendiente");
-  const hist = KPI_HISTORY.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-10);
-  const mesCorto = (d) => {
-    const M = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    return `${String(d).slice(8, 10)}-${M[+String(d).slice(5, 7) - 1]}`;
-  };
-  const labels = hist.map((h) => mesCorto(h.date));
-  const series = PIDS.map((id, i) => ({
-    name: PROY[i] ? PROY[i].nombre : id,
-    labels, values: hist.map((h) => (h.kpi && h.kpi[id] != null ? h.kpi[id] : null)),
-  }));
-  series.push({ name: "Corporativo", labels, values: hist.map((h) => (h.kpi ? h.kpi.CORP : null)) });
-  s.addChart(p.ChartType.line, series, {
-    x: 0.5, y: 1.95, w: 12.33, h: 4.2,
-    chartColors: [C.blue, C.copperD, C.goodD, C.navy],
-    lineDataSymbol: "circle", lineDataSymbolSize: 6, lineSize: 2.5,
-    showTitle: true, title: "% pendiente por corte — menos es mejor",
-    titleFontFace: FT, titleFontSize: 13, titleColor: C.ink,
-    showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 11, legendColor: C.ink2,
-    catAxisLabelFontFace: FT, catAxisLabelColor: C.ink, catAxisLabelFontSize: 10,
-    valAxisLabelFontFace: FT, valAxisLabelColor: C.ink2, valAxisLabelFontSize: 10,
-    valGridLine: { color: "E4E9EF", style: "solid" }, catGridLine: { style: "none" },
-    chartArea: { fill: { color: C.white } },
-  });
-  const ult = hist[hist.length - 1], ant = hist[hist.length - 2];
-  const dCorp = (ult.kpi?.CORP ?? 0) - (ant.kpi?.CORP ?? 0);
-  s.addText(
-    `Del corte ${ant.date} al ${ult.date} el pendiente corporativo ` +
-    (Math.abs(dCorp) < 0.005 ? "no se movió" : dCorp < 0 ? `bajó ${pc(Math.abs(Math.round(dCorp * 100) / 100))}` : `subió ${pc(Math.round(dCorp * 100) / 100)}`) +
-    `, hasta ${pc(ult.kpi?.CORP ?? 0)}. Un alza no siempre es retroceso: cuando un proyecto entrega ` +
-    `protocolos a revisión del cliente, estos pasan a contar como pendientes.`,
-    { x: 0.5, y: 6.35, w: 12.3, h: 0.55, fontFace: FT, fontSize: 9.5, italic: true,
-      color: C.ink2, margin: 0, valign: "top" });
-  footer(s, false, CAP, "consolidado");
+s = p.addSlide(); B.lienzo(s, false);
+B.cabeza(s, "Resumen ejecutivo", "Dónde está el pendiente de protocolos");
+const est = SEM(TOT.kpi), dC = dKpi("CORP");
+y = B.tarjetas(s, [
+  { t: "KPI: % pendiente", p: pc(TOT.kpi), v: est[1], color: est[0], d: `${nf(TOT.enFalta)} en falta de ${nf(TOT.base)} exigibles`, delta: dC === null ? null : { txt: Math.abs(dC) < 0.005 ? `= sin cambio vs. ${dia(PRE.date)}` : `${dC > 0 ? "▲" : "▼"} ${pts(dC)} vs. ${dia(PRE.date)}`, color: colD(dC) } },
+  { t: "En falta (P) + (AP)", p: nf(TOT.enFalta), v: `${nf(TOT.P)} en (P) · ${nf(TOT.AP)} en (AP)`, color: TOT.enFalta ? C.warnD : C.goodD, d: "Actividad hecha o en curso sin protocolo cerrado" },
+  { t: "Cerrados (C)", p: nf(TOT.C), v: `${pct(TOT.C, TOT.universo)} del universo`, color: C.goodD, barra: { pct: pct1(TOT.C, TOT.universo) }, d: "Protocolización cerrada" },
+  { t: "En ejecución (AE)", p: nf(TOT.AE), v: `${pct(TOT.AE, TOT.universo)} del universo`, color: C.blue, d: "Protocolo en proceso con la actividad en curso" },
+  { t: "Por ejecutar (S)", p: nf(TOT.S), v: `${pct(TOT.S, TOT.universo)} del universo`, color: C.neutral, d: "Aplica, pero todavía no se exige: no entra al KPI" },
+]);
+const cumple = PROY.filter((x) => x.kpi === 0), conResto = cumple.filter((x) => x.enFalta > 0);
+B.lecturas(s, "Lectura del corte", [
+  dC !== null ? [`El pendiente corporativo ${mueve(dC)} en la semana.`, `Queda en ${pc(val(ULT, "CORP"))}; hace ${HIST.length > 4 ? "cuatro cortes" : "unos cortes"} era ${pc(val(MES4, "CORP"))}. ` + PIDS.map((id, i) => `${PROY[i].nombre} ${mueve(dKpi(id))}`).join(" · ") + "."]
+    : [`El KPI corporativo es ${pc(TOT.kpi)}.`, est[1] + "."],
+  TOT.enFalta ? [`${mayor.nombre} concentra ${pct(mayor.enFalta, TOT.enFalta)} de lo que falta.`, `${nf(mayor.enFalta)} de ${nf(TOT.enFalta)} protocolos. ` + (() => { const d = mayor.disc.filter((q) => q.enFalta).sort((a, b) => b.enFalta - a.enFalta).slice(0, 3); return `Sus mayores pendientes: ${d.map((q) => `${q.nombre} ${nf(q.enFalta)}`).join(" · ")}.`; })()]
+    : ["Ningún protocolo exigible está en falta.", ""],
+  conResto.length ? [`${lista(conResto.map((x) => x.nombre))} ${conResto.length > 1 ? "cumplen" : "cumple"} por redondeo.`, conResto.map((x) => `${x.nombre} tiene ${plural(x.enFalta, "protocolo", "protocolos")} en falta sobre ${nf(x.base)}`).join(" · ") + ": el KPI da 0%, pero no está en cero."]
+    : cumple.length ? [`${lista(cumple.map((x) => x.nombre))} ${cumple.length > 1 ? "están" : "está"} en cero pendientes.`, ""] : null,
+  TOT.S ? [`Quedan ${nf(TOT.S)} protocolos por ejecutar.`, `${PROY.filter((x) => x.S).sort((a, b) => b.S - a.S).map((x) => `${x.nombre} ${nf(x.S)}`).join(" · ")}. Cuando se ejecuten entrarán al KPI.`] : null,
+].filter(Boolean), y + 0.2, 6.88);
+B.footer(s, false, CAP, "consolidado");
+
+// =====================================================================
+// Semáforo por proyecto
+// =====================================================================
+s = p.addSlide(); B.lienzo(s, false);
+const noC = PROY.filter((x) => x.kpi > 3);
+y = B.cabeza(s, "Estado por proyecto", noC.length ? `${lista(noC.map((x) => x.nombre))} ${noC.length > 1 ? "están" : "está"} sobre el 3% pendiente` : "Los tres proyectos están en «Cumple» o «Aceptable»", FORMULA + " El (S) queda fuera porque aplica, pero todavía no se exige.");
+// Mismas columnas y mismo orden que la tabla del dashboard.
+const filP = (n, sub, x, e, d) => [{ txt: n, sub, bold: true, size: 13 }, nf(x.S), nf(x.AE), { txt: nf(x.AP), color: x.AP ? C.copperT : C.ink2, bold: !!x.AP }, { txt: nf(x.P), color: x.P ? C.copperT : C.ink2, bold: !!x.P }, nf(x.rv), nf(x.C), nf(x.universo),
+  { txt: pc(x.kpi), bold: true, color: SEM(x.kpi)[0] }, d === null ? "—" : { txt: Math.abs(d) < 0.005 ? "=" : `${d > 0 ? "+" : "−"}${Math.abs(Math.round(d * 100) / 100).toLocaleString("es-CL")}`, color: colD(d), bold: true }, e];
+const fP = PROY.map((x, i) => filP(x.nombre, `${x.id} · ${x.cliente}`, x, { pastilla: SEM(x.kpi)[1], color: SEM(x.kpi)[0] }, dKpi(PIDS[i])));
+const tP = filP(`Los ${PROY.length} proyectos`, "consolidado", TOT, null, dC); tP.total = true; fP.push(tP);
+y = B.tabla(s, [{ t: "PROYECTO", w: 2.5, al: "left" }, { t: "(S)", w: 0.85 }, { t: "(AE)", w: 0.85 }, { t: "(AP)", w: 0.8 }, { t: "(P)", w: 0.7 }, { t: "(RV)", w: 0.7 }, { t: "(C)", w: 0.95 }, { t: "UNIVERSO", w: 1.05 }, { t: "KPI", w: 0.8 }, { t: "VS. CORTE ANTERIOR", w: 1.0 }, { t: "ESTADO", w: 1.25, al: "center" }], fP, y, { rh: 0.72, pt: 13, ptSub: 10, y1: 5.55 });
+escala(s, 5.72);
+B.T(s, GLOSA, { x: X0, y: 6.5, w: ANCHO, h: 0.24, fontSize: 10, color: C.ink2, valign: "middle" });
+B.footer(s, false, CAP, "consolidado");
+
+// =====================================================================
+// Pendiente por disciplina
+// =====================================================================
+s = p.addSlide(); B.lienzo(s, false);
+y = B.cabeza(s, "Dónde está lo que falta", conF.length ? `${conF[0].nombre} tiene ${nf(conF[0].enFalta)} de los ${nf(TOT.enFalta)} en falta` : "Ninguna disciplina tiene protocolos en falta",
+  conF.length ? `${nf(TOT.enFalta)} protocolos en (P) o (AP) repartidos en ${plural(conF.length, "disciplina", "disciplinas")}. El color dice de qué proyecto son.` : `Las ${DISC.length} disciplinas están al día.`);
+if (conF.length) {
+  const cp = [C.blue, C.copperD, C.goodD], lb = conF.map((d) => `${d.nombre}  ${nf(d.enFalta)}`), de = (x, n) => (x.disc.find((q) => q.nombre === n) || { enFalta: 0 }).enFalta;
+  const ser = PROY.map((x, i) => ({ x, c: cp[i % 3] })).filter(({ x }) => x.enFalta);
+  s.addChart(p.ChartType.bar, ser.map(({ x }) => ({ name: x.nombre, labels: lb, values: conF.map((d) => z(de(x, d.nombre))) })),
+    { ...BARRAS, x: X0, y, w: 6.7, h: 6.55 - y, chartColors: ser.map((q) => q.c), title: "En falta por disciplina y proyecto", catAxisLabelFontSize: 11, barGapWidthPct: 45, dataLabelFormatCode: K.soloSi(K.minimoVisible(conF[0].enFalta, 4.2)) });
+}
+B.tabla(s, [{ t: "DISCIPLINA", w: 2.0, al: "left" }, { t: "EN FALTA", w: 0.9 }, { t: "KPI", w: 0.75 }, { t: "CERRADOS", w: 1.0 }, { t: "POR EJECUTAR (S)", w: 1.05 }, { t: "UNIVERSO", w: 1.0 }],
+  DISC.map((d) => [{ txt: d.nombre, bold: true }, { txt: nf(d.enFalta), color: d.enFalta ? C.copperT : C.ink2, bold: !!d.enFalta }, { txt: pc(d.kpi), color: SEM(d.kpi)[0], bold: true }, nf(d.C), nf(d.S), nf(d.universo)]), y, { x: 7.4, ancho: 5.43, rh: 0.44, pt: 11.5, y1: 6.55 });
+B.T(s, GLOSA, { x: X0, y: 6.66, w: ANCHO, h: 0.24, fontSize: 10, color: C.ink2, valign: "middle" });
+B.footer(s, false, CAP, "consolidado");
+
+// =====================================================================
+// Tendencia
+// =====================================================================
+if (HIST.length >= 2) {
+  s = p.addSlide(); B.lienzo(s, false);
+  const h = HIST.slice(-14), lb = h.map((q) => dia(q.date).replace("-", " "));
+  y = B.cabeza(s, "Cómo viene la curva", `El pendiente corporativo ${mueve(dC)}, a ${pc(val(ULT, "CORP"))}`, `Del corte del ${dia(PRE.date)} al del ${dia(ULT.date)}. La curva muestra los últimos ${nf(h.length)} cortes; menos es mejor.`);
+  s.addChart(p.ChartType.line, [...PIDS.map((id, i) => ({ name: PROY[i].nombre, labels: lb, values: h.map((q) => val(q, id)) })), { name: "Corporativo", labels: lb, values: h.map((q) => val(q, "CORP")) }], {
+    x: X0, y, w: ANCHO, h: 2.9, chartColors: [C.blue, C.copperD, C.goodD, C.navy], lineDataSymbol: "circle", lineDataSymbolSize: 6, lineSize: 2.5,
+    showTitle: true, title: "% pendiente por corte", titleFontFace: K.FT, titleFontSize: 13, titleColor: C.ink, showLegend: true, legendPos: "r", legendFontFace: K.FT, legendFontSize: 11.5, legendColor: C.ink2,
+    catAxisLabelFontFace: K.FT, catAxisLabelColor: C.ink2, catAxisLabelFontSize: 10, valAxisLabelFontFace: K.FT, valAxisLabelColor: C.ink2, valAxisLabelFontSize: 10, valAxisMinVal: 0, valAxisLineShow: false,
+    valAxisLabelFormatCode: '0.0"%"', valGridLine: { color: "E4E9EF", style: "solid", size: 0.75 }, catGridLine: { style: "none" }, chartArea: { fill: { color: C.white } } });
+  // Qué disciplina explica el movimiento de cada proyecto.
+  const mov = (id) => { const a = (PRE.disc || {})[id] || {}, b = (ULT.disc || {})[id] || {};
+    const d = Object.keys(b).filter((k) => a[k] != null).map((k) => [k.replace(/_/g, " "), b[k] - a[k]]).filter(([, v]) => Math.abs(v) >= 0.005).sort((p1, q1) => Math.abs(q1[1]) - Math.abs(p1[1])).slice(0, 3);
+    return d.length ? d.map(([k, v]) => `${k} ${v < 0 ? "−" : "+"}${Math.abs(Math.round(v * 100) / 100).toLocaleString("es-CL")}`).join(" · ") : "Sin cambios por disciplina"; };
+  const f = (n, id, txt) => [{ txt: n, bold: true }, pc(val(MES4, id) ?? 0), pc(val(PRE, id) ?? 0), { txt: pc(val(ULT, id) ?? 0), bold: true }, { txt: mueve(dKpi(id)), color: colD(dKpi(id)), bold: true }, txt];
+  const ft = f("Corporativo", "CORP", ""); ft.total = true;
+  B.tabla(s, [{ t: "PROYECTO", w: 1.8, al: "left" }, { t: dia(MES4.date).toUpperCase(), w: 0.9 }, { t: dia(PRE.date).toUpperCase(), w: 0.9 }, { t: dia(ULT.date).toUpperCase(), w: 0.9 }, { t: "EN LA SEMANA", w: 1.7 }, { t: "DISCIPLINAS QUE MÁS SE MOVIERON, EN PUNTOS", w: 5.6, al: "left" }],
+    PIDS.map((id, i) => f(PROY[i].nombre, id, mov(id))).concat([ft]), y + 3.08, { rh: 0.42, pt: 12, y1: 6.88 });
+  B.footer(s, false, CAP, "consolidado");
 }
 
 // =====================================================================
-// Por proyecto — portada + detalle por disciplina
+// Por proyecto
 // =====================================================================
-PROY.forEach((x) => {
-  const est = SEM(x.kpi);
+PROY.forEach((x, n) => {
+  const e = SEM(x.kpi), ds = x.disc.slice().sort((a, b) => b.universo - a.universo), fal = ds.filter((d) => d.enFalta).sort((a, b) => b.enFalta - a.enFalta);
   s = p.addSlide();
-  portada(s, x.etiqueta.toUpperCase(), x.nombre, x.cliente || "Control de protocolos",
-    `Universo ${nf(x.universo)} = (S) ${nf(x.S)} + (AE) ${nf(x.AE)} + (AP) ${nf(x.AP)} + ` +
-    `(P) ${nf(x.P)} + (RV) ${nf(x.rv)} + (C) ${nf(x.C)}.\n` +
-    `KPI = (P) + (AP) sobre (P)+(AP)+(AE)+(C): ${nf(x.enFalta)} de ${nf(x.base)}.`,
-    [[pc(x.kpi), "KPI\n% pendiente"],
-     [nf(x.C), "(C)\nCerrados"],
-     [nf(x.enFalta), "(P) + (AP)\nnumerador del KPI"],
-     [est[1], "ESTADO"]],
-    x.corte ? `Corte ${x.corte}` : "", CAP);
+  B.portada(s, `PROYECTO ${String(n + 1).padStart(2, "0")} · ${x.id}`, x.nombre, `${x.cliente || "Control de protocolos"} · Control de protocolos`,
+    `Universo de ${nf(x.universo)} protocolos en ${plural(ds.length, "disciplina", "disciplinas")}.\n` + (x.enFalta ? `${nf(x.enFalta)} en falta de ${nf(x.base)} exigibles; ${nf(x.S)} todavía por ejecutar.` : `Ninguno en falta; ${nf(x.S)} todavía por ejecutar.`),
+    [[pc(x.kpi), `KPI pendiente · ${e[1]}`], [nf(x.enFalta), "En falta · (P) + (AP)"], [nf(x.C), `Cerrados · ${pct(x.C, x.universo)} del universo`], [nf(x.S), "Por ejecutar · (S)"]], x.corte ? `Corte: ${x.corte}` : "");
 
-  // ── panel del proyecto ────────────────────────────────────────────────
-  // Réplica de la banda que usaba el tablero anterior: la matriz ESTATUS ×
-  // DISCIPLINA a la izquierda, la dona de avance al medio y una pastilla con
-  // su dona por disciplina abajo. Es el corte que la gente ya sabe leer.
-  s = p.addSlide(); bg(s, C.paper); logo(s, false);
-  kicker(s, `${x.etiqueta} · ${x.cliente}`, 0.5, 0.45);
-  titulo(s, "Indicadores de protocolos");
-
-  // Matriz: una fila por estado, una columna por disciplina.
-  const ds = x.disc.slice().sort((a, b) => b.universo - a.universo);
-  const hayRV = ds.some((d) => d.rv > 0) || x.rv > 0;
-  const FILAS = [["(AE) Abierto en Ejecución", "AE"], ["(AP) Abierto Pendiente", "AP"],
-                 ["(C) Cerrados", "C"], ["(P) Pendiente", "P"], ["(S) Sí Aplica", "S"]]
-    .concat(hayRV ? [["(RV) Revisión", "rv"]] : []);
-  // El ancho de columna se ajusta al número de disciplinas para que la matriz
-  // cierre siempre antes de 8,4": desde ahí arranca la dona.
-  const wCol = Math.min(0.70, 6.0 / Math.max(ds.length + 1, 1));
-  const x0 = 0.45, wEt = 1.95;
-  const colX = (i) => x0 + wEt + i * wCol;
-
-  s.addText("ESTATUS", { x: x0, y: 1.72, w: wEt, h: 0.3, fontFace: FT, fontSize: 9.5,
-    bold: true, color: C.ink2, charSpacing: 0.5, margin: 0 });
-  ds.forEach((d, i) => s.addText(cod(d.nombre), { x: colX(i), y: 1.72, w: wCol, h: 0.3,
-    fontFace: FT, fontSize: 9.5, bold: true, color: C.ink2, align: "right", margin: 0 }));
-  s.addText("TOTAL", { x: colX(ds.length), y: 1.72, w: wCol, h: 0.3, fontFace: FT,
-    fontSize: 9.5, bold: true, color: C.ink2, align: "right", margin: 0 });
-  s.addShape(p.ShapeType.line, { x: x0, y: 2.06, w: wEt + (ds.length + 1) * wCol, h: 0,
-    line: { color: C.steel, width: 1 } });
-
-  // La altura de fila se ajusta al número de estados: Talabre trae además (RV)
-  // y con altura fija la matriz crecía hasta pisar las pastillas de abajo.
-  let fy = 2.16; const fh = Math.min(0.36, 2.06 / (FILAS.length + 1));
-  FILAS.forEach(([et, k], n) => {
-    if (n % 2 === 1) s.addShape(p.ShapeType.rect, { x: x0 - 0.04, y: fy - 0.04,
-      w: wEt + (ds.length + 1) * wCol + 0.08, h: fh, fill: { color: C.white }, line: { type: "none" } });
-    s.addText(et, { x: x0, y: fy, w: wEt, h: fh - 0.06, fontFace: FT, fontSize: 10,
-      color: C.ink, margin: 0, valign: "middle" });
-    ds.forEach((d, i) => s.addText(nf(d[k]), { x: colX(i), y: fy, w: wCol, h: fh - 0.06,
-      fontFace: FT, fontSize: 10, color: (k === "AP" || k === "P") && d[k] ? C.crit : C.ink,
-      align: "right", margin: 0, valign: "middle" }));
-    s.addText(nf(x[k]), { x: colX(ds.length), y: fy, w: wCol, h: fh - 0.06, fontFace: FT,
-      fontSize: 10, bold: true, color: C.ink, align: "right", margin: 0, valign: "middle" });
-    fy += fh;
+  // Réplica de la banda del tablero anterior —matriz ESTATUS × DISCIPLINA, dona
+  // de avance y una pastilla con su dona por disciplina—: es el corte que la
+  // gente ya sabe leer.
+  s = p.addSlide(); B.lienzo(s, false);
+  y = B.cabeza(s, `${x.nombre} · ${x.cliente} · Indicadores`, !fal.length ? "Sin protocolos en falta" : fal.length === 1 ? (x.enFalta === 1 ? `El único en falta es de ${fal[0].nombre}` : `Los ${nf(x.enFalta)} en falta son de ${fal[0].nombre}`) : `${fal[0].nombre} es lo que más falta: ${nf(fal[0].enFalta)} de ${nf(x.enFalta)}`,
+    fal.length > 1 ? `En falta por disciplina: ${fal.slice(0, 6).map((d) => `${d.nombre} ${nf(d.enFalta)}`).join(" · ")}.` : FORMULA);
+  const FIL = [["(AE) Abierto en ejecución", "AE"], ["(AP) Abierto pendiente", "AP"], ["(C) Cerrado", "C"], ["(P) Pendiente", "P"], ["(S) Sí aplica", "S"]].concat(x.rv ? [["(RV) En revisión", "rv"]] : []);
+  const fm = FIL.map(([t, k]) => [{ txt: t, size: 10.5 }, ...ds.map((d) => ({ txt: nf(d[k]), color: (k === "AP" || k === "P") && d[k] ? C.crit : d[k] ? C.ink : C.steel, bold: (k === "AP" || k === "P") && !!d[k] })), { txt: nf(x[k]), bold: true }]);
+  const ft = ["Total", ...ds.map((d) => nf(d.universo)), nf(x.universo)]; ft.total = true; fm.push(ft);
+  const wM = 8.05;
+  const yM = B.tabla(s, [{ t: "ESTATUS", w: 2.3, al: "left" }, ...ds.map((d) => ({ t: cod(d.nombre), w: 0.78 })), { t: "TOTAL", w: 0.9 }], fm, y, { ancho: wM, rh: x.rv ? 0.275 : 0.33, pt: 10.5, y1: y + 2.75 });
+  const xd = 8.75, hB = yM - y;
+  B.caja(s, xd, y, 12.83 - xd, hB, C.white, { linea: "E1E7EE" });
+  const dd = Math.min(2.0, hB - 0.3); dona(s, x, xd + 0.12, y + (hB - dd) / 2, dd);
+  B.caja(s, xd + 2.25, y + 0.18, 1.65, 0.98, e[0], { radio: 0.08 });
+  B.T(s, pc(x.kpi), { x: xd + 2.25, y: y + 0.24, w: 1.65, h: 0.5, fontFace: K.FH, fontSize: 25, bold: true, color: C.white, align: "center", valign: "middle" });
+  B.T(s, `KPI · ${e[1]}`, { x: xd + 2.25, y: y + 0.76, w: 1.65, h: 0.28, fontSize: 10.5, bold: true, color: C.white, align: "center", valign: "middle" });
+  PARTES(x).filter((q) => q.v || q.n.startsWith("En falta")).forEach((q, i) => {
+    const yl = y + 1.3 + i * 0.26;
+    B.caja(s, xd + 2.25, yl + 0.05, 0.13, 0.13, q.c, { radio: 0 });
+    B.T(s, `${q.n.replace(/ \(.*/, "")} ${pct(q.v, x.universo)}`, { x: xd + 2.45, y: yl, w: 1.55, h: 0.23, fontSize: 10, color: C.ink2, valign: "middle" });
   });
-  s.addShape(p.ShapeType.line, { x: x0, y: fy - 0.04, w: wEt + (ds.length + 1) * wCol, h: 0,
-    line: { color: C.steel, width: 1 } });
-  s.addText("Total", { x: x0, y: fy + 0.02, w: wEt, h: fh - 0.06, fontFace: FT, fontSize: 10,
-    bold: true, color: C.ink, margin: 0, valign: "middle" });
-  ds.forEach((d, i) => s.addText(nf(d.universo), { x: colX(i), y: fy + 0.02, w: wCol, h: fh - 0.06,
-    fontFace: FT, fontSize: 10, bold: true, color: C.ink, align: "right", margin: 0, valign: "middle" }));
-  s.addText(nf(x.universo), { x: colX(ds.length), y: fy + 0.02, w: wCol, h: fh - 0.06,
-    fontFace: FT, fontSize: 10, bold: true, color: C.navy, align: "right", margin: 0, valign: "middle" });
-
-  // Dona del proyecto y su KPI, a la derecha de la matriz.
-  dona(s, x, 8.6, 1.85, 2.2, [10.95, 3.45]);
-  const estP = SEM(x.kpi);
-  s.addShape(p.ShapeType.roundRect, { x: 10.95, y: 1.95, w: 1.9, h: 1.25, rectRadius: 0.1,
-    fill: { color: estP[0] }, line: { type: "none" } });
-  s.addText(pc(x.kpi), { x: 10.95, y: 2.1, w: 1.9, h: 0.55, fontFace: FH, fontSize: 30,
-    bold: true, color: C.white, align: "center", margin: 0 });
-  s.addText(`KPI ${x.etiqueta.split(" ")[0]}`, { x: 10.95, y: 2.66, w: 1.9, h: 0.26, fontFace: FT,
-    fontSize: 10, color: C.white, align: "center", margin: 0 });
-  s.addText(estP[1], { x: 10.95, y: 2.9, w: 1.9, h: 0.24, fontFace: FT, fontSize: 10.5,
-    bold: true, color: C.white, align: "center", margin: 0 });
-  // Una pastilla con su dona por disciplina, en el mismo orden de la matriz.
-  const anchoD = Math.min(1.62, 12.43 / Math.max(ds.length, 1));
-  let dx = 0.45;
-  ds.forEach((d) => {
-    const e = SEM(d.kpi);
-    s.addShape(p.ShapeType.roundRect, { x: dx, y: 4.42, w: anchoD - 0.1, h: 0.62,
-      rectRadius: 0.1, fill: { color: e[0] }, line: { type: "none" } });
-    s.addText(pc(d.kpi), { x: dx, y: 4.46, w: anchoD - 0.1, h: 0.3, fontFace: FH,
-      fontSize: 15, bold: true, color: C.white, align: "center", margin: 0 });
-    s.addText(`${cod(d.nombre)} · ${corta(d.nombre, 14)}`, { x: dx, y: 4.76, w: anchoD - 0.1, h: 0.24,
-      fontFace: FT, fontSize: 8, color: C.white, align: "center", margin: 0 });
-    dona(s, d, dx + (anchoD - 0.1 - 1.18) / 2, 5.12, 1.18, false);
-    dx += anchoD;
+  const yP = yM + 0.24, g = 0.1, wd = (ANCHO - g * (ds.length - 1)) / ds.length, hP = 6.5 - yP, dq = Math.min(1.3, wd - 0.12, hP - 0.82);
+  ds.forEach((d, i) => {
+    const xx = X0 + i * (wd + g), q = SEM(d.kpi);
+    B.caja(s, xx, yP, wd, hP, C.white, { linea: "E1E7EE" }); B.caja(s, xx, yP, wd, 0.72, q[0], { radio: 0.06 });
+    B.T(s, pc(d.kpi), { x: xx, y: yP + 0.06, w: wd, h: 0.34, fontFace: K.FH, fontSize: 16, bold: true, color: C.white, align: "center", valign: "middle" });
+    B.T(s, d.nombre, { x: xx + 0.03, y: yP + 0.4, w: wd - 0.06, h: 0.26, fontSize: K.cuerpo(d.nombre, wd - 0.08, 0.18, 10, 7), color: C.white, align: "center", valign: "middle" });
+    dona(s, d, xx + (wd - dq) / 2, yP + 0.72 + (hP - 0.72 - dq) / 2, dq);
   });
-  s.addText(`Universo = (S) + (AE) + (AP) + (P)${hayRV ? " + (RV)" : ""} + (C). ` +
-    `El KPI es (P)+(AP) sobre (P)+(AP)+(AE)+(C): el (S) no entra en el denominador.`,
-    { x: 0.45, y: 6.52, w: 12.4, h: 0.3, fontFace: FT, fontSize: 9.5, italic: true,
-      color: C.ink2, margin: 0 });
-  footer(s, false, CAP, x.nombre);
+  B.T(s, `${GLOSA}. El número de cada dona es su universo.`, { x: X0, y: 6.6, w: ANCHO, h: 0.24, fontSize: 9.5, italic: true, color: C.ink2, valign: "middle" });
+  B.footer(s, false, CAP, x.nombre);
 });
 
 // =====================================================================
 // Guardar y embeber
 // =====================================================================
 p.writeFile({ fileName: SALIDA }).then(() => {
-  const laminas = nSlide - 1;
+  const laminas = B.laminas();
   const b64 = fs.readFileSync(SALIDA).toString("base64");
   const peso = (fs.statSync(SALIDA).size / 1048576).toFixed(1) + " MB";
   const fecha = (CORTE || "").replace(/[^0-9a-zA-Z]/g, "") || "corte";

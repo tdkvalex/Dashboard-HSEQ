@@ -85,7 +85,7 @@ tilde), así que un cambio de redacción en la planilla no rompe el tablero.
 | Archivo | Qué es |
 |---|---|
 | `index.html` | Panel interactivo con **una pestaña por proyecto**, en **un solo archivo portable** (se puede enviar por correo tal cual). Lleva la PPT del corte embebida y descargable con el botón **Descargar Informe**. Modo claro/oscuro, tooltips y tablas de detalle. |
-| `Panel_Control_TOP_P1.pptx` | Presentación ejecutiva de 17 láminas: 5 de Desaladora + 5 de Talabre + 7 de Arqueros. |
+| `Panel_Control_TOP_P1.pptx` | Presentación ejecutiva de 21 láminas: 3 del consolidado y 6 por proyecto. |
 | `actualizar.py` | **Punto de entrada de Arqueros.** Lee el Excel, recalcula todo y actualiza el panel. |
 | `desaladora.py` | **Punto de entrada de Desaladora.** Lee el reporte gerencial y el punch list, valida el cruce entre ambos y actualiza el panel. |
 | `talabre.py` | **Punto de entrada de Talabre.** Lee la hoja STATUS y el registro de DT (columnas por nombre), calcula el estado con la regla homologada y actualiza el panel. |
@@ -323,25 +323,22 @@ el botón aparece deshabilitado explicando qué falta, en vez de fallar al hacer
 
 ## Formato de la PPT (fijo)
 
-La presentación tiene **17 láminas** con esta estructura, que se mantiene corte a corte:
+La presentación tiene **21 láminas** con esta estructura, que se mantiene corte a corte:
 
 | Láminas | Contenido |
 |---|---|
-| 1 | Portada **Proyecto 01 · Desaladora** |
-| 2–5 | Desaladora: resumen, frentes 1 y 2, frente 3, foco de gestión |
-| 6 | Portada **Proyecto 02 · Talabre** |
-| 7–10 | Talabre: resumen, frentes 1 y 2, frente 3, foco de gestión |
-| 11 | Portada **Proyecto 03 · Arqueros** |
-| 12–17 | Arqueros: resumen, semáforo, caminatas, carpetas TOP, detalles P1, foco de gestión |
+| 1 | Portada |
+| 2 | Los tres proyectos, cifra a cifra: caminatas, carpetas terminadas y faltantes, P1 y P2 |
+| 3 | Evolución de P1 y P2 abiertos y movimiento de la semana |
+| 4–9 | **Desaladora**: portada, resumen, estado por zona, carpetas y caminatas, P1 y P2, foco |
+| 10–15 | **Talabre**: lo mismo, por área |
+| 16–21 | **Arqueros**: lo mismo, por área |
 
 Es el mismo orden de las pestañas del panel y de los otros dos módulos de la suite.
 
 Reglas de formato que `gen_ppt.js` aplica solo:
 
-- **Logo corporativo** en todas las láminas, desde `besalco_logo.png`: grande
-  (3,88 × 0,84 pulg. en `x9.14 y0.46`) en portadas y láminas de fondo azul; menor
-  (3,03 × 0,65 en `x9.97 y0.24`) en las de contenido. Si el archivo no está, la PPT
-  se genera igual, sin logo.
+- **Logo corporativo** en todas las láminas: blanco sobre fondo oscuro, de color sobre claro.
 - **Código del proyecto** en el kicker de cada portada (`PROYECTO 01 · P2416`).
 - **Etiqueta del proyecto** al pie de cada lámina de contenido (`PROYECTO DESALADORA`,
   `PROYECTO TALABRE`, `PROYECTO ARQUEROS`), alineada a la derecha en 8,5 pt. Las
@@ -352,8 +349,6 @@ Reglas de formato que `gen_ppt.js` aplica solo:
   cuyo color garantiza contraste ≥ 4,5:1. Los valores 0 **no** se dibujan, para que
   no quede un «0» pegado al eje pisando la etiqueta vecina.
 
-> El nombre de contrato que aparece en la portada de Arqueros está en `PROY_MASA`, al
-> inicio de `gen_ppt.js`; si el JSON llega a traer `meta.proyecto`, se usa ese.
 
 ## Identidad visual
 

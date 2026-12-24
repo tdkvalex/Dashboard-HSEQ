@@ -624,6 +624,17 @@ def construir(items, hoy, fuente):
              and any(i["tipo"] == t for i in items)]
     esps = [e for e, _ in Counter(i["especialidad"] for i in items).most_common()]
 
+    def ficha(i):
+        """Una NC en los términos de la lista semanal."""
+        return {
+            "fecha": i["creada"].strftime("%d-%m-%Y") if i["creada"] else None,
+            "cierre": i["cerradaEl"].strftime("%d-%m-%Y") if i["cerradaEl"] else None,
+            "dias": i["diasCierre"], "proy": meta_p[i["proy"]]["nombre"], "n": i["n"],
+            "tipo": i["tipo"], "emision": i["emision"], "origen": i["origen"],
+            "especialidad": i["especialidad"], "responsable": i["responsable"],
+            "estatus": i["estatus"], "estado": i["estado"], "titulo": i["titulo"],
+        }
+
     def novedades(sub, hoy=hoy):
         """Lo levantado en la última semana cerrada, con su detalle y el ritmo previo.
 
@@ -717,6 +728,18 @@ def construir(items, hoy, fuente):
                 "codigoExterno": i["codigoExterno"],
             } for i in nuevas],
             "tendencia": tendencia,
+            # Lo otro que se movió en la semana: lo que se CERRÓ, y lo emitido
+            # entre el domingo y el corte. Sin esto, una semana sin hallazgos
+            # nuevos dejaba el informe en blanco aunque hubiera cierres, y las
+            # emitidas el mismo lunes aparecían en el total sin explicación.
+            "cierres": [ficha(i) for i in sorted(
+                [i for i in sub if i["estado"] == CERRADA and i["cerradaEl"]
+                 and ini_sem <= i["cerradaEl"] < fin_sem + timedelta(days=1)],
+                key=lambda x: (x["cerradaEl"], x["proy"]))],
+            "posteriores": [ficha(i) for i in sorted(
+                [i for i in sub if i["creada"]
+                 and fin_sem + timedelta(days=1) <= i["creada"] < hoy + timedelta(days=1)],
+                key=lambda x: (x["creada"], x["proy"]))],
         }
 
     def bloque(sub, hoy=hoy):

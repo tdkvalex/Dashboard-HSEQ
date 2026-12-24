@@ -12,7 +12,7 @@
   "ultimaAgenda": null,
   "corteStatus": null,
   "corteDT": "23-11-2026",
-  "generado": "2026-12-21 19:26"
+  "generado": "2026-12-24 15:11"
  },
  "subsistemas": {
   "total": 218,
@@ -790,14 +790,20 @@
    }
   },
   "antiguedad": {
-   "tramos": {
-    "1-30 días": 0,
-    "31-90 días": 2,
-    "91-180 días": 7,
-    ">180 días": 0
-   },
-   "max": 150,
-   "mediana": 115
+   "mediana": 143,
+   "max": 178,
+   "tramos": {},
+   "base": {
+    "mediana": 115,
+    "max": 150,
+    "tramos": {
+     "1-30 días": 0,
+     "31-90 días": 2,
+     "91-180 días": 7,
+     ">180 días": 0
+    },
+    "medidaAl": "23-11-2026"
+   }
   },
   "topSubsistemas": [
    {
@@ -1201,5 +1207,444 @@
  ],
  "discCorta": {
   "Instrumentación y Control": "Instr. y Control"
+ },
+ "historia": [
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-07-27",
+   "P1": {
+    "total": 335,
+    "cerrados": 313,
+    "abiertos": 22,
+    "atrasados": 13
+   },
+   "P2": {
+    "total": 1318,
+    "cerrados": 1053,
+    "abiertos": 265,
+    "atrasados": 192
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 219
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-08-03",
+   "P1": {
+    "total": 352,
+    "cerrados": 323,
+    "abiertos": 29,
+    "atrasados": 11
+   },
+   "P2": {
+    "total": 1374,
+    "cerrados": 1144,
+    "abiertos": 230,
+    "atrasados": 145
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-08-10",
+   "P1": {
+    "total": 376,
+    "cerrados": 329,
+    "abiertos": 47,
+    "atrasados": 22
+   },
+   "P2": {
+    "total": 1383,
+    "cerrados": 1153,
+    "abiertos": 230,
+    "atrasados": 214
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-08-17",
+   "P1": {
+    "total": 376,
+    "cerrados": 337,
+    "abiertos": 39,
+    "atrasados": 15
+   },
+   "P2": {
+    "total": 1388,
+    "cerrados": 1226,
+    "abiertos": 162,
+    "atrasados": 161
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-08-24",
+   "P1": {
+    "total": 376,
+    "cerrados": 342,
+    "abiertos": 34,
+    "atrasados": 14
+   },
+   "P2": {
+    "total": 1388,
+    "cerrados": 1256,
+    "abiertos": 132,
+    "atrasados": 131
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-08-31",
+   "P1": {
+    "total": 380,
+    "cerrados": 354,
+    "abiertos": 26,
+    "atrasados": 22
+   },
+   "P2": {
+    "total": 1400,
+    "cerrados": 1288,
+    "abiertos": 112,
+    "atrasados": 100
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-09-07",
+   "P1": {
+    "total": 398,
+    "cerrados": 365,
+    "abiertos": 33,
+    "atrasados": 17
+   },
+   "P2": {
+    "total": 1405,
+    "cerrados": 1320,
+    "abiertos": 85,
+    "atrasados": 81
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-09-13",
+   "P1": {
+    "total": 407,
+    "cerrados": 365,
+    "abiertos": 42,
+    "atrasados": 25
+   },
+   "P2": {
+    "total": 1406,
+    "cerrados": 1319,
+    "abiertos": 87,
+    "atrasados": 83
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-09-21",
+   "P1": {
+    "total": 409,
+    "cerrados": 385,
+    "abiertos": 24,
+    "atrasados": 23
+   },
+   "P2": {
+    "total": 1408,
+    "cerrados": 1361,
+    "abiertos": 47,
+    "atrasados": 47
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-09-28",
+   "P1": {
+    "total": 423,
+    "cerrados": 393,
+    "abiertos": 30,
+    "atrasados": 16
+   },
+   "P2": {
+    "total": 1420,
+    "cerrados": 1370,
+    "abiertos": 50,
+    "atrasados": 38
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-10-05",
+   "P1": {
+    "total": 440,
+    "cerrados": 404,
+    "abiertos": 36,
+    "atrasados": 19
+   },
+   "P2": {
+    "total": 1437,
+    "cerrados": 1374,
+    "abiertos": 63,
+    "atrasados": 46
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-10-12",
+   "P1": {
+    "total": 440,
+    "cerrados": 429,
+    "abiertos": 11,
+    "atrasados": 6
+   },
+   "P2": {
+    "total": 1437,
+    "cerrados": 1408,
+    "abiertos": 29,
+    "atrasados": 25
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-10-19",
+   "P1": {
+    "total": 444,
+    "cerrados": 433,
+    "abiertos": 11,
+    "atrasados": 8
+   },
+   "P2": {
+    "total": 1435,
+    "cerrados": 1425,
+    "abiertos": 10,
+    "atrasados": 10
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-10-26",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1434,
+    "cerrados": 1433,
+    "abiertos": 1,
+    "atrasados": 1
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-11-02",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-11-09",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-11-16",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-11-23",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": null,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-11-30",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": 110,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-12-07",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": 126,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-12-14",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": 126,
+   "entregadas": null,
+   "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-12-21",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": 126,
+   "entregadas": null,
+   "carpetas": 218
+  }
+ ],
+ "previo": {
+  "proyecto": "TALABRE",
+  "corte": "2026-12-14",
+  "P1": {
+   "total": 444,
+   "cerrados": 444,
+   "abiertos": 0,
+   "atrasados": 0
+  },
+  "P2": {
+   "total": 1433,
+   "cerrados": 1433,
+   "abiertos": 0,
+   "atrasados": 0
+  },
+  "terminadas": 126,
+  "entregadas": null,
+  "carpetas": 218
  }
 }

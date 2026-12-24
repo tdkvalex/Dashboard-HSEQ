@@ -165,22 +165,21 @@ Para la suite no hay que copiar nada: el generador lee `modulo_nc/index.html` di
 
 ---
 
-## La PPT ejecutiva — 17 láminas
+## La PPT ejecutiva — 16 láminas
 
-Mismo formato y metodología que la del módulo de Cierre QAQC
-(`panel_control_TOP_P1/gen_ppt.js`), para que el mazo se lea igual venga del módulo que venga.
+Mismo formato que las otras dos: la base está en `ppt_comun.js`, en la raíz del repositorio.
 
 | Láminas | Contenido |
 |---|---|
 | 1 | Portada del consolidado |
-| 2 | Resumen ejecutivo — 4 tarjetas + lectura del período |
+| 2 | Resumen ejecutivo — 5 tarjetas + lectura del período |
 | 3 | Semáforo por frente (los 3 proyectos + Oficina Central + total de obra) |
-| 4 | Levantados en la última semana — ritmo de 8 semanas (5 al detalle + 3 acumuladas) y detalle uno a uno |
+| 4 | Levantados en la última semana — ritmo de 8 semanas, cerrados en la ventana, emitidos después del domingo y detalle uno a uno |
 | 5 | Origen del hallazgo — interna, cliente y subcontrato · estado de cada vía · autodetección por frente |
 | 6 | Antigüedad de lo abierto + fuera de plazo de respuesta + velocidad de cierre |
-| 7 | **Costo mensual por disciplina** — matriz disciplina × mes, cobertura del dato y los tres estados |
+| 7 | **Costo mensual por disciplina** — últimos 18 meses y los anteriores sumados en una columna, cobertura del dato y los tres estados |
 | 8 | Foco de gestión |
-| 9-17 | Portada + 2 láminas por proyecto (estado · pendiente y novedades) |
+| 9-16 | Portada + estado por proyecto, y una tercera con el pendiente solo si hay algo abierto o movido |
 
 Reglas del formato, iguales a las del otro módulo:
 
@@ -200,8 +199,11 @@ archivo: se envía por correo y quien lo reciba descarga el informe sin servidor
 descargado se llama `Panel_NC_DDMMAA.pptx` con la fecha del corte, para no pisar informes de
 semanas distintas.
 
-**LibreOffice de este contenedor no abre PPTX** (falta el filtro de Impress). Para verificar,
-leer el XML con `python-pptx` / `unzip`, no intentar renderizar.
+**Las PPT se pueden dibujar:** `python3 dibujar_ppt.py` las convierte a imágenes con LibreOffice
+Impress y arma hojas de contacto. `verificar_suite.py` calcula además, sin dibujar, si algo se
+sale de la lámina, queda tapado, se monta o lleva punto decimal. *Antes se decía que aquí no se
+podía renderizar y por eso nadie veía las láminas: el logo azul sobre fondo azul, una tabla de
+costo con dos meses fuera y otra detrás de un panel salieron así durante meses (24-12-2026).*
 
 ---
 

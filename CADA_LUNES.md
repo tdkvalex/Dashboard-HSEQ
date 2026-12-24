@@ -112,8 +112,9 @@ llegue uno nuevo.** Si se pierde, la suite no se puede armar hasta que ese equip
 lo reenvíe — y el generador se detiene en vez de publicar Protocolos en 0 %, que
 se lee como «sin avance» y no como «sin dato».
 
-Lo que **no** se versiona es la suite armada (`suite_qaqc/Suite_QAQC.html`): se
-regenera con `node armar_suite.js` a partir de lo que sí está en el repositorio.
+La suite armada (`suite_qaqc/Suite_QAQC.html`) **se versiona desde el 21-12-2026**
+aunque se pueda regenerar: es la vía por la que el usuario la descarga cuando la
+conversación no lo deja. Va en el mismo commit que el corte.
 
 **La lámina «Dónde poner el esfuerzo» solo propone lo que tiene algo que
 hacer.** Antes era una lista fija de cuatro puntos que se imprimía con la cifra
@@ -122,7 +123,8 @@ que tocara: el 21-12-2026 Arqueros pedía «recuperar los 0 P1 vencidos» y
 caminata 2» con 218/218. Ahora cada acción trae cuánto hay que hacer y con cero
 no se imprime, así que la lámina puede salir con cuatro puntos, con dos o con
 ninguno —y en ese caso lo dice—. `verificar_suite.py` falla si alguna acción
-vuelve a referirse a una cantidad cero.
+vuelve a referirse a una cantidad cero **o si propone trabajo de P3 o P4**, que
+no se abordan mientras el cliente no formalice su ejecución.
 
 **Los titulares de «LECTURA DEL PERÍODO» también salen de la cifra.** Eran
 texto fijo y afirmaban cosas que el corte desmentía: en Arqueros «el cierre de
@@ -211,8 +213,11 @@ carpeta, menos de 1—. Si alguna vez se dispara, casi siempre es un Excel que l
 `verificar_suite.py` revisa solo lo que se olvida a mano y **sale con error si
 algo falla**:
 
-- las dos PPT: numeración correlativa, logo en todas, ningún texto montado sobre
-  el pie, etiquetas de gráfico legibles (≥4,5:1 contra el número blanco);
+- las tres PPT: numeración correlativa, logo visible en todas, etiquetas de
+  gráfico legibles (≥4,5:1 contra el número blanco), nada fuera de la lámina,
+  tapado, montado ni con más texto del que cabe, y porcentajes con coma;
+- que cada desglose sume lo que dice su cifra («Faltan 22: 6 + 7 + 3 + 6»);
+- que ninguna tabla esconda columnas dentro de su recuadro;
 - la suite en 1366, 1920 y 2560 px: los tres módulos montan, se recorren todas
   sus pestañas, no hay desbordes horizontales ni errores de consola;
 - que el botón «Descargar Informe» entregue un `.pptx` de verdad;
@@ -226,6 +231,10 @@ que las partes sumen el total, que la semana informada vaya de lunes a domingo y
 que el ritmo no tenga huecos. Pasándole la carpeta del corte agrega el cruce
 contra el Excel de origen, que es el único capaz de pillar un error de lectura.
 También sale con error si algo falla.
+
+`dibujar_ppt.py` convierte las tres PPT a imágenes en unos 8 segundos. Vale
+mirarlas cuando cambia el formato o una cifra crece mucho: el texto del XML no
+muestra una lámina mal armada.
 
 Lo que **sí** hay que mirar a ojo:
 

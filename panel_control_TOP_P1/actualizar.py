@@ -29,6 +29,8 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
+import historial_cierre
+
 # La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
 # descarta los estilos con nombre —que en el REPORTE_GERENCIAL son 11 de sus 12
 # MB— y abre en modo read_only, con lo que un corte pasa de ~30 s a ~5 s. Si el
@@ -278,6 +280,8 @@ def leer(ruta, respaldo=None):
             "estado": estado,
             "grupo": grupo,
             "vencido": bool(grupo == "abierto" and vence and vence < corte),
+            "dias": ((corte - vence).days
+                     if grupo == "abierto" and vence and vence < corte else 0),
             "caminata": (g("caminata") or "").strip(),
         })
 
@@ -295,6 +299,13 @@ def resumir(filas):
         "esperandoCliente": sum(1 for d in filas if d["estado"] in DT_ESPERANDO_CLIENTE),
         "abiertos": sum(1 for d in filas if d["grupo"] == "abierto"),
         "vencidos": sum(1 for d in filas if d["vencido"]),
+        # «Vencido» y «esperando al cliente» se pisan: al 21-12-2026, 5 de los 24
+        # P2 que esperan revisión también están vencidos. Restar los dos de los
+        # abiertos daba 49 en plazo cuando son 54, así que se cuentan aquí.
+        "vencidosEnCliente": sum(1 for d in filas if d["vencido"]
+                                 and d["estado"] in DT_ESPERANDO_CLIENTE),
+        "enPlazoPorTrabajar": sum(1 for d in filas if d["grupo"] == "abierto" and not d["vencido"]
+                                  and d["estado"] not in DT_ESPERANDO_CLIENTE),
     }
 
 
@@ -358,11 +369,12 @@ def construir(corte, caminatas, detalles):
                       f"—{', '.join(repr(x) for x in etiquetas)}—: suman a los totales pero "
                       f"no aparecen en el desglose por área ({len(fuera_p1)} son P1 abiertos)")
 
-    heat = []
-    for e in ESPECIALIDADES:
-        heat.append([sum(1 for d in p1 if d["especialidad"] == e
-                         and d["area"] == a and d["grupo"] == "abierto")
-                     for a in AREAS])
+    # Abiertos por disciplina × área, P1 y P2 cada uno con el suyo.
+    def cruce(lista):
+        return [[sum(1 for d in lista if d["especialidad"] == e
+                     and d["area"] == a and d["grupo"] == "abierto")
+                 for a in AREAS] for e in ESPECIALIDADES]
+    heat, heat_p2 = cruce(p1), cruce(p2)
 
     datos = {
         "meta": {
@@ -422,12 +434,22 @@ def construir(corte, caminatas, detalles):
             "p2Area": {a: resumir([d for d in p2 if d["area"] == a]) for a in AREAS},
             "p2Esp": {e: resumir([d for d in p2 if d["especialidad"] == e])
                       for e in ESPECIALIDADES},
-            "hm": {"esp": [ESP_CORTA.get(e, e) for e in ESPECIALIDADES], "vals": heat},
+            # Antigüedad de lo vencido, por prioridad, igual que en Desaladora.
+            "antiguedadPorPrioridad": {"P1": antiguedad(p1), "P2": antiguedad(p2)},
+            "hm": {"esp": [ESP_CORTA.get(e, e) for e in ESPECIALIDADES], "vals": heat,
+                   "valsP2": heat_p2},
             "p1AbiertosPorOrigen": dict(Counter(
                 d["caminata"] for d in p1 if d["grupo"] == "abierto")),
         },
     }
     return datos
+
+
+def antiguedad(filas):
+    """Días vencidos: mediana y máximo de los abiertos con fecha cumplida."""
+    dias = sorted(d["dias"] for d in filas if d["dias"] > 0)
+    return {"max": dias[-1] if dias else 0,
+            "mediana": dias[len(dias) // 2] if dias else 0}
 
 
 def semaforo(datos):
@@ -590,6 +612,10 @@ def main():
     datos["semaforo"] = semaforo(datos)
 
     historia = actualizar_historial(datos)
+    q, t0 = datos["dt"]["tipos"], datos["ctop"]["global"]
+    datos["historia"], datos["previoCierre"] = historial_cierre.registrar(
+        "ARQUEROS", datos["meta"]["corte"], q.get("P1"), q.get("P2"),
+        t0["aprob"], t0["total"], t0["entregadas"])
     # La entrada previa (si existe) alimenta la variación semanal del panel.
     previas = [h for h in historia if h["corte"] < datos["meta"]["corte"]]
     datos["previo"] = previas[-1] if previas else None

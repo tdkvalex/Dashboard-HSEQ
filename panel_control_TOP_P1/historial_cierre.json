@@ -1,0 +1,1218 @@
+[
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-07-26",
+"P1": {
+"total": 1988,
+"cerrados": 1148,
+"abiertos": 830,
+"atrasados": 405
+},
+"P2": {
+"total": 811,
+"cerrados": 165,
+"abiertos": 571,
+"atrasados": 323
+},
+"terminadas": 0,
+"entregadas": 27,
+"carpetas": 135
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-07-27",
+"P1": {
+"total": 829,
+"cerrados": 592,
+"abiertos": 237,
+"atrasados": 178
+},
+"P2": {
+"total": 492,
+"cerrados": 329,
+"abiertos": 163,
+"atrasados": 134
+},
+"terminadas": 20,
+"entregadas": 37,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-07-27",
+"P1": {
+"total": 335,
+"cerrados": 313,
+"abiertos": 22,
+"atrasados": 13
+},
+"P2": {
+"total": 1318,
+"cerrados": 1053,
+"abiertos": 265,
+"atrasados": 192
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 219
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-08-03",
+"P1": {
+"total": 352,
+"cerrados": 323,
+"abiertos": 29,
+"atrasados": 11
+},
+"P2": {
+"total": 1374,
+"cerrados": 1144,
+"abiertos": 230,
+"atrasados": 145
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-08-05",
+"P1": {
+"total": 862,
+"cerrados": 637,
+"abiertos": 225,
+"atrasados": 76
+},
+"P2": {
+"total": 508,
+"cerrados": 346,
+"abiertos": 162,
+"atrasados": 83
+},
+"terminadas": 22,
+"entregadas": 41,
+"carpetas": 95
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-08-10",
+"P1": {
+"total": 1988,
+"cerrados": 1154,
+"abiertos": 828,
+"atrasados": 667
+},
+"P2": {
+"total": 811,
+"cerrados": 171,
+"abiertos": 563,
+"atrasados": 383
+},
+"terminadas": 0,
+"entregadas": 27,
+"carpetas": 135
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-08-10",
+"P1": {
+"total": 376,
+"cerrados": 329,
+"abiertos": 47,
+"atrasados": 22
+},
+"P2": {
+"total": 1383,
+"cerrados": 1153,
+"abiertos": 230,
+"atrasados": 214
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-08-11",
+"P1": {
+"total": 904,
+"cerrados": 667,
+"abiertos": 237,
+"atrasados": 74
+},
+"P2": {
+"total": 528,
+"cerrados": 370,
+"abiertos": 158,
+"atrasados": 79
+},
+"terminadas": 25,
+"entregadas": 41,
+"carpetas": 95
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-08-17",
+"P1": {
+"total": 1988,
+"cerrados": 1154,
+"abiertos": 826,
+"atrasados": 673
+},
+"P2": {
+"total": 811,
+"cerrados": 172,
+"abiertos": 560,
+"atrasados": 381
+},
+"terminadas": 0,
+"entregadas": 28,
+"carpetas": 135
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-08-17",
+"P1": {
+"total": 904,
+"cerrados": 667,
+"abiertos": 237,
+"atrasados": 74
+},
+"P2": {
+"total": 528,
+"cerrados": 370,
+"abiertos": 158,
+"atrasados": 79
+},
+"terminadas": 25,
+"entregadas": 41,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-08-17",
+"P1": {
+"total": 376,
+"cerrados": 337,
+"abiertos": 39,
+"atrasados": 15
+},
+"P2": {
+"total": 1388,
+"cerrados": 1226,
+"abiertos": 162,
+"atrasados": 161
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-08-24",
+"P1": {
+"total": 1988,
+"cerrados": 1156,
+"abiertos": 825,
+"atrasados": 672
+},
+"P2": {
+"total": 811,
+"cerrados": 172,
+"abiertos": 559,
+"atrasados": 381
+},
+"terminadas": 0,
+"entregadas": 28,
+"carpetas": 135
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-08-24",
+"P1": {
+"total": 956,
+"cerrados": 676,
+"abiertos": 280,
+"atrasados": 8
+},
+"P2": {
+"total": 571,
+"cerrados": 375,
+"abiertos": 196,
+"atrasados": 6
+},
+"terminadas": 22,
+"entregadas": 42,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-08-24",
+"P1": {
+"total": 376,
+"cerrados": 342,
+"abiertos": 34,
+"atrasados": 14
+},
+"P2": {
+"total": 1388,
+"cerrados": 1256,
+"abiertos": 132,
+"atrasados": 131
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-08-31",
+"P1": {
+"total": 1038,
+"cerrados": 714,
+"abiertos": 324,
+"atrasados": 8
+},
+"P2": {
+"total": 611,
+"cerrados": 414,
+"abiertos": 197,
+"atrasados": 5
+},
+"terminadas": 28,
+"entregadas": 43,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-08-31",
+"P1": {
+"total": 380,
+"cerrados": 354,
+"abiertos": 26,
+"atrasados": 22
+},
+"P2": {
+"total": 1400,
+"cerrados": 1288,
+"abiertos": 112,
+"atrasados": 100
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-09-07",
+"P1": {
+"total": 1988,
+"cerrados": 1189,
+"abiertos": 779,
+"atrasados": 645
+},
+"P2": {
+"total": 811,
+"cerrados": 212,
+"abiertos": 559,
+"atrasados": 381
+},
+"terminadas": 0,
+"entregadas": 28,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-09-07",
+"P1": {
+"total": 1145,
+"cerrados": 794,
+"abiertos": 351,
+"atrasados": 184
+},
+"P2": {
+"total": 636,
+"cerrados": 454,
+"abiertos": 182,
+"atrasados": 116
+},
+"terminadas": 36,
+"entregadas": 47,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-09-07",
+"P1": {
+"total": 398,
+"cerrados": 365,
+"abiertos": 33,
+"atrasados": 17
+},
+"P2": {
+"total": 1405,
+"cerrados": 1320,
+"abiertos": 85,
+"atrasados": 81
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-09-10",
+"P1": {
+"total": 1990,
+"cerrados": 1222,
+"abiertos": 755,
+"atrasados": 630
+},
+"P2": {
+"total": 813,
+"cerrados": 244,
+"abiertos": 559,
+"atrasados": 380
+},
+"terminadas": 0,
+"entregadas": 31,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-09-13",
+"P1": {
+"total": 1304,
+"cerrados": 881,
+"abiertos": 423,
+"atrasados": 168
+},
+"P2": {
+"total": 676,
+"cerrados": 477,
+"abiertos": 199,
+"atrasados": 110
+},
+"terminadas": 36,
+"entregadas": 47,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-09-13",
+"P1": {
+"total": 407,
+"cerrados": 365,
+"abiertos": 42,
+"atrasados": 25
+},
+"P2": {
+"total": 1406,
+"cerrados": 1319,
+"abiertos": 87,
+"atrasados": 83
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-09-19",
+"P1": {
+"total": 2008,
+"cerrados": 1316,
+"abiertos": 690,
+"atrasados": 569
+},
+"P2": {
+"total": 830,
+"cerrados": 249,
+"abiertos": 575,
+"atrasados": 381
+},
+"terminadas": 0,
+"entregadas": 37,
+"carpetas": 136
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-09-21",
+"P1": {
+"total": 2025,
+"cerrados": 1362,
+"abiertos": 663,
+"atrasados": 533
+},
+"P2": {
+"total": 852,
+"cerrados": 262,
+"abiertos": 590,
+"atrasados": 379
+},
+"terminadas": 0,
+"entregadas": 37,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-09-21",
+"P1": {
+"total": 1384,
+"cerrados": 961,
+"abiertos": 423,
+"atrasados": 168
+},
+"P2": {
+"total": 733,
+"cerrados": 521,
+"abiertos": 212,
+"atrasados": 110
+},
+"terminadas": 39,
+"entregadas": 54,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-09-21",
+"P1": {
+"total": 409,
+"cerrados": 385,
+"abiertos": 24,
+"atrasados": 23
+},
+"P2": {
+"total": 1408,
+"cerrados": 1361,
+"abiertos": 47,
+"atrasados": 47
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-09-28",
+"P1": {
+"total": 2056,
+"cerrados": 1437,
+"abiertos": 619,
+"atrasados": 477
+},
+"P2": {
+"total": 873,
+"cerrados": 281,
+"abiertos": 592,
+"atrasados": 374
+},
+"terminadas": 0,
+"entregadas": 39,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-09-28",
+"P1": {
+"total": 1536,
+"cerrados": 1080,
+"abiertos": 456,
+"atrasados": 139
+},
+"P2": {
+"total": 803,
+"cerrados": 587,
+"abiertos": 216,
+"atrasados": 88
+},
+"terminadas": 44,
+"entregadas": 58,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-09-28",
+"P1": {
+"total": 423,
+"cerrados": 393,
+"abiertos": 30,
+"atrasados": 16
+},
+"P2": {
+"total": 1420,
+"cerrados": 1370,
+"abiertos": 50,
+"atrasados": 38
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-10-01",
+"P1": {
+"total": 2056,
+"cerrados": 1474,
+"abiertos": 582,
+"atrasados": 448
+},
+"P2": {
+"total": 879,
+"cerrados": 281,
+"abiertos": 598,
+"atrasados": 378
+},
+"terminadas": 0,
+"entregadas": 40,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-10-05",
+"P1": {
+"total": 1572,
+"cerrados": 1129,
+"abiertos": 443,
+"atrasados": 206
+},
+"P2": {
+"total": 829,
+"cerrados": 605,
+"abiertos": 224,
+"atrasados": 144
+},
+"terminadas": 46,
+"entregadas": 63,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-10-05",
+"P1": {
+"total": 440,
+"cerrados": 404,
+"abiertos": 36,
+"atrasados": 19
+},
+"P2": {
+"total": 1437,
+"cerrados": 1374,
+"abiertos": 63,
+"atrasados": 46
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-10-12",
+"P1": {
+"total": 1640,
+"cerrados": 1224,
+"abiertos": 416,
+"atrasados": 260
+},
+"P2": {
+"total": 884,
+"cerrados": 643,
+"abiertos": 241,
+"atrasados": 162
+},
+"terminadas": 51,
+"entregadas": 68,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-10-12",
+"P1": {
+"total": 440,
+"cerrados": 429,
+"abiertos": 11,
+"atrasados": 6
+},
+"P2": {
+"total": 1437,
+"cerrados": 1408,
+"abiertos": 29,
+"atrasados": 25
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-10-13",
+"P1": {
+"total": 2094,
+"cerrados": 1611,
+"abiertos": 483,
+"atrasados": 325
+},
+"P2": {
+"total": 899,
+"cerrados": 281,
+"abiertos": 618,
+"atrasados": 387
+},
+"terminadas": 0,
+"entregadas": 46,
+"carpetas": 136
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-10-19",
+"P1": {
+"total": 2182,
+"cerrados": 1914,
+"abiertos": 268,
+"atrasados": 146
+},
+"P2": {
+"total": 941,
+"cerrados": 287,
+"abiertos": 654,
+"atrasados": 385
+},
+"terminadas": 0,
+"entregadas": 46,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-10-19",
+"P1": {
+"total": 1692,
+"cerrados": 1341,
+"abiertos": 351,
+"atrasados": 222
+},
+"P2": {
+"total": 942,
+"cerrados": 714,
+"abiertos": 228,
+"atrasados": 145
+},
+"terminadas": 51,
+"entregadas": 68,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-10-19",
+"P1": {
+"total": 444,
+"cerrados": 433,
+"abiertos": 11,
+"atrasados": 8
+},
+"P2": {
+"total": 1435,
+"cerrados": 1425,
+"abiertos": 10,
+"atrasados": 10
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-10-26",
+"P1": {
+"total": 2182,
+"cerrados": 2039,
+"abiertos": 143,
+"atrasados": 86
+},
+"P2": {
+"total": 941,
+"cerrados": 295,
+"abiertos": 646,
+"atrasados": 383
+},
+"terminadas": 0,
+"entregadas": 49,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-10-26",
+"P1": {
+"total": 1723,
+"cerrados": 1412,
+"abiertos": 311,
+"atrasados": 212
+},
+"P2": {
+"total": 944,
+"cerrados": 738,
+"abiertos": 206,
+"atrasados": 140
+},
+"terminadas": 56,
+"entregadas": 71,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-10-26",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1434,
+"cerrados": 1433,
+"abiertos": 1,
+"atrasados": 1
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-11-02",
+"P1": {
+"total": 2182,
+"cerrados": 2099,
+"abiertos": 83,
+"atrasados": 54
+},
+"P2": {
+"total": 941,
+"cerrados": 463,
+"abiertos": 478,
+"atrasados": 269
+},
+"terminadas": 0,
+"entregadas": 49,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-11-02",
+"P1": {
+"total": 1746,
+"cerrados": 1434,
+"abiertos": 312,
+"atrasados": 265
+},
+"P2": {
+"total": 950,
+"cerrados": 796,
+"abiertos": 154,
+"atrasados": 153
+},
+"terminadas": 56,
+"entregadas": 80,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-11-02",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-11-09",
+"P1": {
+"total": 2182,
+"cerrados": 2117,
+"abiertos": 65,
+"atrasados": 44
+},
+"P2": {
+"total": 941,
+"cerrados": 653,
+"abiertos": 288,
+"atrasados": 149
+},
+"terminadas": 0,
+"entregadas": 49,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-11-09",
+"P1": {
+"total": 1769,
+"cerrados": 1507,
+"abiertos": 262,
+"atrasados": 228
+},
+"P2": {
+"total": 981,
+"cerrados": 820,
+"abiertos": 161,
+"atrasados": 147
+},
+"terminadas": 62,
+"entregadas": 83,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-11-09",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-11-16",
+"P1": {
+"total": 1770,
+"cerrados": 1539,
+"abiertos": 231,
+"atrasados": 211
+},
+"P2": {
+"total": 1047,
+"cerrados": 852,
+"abiertos": 195,
+"atrasados": 117
+},
+"terminadas": 65,
+"entregadas": 84,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-11-16",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-11-23",
+"P1": {
+"total": 2381,
+"cerrados": 2317,
+"abiertos": 64,
+"atrasados": 25
+},
+"P2": {
+"total": 1731,
+"cerrados": 1326,
+"abiertos": 405,
+"atrasados": 71
+},
+"terminadas": 0,
+"entregadas": 54,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-11-23",
+"P1": {
+"total": 1789,
+"cerrados": 1558,
+"abiertos": 231,
+"atrasados": 210
+},
+"P2": {
+"total": 1112,
+"cerrados": 937,
+"abiertos": 175,
+"atrasados": 113
+},
+"terminadas": 64,
+"entregadas": 84,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-11-23",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": null,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-11-30",
+"P1": {
+"total": 2403,
+"cerrados": 2379,
+"abiertos": 24,
+"atrasados": 11
+},
+"P2": {
+"total": 1814,
+"cerrados": 1427,
+"abiertos": 387,
+"atrasados": 49
+},
+"terminadas": 0,
+"entregadas": 61,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-11-30",
+"P1": {
+"total": 1781,
+"cerrados": 1560,
+"abiertos": 221,
+"atrasados": 43
+},
+"P2": {
+"total": 1121,
+"cerrados": 951,
+"abiertos": 170,
+"atrasados": 12
+},
+"terminadas": 72,
+"entregadas": 85,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-11-30",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": 110,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-12-04",
+"P1": {
+"total": 2417,
+"cerrados": 2387,
+"abiertos": 30,
+"atrasados": 11
+},
+"P2": {
+"total": 1852,
+"cerrados": 1482,
+"abiertos": 370,
+"atrasados": 46
+},
+"terminadas": 0,
+"entregadas": 62,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-12-07",
+"P1": {
+"total": 1789,
+"cerrados": 1626,
+"abiertos": 163,
+"atrasados": 163
+},
+"P2": {
+"total": 1176,
+"cerrados": 1021,
+"abiertos": 155,
+"atrasados": 83
+},
+"terminadas": 73,
+"entregadas": 85,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-12-07",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": 126,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-12-14",
+"P1": {
+"total": 2417,
+"cerrados": 2417,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1853,
+"cerrados": 1627,
+"abiertos": 226,
+"atrasados": 31
+},
+"terminadas": 0,
+"entregadas": 68,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-12-14",
+"P1": {
+"total": 1833,
+"cerrados": 1629,
+"abiertos": 204,
+"atrasados": 144
+},
+"P2": {
+"total": 1256,
+"cerrados": 1048,
+"abiertos": 208,
+"atrasados": 79
+},
+"terminadas": 76,
+"entregadas": 85,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-12-14",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": 126,
+"entregadas": null,
+"carpetas": 218
+},
+{
+"proyecto": "ARQUEROS",
+"corte": "2026-12-21",
+"P1": {
+"total": 2417,
+"cerrados": 2417,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1853,
+"cerrados": 1765,
+"abiertos": 88,
+"atrasados": 15
+},
+"terminadas": 2,
+"entregadas": 73,
+"carpetas": 136
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-12-21",
+"P1": {
+"total": 1977,
+"cerrados": 1694,
+"abiertos": 283,
+"atrasados": 120
+},
+"P2": {
+"total": 1343,
+"cerrados": 1124,
+"abiertos": 219,
+"atrasados": 80
+},
+"terminadas": 73,
+"entregadas": 86,
+"carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-12-21",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": 126,
+"entregadas": null,
+"carpetas": 218
+}
+]

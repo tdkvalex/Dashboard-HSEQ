@@ -66,6 +66,8 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
+import historial_cierre
+
 warnings.filterwarnings("ignore")
 
 # La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
@@ -113,6 +115,8 @@ PROYECTO = {
 # Orden fijo de disciplinas para gráficos y heatmap
 DISCIPLINAS = ["Eléctrica", "Piping", "Obras Civiles",
                "Mecánica", "Estructura", "Instrumentación y Control"]
+# «Otras» se publica cuando trae ítems: sin ella el desglose por disciplina
+# sumaba menos que el total (218 de 219 P2 abiertos al 21-12-2026).
 DISC_CORTA = {"Instrumentación y Control": "Instr. y Control",
               "Obras Civiles": "Obras Civiles"}
 
@@ -785,6 +789,17 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
             pendientes_cam.append({"id": s["id"], "tipo": s["tipo"], "zona": s["zona"],
                                    "desc": s["desc"], "caminata": int(vig)})
 
+    # Caminata VIGENTE por zona: cada subsistema se mide con la de su tipo
+    # —Operables por la 2, Facility por la 1—. La tabla por zona mostraba solo la
+    # 2 y dejaba fuera a los 15 Facility: sumaba 80 subsistemas, no 95.
+    for z in zonas:
+        vigs = [(s, camPorTipo[s["tipo"]]["vigente"]) for s in subs if s["zona"] == z]
+        est = [s["cam"][int(v)] for s, v in vigs if v]
+        aplica = [e for e in est if e in ("Realizada", "Pendiente")]
+        camPorZona[z]["vigente"] = {
+            "aplica": len(aplica), "realizada": aplica.count("Realizada"),
+            "pendiente": aplica.count("Pendiente")}
+
     # ---------- carpetas ----------
     cnt = Counter(s["carpeta"] for s in subs)
     carpetas = {
@@ -829,16 +844,16 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         "global": resumir(items),
         "porCategoria": {c: resumir([i for i in items if i["cat"] == c]) for c in cats},
         "porDisciplina": {d: resumir([i for i in items if i["disc"] == d])
-                          for d in DISCIPLINAS if any(i["disc"] == d for i in items)},
+                          for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in items)},
         "p1PorDisciplina": {d: resumir([i for i in p1 if i["disc"] == d])
-                            for d in DISCIPLINAS if any(i["disc"] == d for i in p1)},
+                            for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in p1)},
         "p1PorArea": {a: resumir([i for i in p1 if i["area"] == a]) for a in areas},
         # P2 por área, en paralelo a P1. Las dos prioridades se gestionan, pero
         # con plazos y responsables distintos, y mirarlas juntas escondía en qué
         # área está cada una. *Pedido del usuario (21-12-2026).*
         "p2PorArea": {a: resumir([i for i in p2 if i["area"] == a]) for a in areas},
         "p2PorDisciplina": {d: resumir([i for i in p2 if i["disc"] == d])
-                            for d in DISCIPLINAS if any(i["disc"] == d for i in p2)},
+                            for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in p2)},
         "porCaminata": {},
         "categorias": cats,
     }
@@ -850,27 +865,31 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
     if sin_cam:
         punch["porCaminata"]["Sin asignar"] = resumir(sin_cam)
 
-    # heatmap: abiertos P1 por disciplina × caminata
-    punch["heatmap"] = {
-        "disc": [d for d in DISCIPLINAS if any(i["disc"] == d for i in p1)],
-        "cam": [str(n) for n in (1, 2, 3) if any(i["cam"] == n for i in p1)],
-    }
-    punch["heatmap"]["vals"] = [
-        [sum(1 for i in p1 if i["disc"] == d and i["cam"] == int(c)
-             and i["estado"] == "Abierto")
-         for c in punch["heatmap"]["cam"]]
-        for d in punch["heatmap"]["disc"]]
+    # heatmap: abiertos por disciplina × caminata, P1 y P2 cada uno con el suyo
+    def cruce(lista):
+        disc = [d for d in DISCIPLINAS + ["Otras"] if any(i["disc"] == d for i in lista)]
+        cam = [str(n) for n in (1, 2, 3) if any(i["cam"] == n for i in lista)]
+        return {"disc": disc, "cam": cam, "vals": [
+            [sum(1 for i in lista if i["disc"] == d and i["cam"] == int(c)
+                 and i["estado"] == "Abierto") for c in cam] for d in disc]}
+    punch["heatmap"] = cruce(p1)
+    punch["heatmapP2"] = cruce(p2)
 
-    # antigüedad de los atrasados
-    dias = sorted(i["diasAtraso"] for i in items if i["atrasado"] and i["diasAtraso"])
-    tramos = Counter(">180 días" if d > 180 else "91-180 días" if d > 90
-                     else "31-90 días" if d > 30 else "1-30 días" for d in dias)
-    punch["antiguedad"] = {
-        "tramos": {k: tramos.get(k, 0) for k in
-                   ["1-30 días", "31-90 días", "91-180 días", ">180 días"]},
-        "max": dias[-1] if dias else 0,
-        "mediana": dias[len(dias) // 2] if dias else 0,
-    }
+    # antigüedad de los atrasados: de todas las prioridades y también por
+    # prioridad. La PPT publicaba la de TODAS (274 atrasados) en la lámina de P1,
+    # que tiene 120: los tramos no sumaban lo que decía la misma lámina.
+    def antiguedad(lista):
+        dias = sorted(i["diasAtraso"] for i in lista if i["atrasado"] and i["diasAtraso"])
+        tramos = Counter(">180 días" if d > 180 else "91-180 días" if d > 90
+                         else "31-90 días" if d > 30 else "1-30 días" for d in dias)
+        return {
+            "tramos": {k: tramos.get(k, 0) for k in
+                       ["1-30 días", "31-90 días", "91-180 días", ">180 días"]},
+            "max": dias[-1] if dias else 0,
+            "mediana": dias[len(dias) // 2] if dias else 0,
+        }
+    punch["antiguedad"] = antiguedad(items)
+    punch["antiguedadPorPrioridad"] = {"P1": antiguedad(p1), "P2": antiguedad(p2)}
 
     # subsistemas con más P1 abiertos (foco de gestión)
     porsub = defaultdict(list)
@@ -879,6 +898,16 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
     top = sorted(((s, resumir(v)) for s, v in porsub.items()),
                  key=lambda x: (-x[1]["atrasados"], -x[1]["abiertos"]))[:12]
     punch["topSubsistemas"] = [{"sub": s, **r} for s, r in top if r["abiertos"] > 0]
+
+    # Los mismos, contando P1 y P2: son las dos prioridades que se gestionan.
+    porsub = defaultdict(lambda: {"P1": [], "P2": []})
+    for i in p1 + p2:
+        porsub[i["sub"]][i["cat"]].append(i)
+    gest = [{"sub": s, "P1": resumir(v["P1"]), "P2": resumir(v["P2"])} for s, v in porsub.items()]
+    gest = [g for g in gest if g["P1"]["abiertos"] + g["P2"]["abiertos"]]
+    gest.sort(key=lambda g: (-(g["P1"]["atrasados"] + g["P2"]["atrasados"]),
+                             -(g["P1"]["abiertos"] + g["P2"]["abiertos"]), g["sub"]))
+    punch["topGestion"] = gest[:12]
 
     # ---------- control cruzado con el reporte gerencial ----------
     ids_rep = {s["id"] for s in subs}
@@ -1063,6 +1092,11 @@ def main():
     items = leer_punch(args.punch, hoy)
     datos = construir(corte, subs, items, hoy, declarado,
                       fecha_de_nombre(args.punch))
+
+    q, cp0 = datos["punch"]["porCategoria"], datos["carpetas"]
+    datos["historia"], datos["previo"] = historial_cierre.registrar(
+        "DESALADORA", hoy.strftime("%Y-%m-%d"), q.get("P1"), q.get("P2"),
+        cp0["aprobadas"], cp0["total"], cp0["entregadas"])
 
     destino = AQUI / "datos_desaladora.json"
     destino.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")

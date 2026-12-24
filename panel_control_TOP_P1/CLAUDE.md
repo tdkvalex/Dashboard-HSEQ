@@ -178,7 +178,14 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   Los P3 y P4 no se abordan mientras el cliente no formalice su ejecución, así que
   incluirlos mide algo que nadie gestiona. El detalle por prioridad sigue completo en la
   pestaña de cada proyecto. *Pedido por Mauricio Rocha (31-07-2026), aprobado por el usuario.*
-  La constante es `PRIO_GESTION` en `index.html` y se replica en `gen_ppt.js`.
+  La constante es `PRIO_GESTION` en `index.html` y se replica en `gen_ppt.js` y en `armar_suite.js`:
+  desde el 24-12-2026 el titular de la portada también es P1+P2 (antes sumaba todas las prioridades).
+- **El estado se puntúa sobre el PEOR de P1 y P2**, por área y por proyecto, en el panel, la PPT y la
+  portada. *Pedido por el usuario (21-12-2026).*
+- **Una disciplina sin homologar se publica como «Otras»**, no se descarta: si no, el desglose suma
+  menos que el total.
+- **Talabre con el registro de DT conservado:** la antigüedad del atraso se corre al día del corte
+  (`_envejecer`), porque un ítem abierto envejece aunque el archivo no llegue.
 - **Caminatas: el semáforo mide sobre lo EXIGIBLE, no sobre el universo.** Una caminata con
   fecha agendada todavía por llegar **no es un incumplimiento al corte**: se descuenta del
   denominador (`exigible = total − agendadas en plazo`) y se informa aparte como
@@ -412,27 +419,32 @@ de las reglas que pueda divergir.
 
 ---
 
-## 5 · PPT — formato fijo (17 láminas)
+## 5 · PPT — formato fijo (21 láminas)
 
-**El mazo sigue el mismo orden que las pestañas:** 1 portada Desaladora · 2-5 Desaladora ·
-6 portada Talabre · 7-10 Talabre · 11 portada Arqueros · 12-17 Arqueros.
-Los comentarios de sección **no llevan número de lámina**: se pudren al reordenar y la
-numeración real la pone `nSlide`.
+**Consolidado (1-3):** portada · los tres proyectos cifra a cifra · evolución de P1 y P2.
+**Por proyecto, seis láminas iguales en los tres**, en el orden de las pestañas (Desaladora 4-9,
+Talabre 10-15, Arqueros 16-21): portada · resumen · estado por área o zona · carpetas y
+caminatas · detalles P1 y P2 · foco de gestión.
 
-- **Logo** en todas: grande (`x9.14 y0.46 w3.88 h0.84`) en portadas y láminas azules; menor
-  (`x9.97 y0.24 w3.03 h0.65`) en contenido.
-- **Etiqueta del proyecto** al pie de cada lámina de contenido (`x2.0 y7.09 w10.67`, alineada a
-  la derecha, 8,5 pt). Las portadas no la llevan.
-- **Numeración correlativa automática** (`nSlide`), no escribirla a mano.
+- **La base es compartida:** `ppt_comun.js`, en la raíz, da formato a las tres PPT de la suite
+  (paleta, cabecera, tarjetas, tablas, lecturas, foco, pie). Un cambio de formato va ahí.
+- **El texto se mide antes de escribirlo** con `ppt_metricas.json` (ancho de cada letra). El
+  verificador usa el mismo archivo.
+- **P1 y P2 van siempre separados**, con cierre, abiertos y atrasados. P3 y P4 se muestran como
+  «fuera de gestión» y **no entran a la lámina de foco**; P0 (solo Desaladora) va aparte.
+- **Los titulares salen del dato.** Cada lectura elige su frase según la cifra; con cero no se
+  escribe. Nunca dejar una frase fija con un número adentro.
+- **`historial_cierre.json`** guarda P1, P2 y carpetas por proyecto y corte: de ahí salen las
+  curvas y las variaciones semanales. Los tres scripts registran su corte solos; se versiona.
+- **Logo** blanco sobre fondo oscuro y de color sobre claro, siempre sin nada encima.
+- **Etiqueta del proyecto** y **numeración** al pie, automáticas.
 - **Etiquetas de gráficos**: constante `ETIQ` — blanco, negrita, 11 pt. Los colores de segmento
   deben dar **≥4,5:1 con texto blanco**: usar `goodD`, `blue`, `blueM`, `warnD`, `crit`,
   `neutral`. **Nunca** `track`, `blueL`, `warn` ni `good` como segmento con etiqueta encima:
   daban 1,3:1 a 3,4:1 y el número quedaba invisible.
 - **Valores 0**: envolver en `z()` para que no se dibujen. PowerPoint los imprime pegados al
   eje, pisando la etiqueta vecina.
-- El nombre de contrato de Arqueros está en `PROY_MASA` (arriba de `gen_ppt.js`).
-- **`let s` se declara una sola vez**, antes del bloque de Desaladora: los tres proyectos la
-  reasignan y el orden del mazo lo fija el orden de los bloques, no el de las variables.
+
 
 ---
 
@@ -459,23 +471,13 @@ cambia solo.
 
 ## 7 · Cómo verificar antes de entregar
 
-**LibreOffice de este contenedor no abre PPTX** (falta el filtro de Impress): `soffice
---convert-to pdf` falla con «source file could not be loaded» para cualquier pptx. Verificar
-leyendo el XML con `python-pptx` / `unzip`, no intentando renderizar.
+**Las PPT se pueden dibujar:** `python3 dibujar_ppt.py` las convierte a imágenes con LibreOffice
+Impress y arma hojas de contacto. `verificar_suite.py` calcula además, sin dibujar, si algo se
+sale de la lámina, queda tapado, se monta o lleva punto decimal. *Antes se decía que aquí no se
+podía renderizar y por eso nadie veía las láminas: el logo azul sobre fondo azul, una tabla de
+costo con dos meses fuera y otra detrás de un panel salieron así durante meses (24-12-2026).*
 
-Chequeos que conviene correr:
-
-```bash
-# La PPT: numeración, logo, etiqueta de proyecto, desbordes de lámina
-python3 -c "from pptx import Presentation; ..."   # ver historial de la sesión
-
-# Contraste de las etiquetas de los gráficos (leyendo ppt/charts/chart*.xml)
-unzip -q -o Panel_Control_TOP_P1.pptx -d /tmp/x && grep -o 'srgbClr val="[0-9A-F]*"' ...
-```
-
-El panel se revisa con Playwright y **Chromium en
-`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`** (el `executable_path` por defecto de
-Playwright apunta a una versión que no está instalada). Verificar en las 4 pestañas:
+El panel se revisa con Playwright; el Chromium lo ubica `chromium()` de `verificar_suite.py`. Verificar en las 4 pestañas:
 sin errores de consola, `scrollWidth == viewport` (sin desbordes) y que la descarga entregue
 un PPTX que abra.
 

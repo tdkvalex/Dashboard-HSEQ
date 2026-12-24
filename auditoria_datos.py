@@ -451,6 +451,57 @@ _mal = [z for z, v in _pz.items()
 chk(not _mal, "Desaladora · ninguna zona «Al día» tiene P1 o P2 caído",
     "ninguna" if not _mal else "incumplen: " + ", ".join(_mal))
 
+# Los desgloses por disciplina tienen que sumar su prioridad. Al 21-12-2026 el de
+# P2 de Desaladora daba 218 de 219: la disciplina sin homologar se perdía.
+for _nom, _g, _ds in (
+        ("Desaladora", des["punch"]["porCategoria"], (des["punch"]["p1PorDisciplina"], des["punch"].get("p2PorDisciplina"))),
+        ("Arqueros", arq["dt"]["tipos"], (arq["dt"]["p1Esp"], arq["dt"].get("p2Esp")))):
+    for _k, _d in zip(("P1", "P2"), _ds):
+        if _d is not None:
+            chk(all(sum(v[c] for v in _d.values()) == _g[_k][c] for c in ("total", "abiertos")),
+                f"{_nom} · las disciplinas suman los {_k}",
+                f'{sum(v["abiertos"] for v in _d.values())} vs {_g[_k]["abiertos"]} abiertos')
+
+# Lo que falta por hacer en Arqueros: abiertos = atrasados + en plazo por
+# trabajar + hechos que esperan al cliente sin haber vencido.
+for _k in ("P1", "P2"):
+    _v = arq["dt"]["tipos"][_k]
+    if "enPlazoPorTrabajar" in _v:
+        _s = _v["vencidos"] + _v["enPlazoPorTrabajar"] + _v["esperandoCliente"] - _v["vencidosEnCliente"]
+        chk(_s == _v["abiertos"], f"Arqueros · el desglose de {_k} abiertos cuadra", f'{_s} vs {_v["abiertos"]}')
+
+# La caminata vigente por zona mide a cada subsistema con la suya: entre las dos
+# zonas tienen que estar todos, Facility incluidos.
+_vz = [z["vigente"] for z in des["caminatasPorZona"].values() if "vigente" in z]
+if _vz:
+    _vt = [v[v["vigente"]] for v in des["caminatasPorTipo"].values()]
+    for _c in ("aplica", "realizada"):
+        chk(sum(z[_c] for z in _vz) == sum(v[_c] for v in _vt),
+            f"Desaladora · la caminata vigente por zona suma lo {_c} del proyecto",
+            f'{sum(z[_c] for z in _vz)} vs {sum(v[_c] for v in _vt)}')
+
+# La serie P1/P2 que alimenta las curvas: su último punto es el corte publicado.
+_hist = json.loads((R / "panel_control_TOP_P1/historial_cierre.json").read_text())
+chk(len({(h["proyecto"], h["corte"]) for h in _hist}) == len(_hist), "Historial de cierre · un registro por proyecto y corte")
+for _id, _p, _t in (("DESALADORA", des["punch"]["porCategoria"], des["carpetas"]["aprobadas"]),
+                    ("TALABRE", tal["dt"]["porPrioridad"], tal["carpetas"]["en100"]),
+                    ("ARQUEROS", arq["dt"]["tipos"], arq["ctop"]["global"]["aprob"])):
+    _h = sorted((h for h in _hist if h["proyecto"] == _id), key=lambda h: h["corte"])
+    chk(bool(_h) and _h[-1]["terminadas"] == _t
+        and all(_h[-1][k][c] == _p[k][c] for k in ("P1", "P2") for c in ("total", "cerrados", "abiertos")),
+        f"Historial de cierre · {_id}: el último punto es el corte publicado",
+        "" if _h else "sin registros")
+
+# Con el registro de DT conservado, el atraso envejece con el corte: publicar la
+# antigüedad del día en que llegó el registro la dejó en 150 días cinco semanas.
+_an = tal["dt"]["antiguedad"]
+if _an.get("base") and _an["base"].get("medidaAl"):
+    from datetime import datetime as _dt
+    _dias = (_dt.strptime(tal["meta"]["hoy"], "%d-%m-%Y") - _dt.strptime(_an["base"]["medidaAl"], "%d-%m-%Y")).days
+    chk(_an["max"] in (_an["base"]["max"] + _dias, _an["base"]["max"]),
+        "Talabre · la antigüedad del atraso está medida al corte",
+        f'{_an["base"]["max"]} al {_an["base"]["medidaAl"]} + {_dias} días = {_an["max"]}')
+
 # La subcondición de «En revisión» en Desaladora: de dónde viene cada carpeta.
 # Si los tres cubos no suman las que están en revisión, el panel estaría
 # declarando una subcondición que no cubre el total, que es peor que no declararla.
@@ -513,6 +564,24 @@ chk(m["noConformidades"]["atrasadas"] == nc["obra"]["resumen"]["atrasadas"], "Po
 det = m["cierre"]["detalles"]
 suma_det = des["punch"]["global"]["total"] + tal["dt"]["global"]["total"] + arq["dt"]["global"]["total"]
 chk(det == suma_det, "Portada · detalles = suma de los 3 proyectos", f"{det} vs {suma_det}")
+
+# El titular de Cierre QAQC en la portada es P1+P2, lo que se gestiona. Cada
+# prioridad tiene que ser la suma de los tres módulos.
+for _k in ("p1", "p2"):
+    _K = _k.upper()
+    _tres = (des["punch"]["porCategoria"][_K], tal["dt"]["porPrioridad"][_K], arq["dt"]["tipos"][_K])
+    for _c, _q in (("Total", "total"), ("Cerrados", "cerrados"), ("Abiertos", "abiertos"), ("Atrasados", "atrasados")):
+        _e = sum(v.get(_q, v.get("vencidos", 0)) for v in _tres)
+        chk(m["cierre"].get(_k + _c) == _e, f"Portada · {_K} {_q} = suma de los 3 proyectos",
+            f'{m["cierre"].get(_k + _c)} vs {_e}')
+# El estado de cada proyecto se puntúa sobre el peor de P1 y P2.
+for _f in kp["proyectos"]:
+    _q = _f.get("cierre")
+    if _q:
+        _pc = min(100 * v["cerrados"] / v["total"] if v["total"] else 100 for v in (_q["p1"], _q["p2"]))
+        _at = max(_q["p1"]["atrasados"], _q["p2"]["atrasados"])
+        _e = "Crítico" if _pc < 60 or _at > 300 else "Atención" if _pc < 90 or _at > 50 else "Al día"
+        chk(_q["sem"][1] == _e, f'Portada · {_f["nombre"]}: el estado sale del peor de P1 y P2', f'{_q["sem"][1]} vs {_e}')
 
 # Carpetas TERMINADAS: aprobadas donde la carpeta tiene estado de aprobación y
 # al 100% de PEC en Talabre. El usuario pidió (01-12-2026) que la suite la
@@ -705,20 +774,58 @@ else:
 # ═══════════════ 5 · JSON → PPT ═══════════════
 print("5 · LOS JSON CONTRA LAS PPT")
 def textos(ruta):
+    return "\n".join(laminas_txt(ruta))
+
+
+def laminas_txt(ruta):
+    """El texto de cada lámina, tablas incluidas: sin ellas una cifra publicada
+    solo en una tabla parecía ausente."""
     from pptx import Presentation
-    return "\n".join(sh.text_frame.text for s_ in Presentation(str(ruta)).slides
-                     for sh in s_.shapes if sh.has_text_frame)
+    out = []
+    for s_ in Presentation(str(ruta)).slides:
+        filas = [sh.text_frame.text for sh in s_.shapes if sh.has_text_frame]
+        for sh in s_.shapes:
+            if getattr(sh, "has_table", False) and sh.has_table:
+                filas += [" | ".join(c.text for c in r.cells) for r in sh.table.rows]
+        out.append("\n".join(filas))
+    return out
 tx_nc = textos(R / "modulo_nc/Panel_No_Conformidades.pptx")
 nf = lambda v: f"{v:,}".replace(",", ".")
 for etq, val in (("total de obra", nc["obra"]["resumen"]["total"]),
                  ("abiertas", nc["obra"]["resumen"]["abiertas"]),
                  ("atrasadas", nc["obra"]["resumen"]["atrasadas"])):
     chk(nf(val) in tx_nc, f"PPT NC · aparece el {etq} ({nf(val)})")
+# La lámina de costo y el panel cuentan lo mismo: el período desde el primer mes
+# con monto, Oficina Central incluida.
+_cm = sorted(nc["global"]["costoMes"].items())
+_ini = next((i for i, (_, v) in enumerate(_cm) if v["costo"] > 0), None)
+if _ini is not None:
+    _per = [v for _, v in _cm[_ini:]]
+    _a, _b = sum(v["conMonto"] for v in _per), sum(v["total"] for v in _per)
+    chk(f"solo {nf(_a)} de {nf(_b)} hallazgos traen un monto" in tx_nc,
+        f"PPT NC · la cobertura del costo es la del panel ({nf(_a)} de {nf(_b)})")
 chk("Opción de Mejora" not in tx_nc and "opción de mejora" not in tx_nc.lower().replace("opciones de mejora", ""),
     "PPT NC · no menciona opciones de mejora como categoría")
 tx_ci = textos(R / "panel_control_TOP_P1/Panel_Control_TOP_P1.pptx")
-chk(nf(tal["dt"]["global"]["total"]) in tx_ci, f"PPT Cierre · aparece el total de DT de Talabre ({nf(tal['dt']['global']['total'])})")
-chk(nf(des["punch"]["global"]["total"]) in tx_ci, "PPT Cierre · aparece el total de punch de Desaladora")
+# Cada proyecto, en SUS láminas: P1 y P2 con sus cerrados, abiertos y atrasados,
+# y las carpetas terminadas con las que faltan. Buscarlas en el mazo entero daba
+# por bueno un número que era de otro proyecto.
+_pct = lambda a, b: f"{round(1000 * a / b) / 10:g}".replace(".", ",") + "%" if b else "100%"
+_lam = laminas_txt(R / "panel_control_TOP_P1/Panel_Control_TOP_P1.pptx")
+for _nom, _p, _t, _n in (
+        ("Desaladora", des["punch"]["porCategoria"], des["carpetas"]["aprobadas"], des["carpetas"]["total"]),
+        ("Talabre", tal["dt"]["porPrioridad"], tal["carpetas"]["en100"], tal["carpetas"]["total"]),
+        ("Arqueros", arq["dt"]["tipos"], arq["ctop"]["global"]["aprob"], arq["ctop"]["global"]["total"])):
+    _tx = "\n".join(x for x in _lam if f"proyecto {_nom}".lower() in x.lower())
+    _falta = [f"{k} {q}" for k in ("P1", "P2") for q in (
+        f"{nf(_p[k]['cerrados'])}/{nf(_p[k]['total'])}", _pct(_p[k]["cerrados"], _p[k]["total"]),
+        *([f"{nf(_p[k]['abiertos'])} abierto"] if _p[k]["abiertos"] else []),
+        *([f"{nf(_p[k].get('atrasados', _p[k].get('vencidos')))} atrasado"]
+          if _p[k].get("atrasados", _p[k].get("vencidos")) else [])) if q not in _tx]
+    chk(_tx and not _falta, f"PPT Cierre · {_nom}: P1 y P2 con cierre, abiertos y atrasados",
+        "falta " + ", ".join(_falta) if _falta else "")
+    chk(f"{nf(_t)}/{nf(_n)}" in _tx and (f"altan {nf(_n - _t)}" in _tx or f"alta {nf(_n - _t)}" in _tx),
+        f"PPT Cierre · {_nom}: {nf(_t)}/{nf(_n)} carpetas terminadas y faltan {nf(_n - _t)}")
 
 # El informe de Protocolos se genera desde el propio dashboard, así que sus
 # cifras tienen que ser las mismas que publica la portada. Las tablas van en
