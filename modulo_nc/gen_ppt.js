@@ -271,19 +271,18 @@ if (desdeM >= 0) {
 // =====================================================================
 s = p.addSlide(); B.lienzo(s, true);
 y = B.cabeza(s, "Foco de gestión", "Dónde poner el esfuerzo esta semana", null, true);
-// Los de más de 180 días van en fila propia solo si NO están ya en la de
-// «listos para revisión»: si no, el mismo hallazgo se pedía dos veces.
-const AB = D.abiertas, esperan = AB.filter((a) => /listo para/i.test(a.estatus)), v180 = AB.filter((a) => (a.dias || 0) > 180 && !esperan.includes(a));
-const bes = AB.filter((a) => !/listo para/i.test(a.estatus)), resto = bes.filter((a) => !a.atrasada);
+// Y «listo para revisión» solo cuenta como del cliente si la última vuelta del
+// log lo confirma: si MASA ya la observó, le toca a Besalco.
+const AB = D.abiertas, esCli = (a) => /listo para/i.test(a.estatus) && a.turno !== "besalco", esperan = AB.filter(esCli);
+const bes = AB.filter((a) => !esCli(a)), obsv = bes.filter((a) => a.turno === "besalco"), resto = bes.filter((a) => !a.atrasada), v180 = bes.filter((a) => (a.dias || 0) > 180);
 const bajaA = OBRAS.slice().sort((a, b) => a.autodeteccion - b.autodeteccion)[0], altaA = OBRAS.slice().sort((a, b) => b.autodeteccion - a.autodeteccion)[0];
 // Último día para responder el abierto en plazo que vence primero.
 const vence = resto.length ? (() => { const f = (x) => new Date(x.creada.split("-").reverse().join("-") + "T12:00:00Z"), m = new Date(Math.min(...resto.map(f))); m.setUTCDate(m.getUTCDate() + Q.plazoRespuesta); return m.toISOString().slice(0, 10).split("-").reverse().join("-"); })() : null;
 const lin = (a) => `${agrupa(a, (x) => x.proyNombre)}\n${agrupa(a, (x) => x.especialidad, 4)}`;
 B.foco(s, [
-  { n: bes.length - resto.length, orden: 1, color: C.critL, t: "abiertos fuera de plazo que dependen de Besalco", d: `Pasaron los ${nf(Q.plazoRespuesta)} días de respuesta y todavía requieren trabajo o respuesta.`, donde: lin(bes.filter((a) => a.atrasada)) },
-  { n: esperan.length, orden: 2, color: C.warnL, t: "listos para revisión: pedir el cierre al cliente", d: `El trabajo está hecho y falta el visto bueno.` + (esperan.some((a) => a.dias > 180) ? ` ${nf(esperan.filter((a) => a.dias > 180).length)} llevan más de 180 días abiertos.` : ""), donde: lin(esperan) },
+  { n: bes.length - resto.length, orden: 1, color: C.critL, t: "abiertos fuera de plazo que dependen de Besalco", d: `Pasaron los ${nf(Q.plazoRespuesta)} días de respuesta y todavía requieren trabajo o respuesta.` + (v180.length ? ` ${v180.length === 1 ? "Uno lleva" : nf(v180.length) + " llevan"} más de 180 días.` : "") + (obsv.length ? ` ${obsv.map((a) => a.n).join(", ")}: MASA ya ${obsv.length === 1 ? "la observó" : "las observó"} y falta volver a responder.` : ""), donde: lin(bes.filter((a) => a.atrasada)) },
+  { n: esperan.length, orden: 2, color: C.warnL, t: "listos para revisión: pedir el cierre al cliente", d: `Besalco ya respondió y falta el visto bueno.` + (() => { const e = esperan.filter((a) => a.diasTurno != null).sort((a, b) => b.diasTurno - a.diasTurno); return e.length ? ` La que más espera, ${e[0].n}, hace ${nf(e[0].diasTurno)} días.` : ""; })(), donde: lin(esperan) },
   { n: resto.length, orden: 3, color: C.blueL, t: resto.length === 1 ? "abierto dentro de plazo" : "abiertos dentro de plazo", d: vence ? `El plazo del más antiguo termina el ${vence}: después de esa fecha se suma al atraso.` : "", donde: lin(resto) },
-  { n: v180.length, orden: 4, color: C.copperL, t: "hallazgos con más de 180 días abiertos", d: `Es deuda antigua que no se cierra sola` + (anioMas ? `; ${nf(anioMas)} ${anioMas === 1 ? "supera" : "superan"} el año.` : "."), donde: `${agrupa(v180, (x) => x.proyNombre)}\nResponsable: ${agrupa(v180, quien, 2)}` },
 ], y, bajaA && bajaA.autodeteccion < 30 ? `De fondo: ${bajaA.nombre} detecta por su cuenta ${pc1(bajaA.autodeteccion)} de sus hallazgos, contra ${pc1(altaA.autodeteccion)} de ${altaA.nombre}. Lo que no se detecta adentro llega como NC del cliente.` : "");
 B.footer(s, true, CAP, "consolidado");
 

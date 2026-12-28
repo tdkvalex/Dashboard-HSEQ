@@ -28,8 +28,10 @@ La página **no se envía al cliente**: el entregable sigue siendo
 python3 actualizar_semana.py --entrada ~/Descargas/corte_04-01 --corte 2027-01-04 --revisar
 ```
 
-Carga lo que llegó, arma la suite, corre la auditoría y la verificación, y termina con la tabla de
-qué cambió contra la semana anterior. Si los archivos llegan de a uno, se repite con la misma
+Carga lo que llegó, arma la suite, corre la auditoría y la verificación, y termina con dos cosas: la
+tabla de qué cambió contra la semana anterior y la **lectura del corte**, que dice qué significa
+—ritmo, compromisos que no alcanzan, fechas movidas, quién tiene cada cosa— y si algún archivo trae
+algo nuevo. Qué hay en cada archivo está en [`MAPA_DE_DATOS.md`](MAPA_DE_DATOS.md). Si los archivos llegan de a uno, se repite con la misma
 carpeta: cada vez procesa lo que haya.
 
 El Centro de Carga hace la carga y arma la suite, pero no la revisa: después de usarlo hay que

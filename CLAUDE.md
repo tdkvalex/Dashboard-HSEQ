@@ -30,8 +30,8 @@ Por terminal es lo mismo:
 python3 actualizar_semana.py --entrada <carpeta con los archivos del corte> --corte AAAA-MM-DD --revisar
 ```
 
-`--revisar` corre al final la auditoría y la verificación **a la vez** y muestra qué cambió contra
-el corte anterior. Todo junto demora unos **15 segundos**. Sale con error si algo falla.
+`--revisar` corre al final la auditoría, la verificación y la lectura del corte **a la vez**, y
+muestra qué cambió contra el anterior. Todo junto demora unos **20 segundos**. Sale con error si algo falla.
 
 **Un corte completo va SIEMPRE por `actualizar_semana.py`**, incluso si los archivos llegan de
 a uno: se le pasa la carpeta con lo que haya y procesa lo que reconozca. Los comandos sueltos
@@ -86,6 +86,24 @@ a **3,3 MB** y la revisión completa de más de un minuto a 15 segundos. Se mant
 - **Los logos viven una sola vez**, en `logos/`; pptxgenjs, una sola vez, en la raíz, y
   `actualizar_semana.py` lo instala solo si falta.
 - `verificar_suite.py` avisa si la suite vuelve a pasar de 5 MB.
+
+### Leer el corte, no solo cargarlo
+
+*Pedido por el usuario (28-12-2026): analizar mejor los archivos, saber dónde buscar y entender la
+data.* [`lectura.py`](lectura.py) corre con `--revisar` y responde cinco preguntas contra la semana
+anterior: qué cambió en la forma del archivo, qué se movió ítem a ítem, a qué ritmo y si alcanza,
+qué se contradice entre fuentes y quién tiene la pelota. **No toca ninguna cifra publicada.**
+
+- **Se lee antes de informar el corte.** El resumen al usuario parte por lo que cambia el
+  significado de una cifra, no por la cifra.
+- **Una baja del atraso no es avance** hasta ver cuántos se cerraron y a cuántos les movieron la fecha.
+- **Un hallazgo se prueba antes de decirlo.** El 28-12 parecía una contradicción que 77 P1 siguieran
+  abiertos en carpetas aprobadas; 62 eran excepciones acordadas con el cliente.
+- **Las entradas se miden cruzando cortes**, no por fecha de detección, que las subestima.
+- **«Listo para revisión» no basta para decir que lo tiene el cliente.** En el log de MASA manda la
+  última vuelta de revisión: campo `turno` de `datos_nc.json`.
+- Qué trae cada hoja y qué parte se usa está en [`MAPA_DE_DATOS.md`](MAPA_DE_DATOS.md). Si `lectura.py`
+  avisa que cambió algo que el panel no usa, se mira, se decide y se actualiza el mapa.
 
 ### Las semanas anteriores
 

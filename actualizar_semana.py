@@ -489,8 +489,10 @@ def preparar_node():
 
 
 def revision(entrada, corte):
-    """Auditoría y verificación a la vez, y qué cambió contra el corte anterior."""
-    print("\nREVISANDO (auditoría de datos y verificación de la suite)…")
+    """Auditoría, verificación y lectura a la vez, y qué cambió contra el corte anterior."""
+    print("\nREVISANDO (auditoría de datos, verificación de la suite y lectura del corte)…")
+    leer = subprocess.Popen([sys.executable, "lectura.py", str(entrada), "--corte", corte], cwd=RAIZ,
+                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     procs = [(t, subprocess.Popen([sys.executable, *cmd], cwd=RAIZ, text=True,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
              for t, cmd in (("Auditoría de datos", ["auditoria_datos.py", str(entrada)]),
@@ -505,6 +507,12 @@ def revision(entrada, corte):
         print(f"{OK if p.returncode == 0 else MAL} {titulo}")
         bien = bien and p.returncode == 0
     historico.imprimir(corte)
+    # La lectura no aprueba ni rechaza la suite: dice qué significan los datos.
+    texto = leer.communicate()[0]
+    if leer.returncode:
+        print(f"\n{AV} La lectura del corte no se pudo completar: {texto.strip().splitlines()[-1][:200]}")
+    else:
+        print("\n" + texto.rstrip())
     return bien
 
 

@@ -406,7 +406,41 @@ def cols_externas(ws):
     cols["revs"] = [(nombres[f"status rev.{n}"], nombres[f"fecha masa rev.{n}"])
                     for n in range(6)
                     if f"status rev.{n}" in nombres and f"fecha masa rev.{n}" in nombres]
+    # (Fecha BSMT, Fecha MASA, Status) de cada vuelta, para saber a quién le toca.
+    cols["vueltas"] = [(nombres.get(f"fecha rev.{n}"), nombres.get(f"fecha masa rev.{n}"), nombres[f"status rev.{n}"])
+                       for n in range(6) if f"status rev.{n}" in nombres]
     return cols
+
+
+def fecha(v):
+    """El log del cliente mezcla fechas de verdad con fechas escritas («24-12-2026»)."""
+    if isinstance(v, datetime):
+        return v
+    try:
+        return datetime.strptime(texto(v)[:10].replace("/", "-"), "%d-%m-%Y")
+    except ValueError:
+        return None
+
+
+def turno(f, nf, vueltas, vivas, creada):
+    """(quién debe mover, desde cuándo) en una NC abierta del cliente.
+
+    «Listo para revisión» no alcanza: al 28-12-2026 la MASA-37 lo decía y MASA ya
+    la había observado, sin que Besalco volviera a responder. Manda la última
+    vuelta: si quedó «Observada», le toca a Besalco; si se envió y no hay
+    respuesta, al cliente.
+    """
+    quien, desde = "besalco", creada
+    for a, b, s in vueltas:
+        env = fecha(f[a]) if a is not None else None
+        res = fecha(f[b]) if b is not None and (nf, b + 1) not in vivas else None
+        if not (env or res or norm(f[s])):
+            break
+        if norm(f[s]).startswith("observad"):
+            quien, desde = "besalco", res or env or desde
+        else:
+            quien, desde = "cliente", env or desde
+    return quien, desde
 TIPO_EXTERNAS = {"no conformidad": "No Conformidad", "observacion": "Observación",
                  "odm": "Opción de Mejora", "opcion de mejora": "Opción de Mejora"}
 # Estatus del cliente. «Cerrada» es el único que cierra; los demás siguen abiertos
@@ -448,13 +482,13 @@ def leer_externas(ruta, hoy, proyecto="ARQUEROS"):
         estatus = texto(col(f, "estatus"), "Sin estatus")
         estado = CERRADA if norm(estatus) == CIERRE_EXTERNAS else ABIERTA
 
-        creada = col(f, "creada") if isinstance(col(f, "creada"), datetime) else None
+        creada = fecha(col(f, "creada"))
         # Donde la fecha es =HOY() no hay fecha: vale el día en que se guardó el
         # archivo. Pasa en las abiertas y también en algunas cerradas.
         cerrada = None
         for st, fe in c["revs"]:
-            if norm(f[st]) == "aprobado" and isinstance(f[fe], datetime) and estado == CERRADA:
-                cerrada = None if (nf, fe + 1) in vivas else f[fe]
+            if norm(f[st]) == "aprobado" and fecha(f[fe]) and estado == CERRADA:
+                cerrada = None if (nf, fe + 1) in vivas else fecha(f[fe])
                 if cerrada is None:
                     sin_cierre.append(f"MASA-{texto(col(f, 'n'))}")
 
@@ -467,8 +501,10 @@ def leer_externas(ruta, hoy, proyecto="ARQUEROS"):
             excluidos_proy[proyecto] += 1
             continue
 
+        tq, td = turno(f, nf, c["vueltas"], vivas, creada) if estado == ABIERTA else (None, None)
         items.append({
             "proy": proyecto,
+            "turno": tq, "turnoDesde": td.strftime("%Y-%m-%d") if td else None,
             # Se prefija para que no colisione con la numeración interna del
             # proyecto, que corre por su cuenta.
             "n": f"MASA-{texto(col(f, 'n'))}" if texto(col(f, "n")) else "MASA-s/n",
@@ -804,6 +840,9 @@ def construir(items, hoy, fuente):
         "creada": i["creada"].strftime("%d-%m-%Y") if i["creada"] else None,
         "dias": i["diasAbierta"], "atrasada": i["atrasada"],
         "diasAtraso": i["diasAtraso"], "costo": i["costo"],
+        # Solo en las del log de MASA, que registra cada vuelta de revisión.
+        "turno": i.get("turno"),
+        "diasTurno": (hoy - datetime.strptime(i["turnoDesde"], "%Y-%m-%d")).days if i.get("turnoDesde") else None,
     } for i in ab]
 
     # ---- responsables con NC abiertas ----

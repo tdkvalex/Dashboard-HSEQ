@@ -948,6 +948,11 @@ for f in kp["proyectos"]:
 for k, v in ident.items():
     chk(len(v) == 1, f"Identidad · {k} se nombra igual en todos lados", str(v) if len(v) > 1 else "")
 
+# De quién depende cada NC abierta del log de MASA: tiene que estar dicho en todas.
+_ab = [a for a in nc["abiertas"] if str(a["n"]).startswith("MASA-")]
+chk(all(a.get("turno") in ("cliente", "besalco") for a in _ab), "NC · cada abierta del log de MASA dice a quién le toca",
+    ", ".join(a["n"] for a in _ab if not a.get("turno")))
+
 # ═══════════════ 7 · CONTINUIDAD CONTRA EL CORTE ANTERIOR ═══════════════
 print("7 · CONTINUIDAD CONTRA EL CORTE ANTERIOR")
 # Hay cifras que solo pueden subir: una carpeta entregada no se desentrega, un
