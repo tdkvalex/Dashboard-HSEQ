@@ -1,8 +1,6 @@
 # Publica la Suite QAQC en GitHub Pages cada vez que cambia un módulo.
 #
-# La suite NO se versiona: son ~8,7 MB por corte y guardarlos cada semana
-# engordaría el repositorio sin aportar nada. Se arma aquí, en el servidor, a
-# partir de los tres módulos que sí están versionados —el mismo
+# Se arma aquí, en el servidor, a partir de los tres módulos que sí están versionados —el mismo
 # `node armar_suite.js` de siempre, que solo usa módulos nativos de Node— y se
 # publica el resultado. Así lo que se ve online es, por construcción, lo mismo
 # que produce el corte local: no hay una segunda versión que pueda quedar atrás.
@@ -86,13 +84,13 @@ jobs:
           PY
           printf 'User-agent: *\nDisallow: /\n' > _sitio/robots.txt
 
-          # Red de seguridad tonta y eficaz: la suite ronda los 8,7 MB. Si sale
+          # Red de seguridad tonta y eficaz: la suite ronda los 3 MB. Si sale
           # muy por debajo es que se armó a medias, y más vale no publicarla que
           # publicar un panel truncado que parece completo.
           peso=$(stat -c%s _sitio/index.html)
           echo "index.html: $peso bytes"
-          if [ "$peso" -lt 5000000 ]; then
-            echo "::error::La suite pesa $peso bytes, muy por debajo de lo normal (~8,7 MB). No se publica."
+          if [ "$peso" -lt 2000000 ]; then
+            echo "::error::La suite pesa $peso bytes, muy por debajo de lo normal (~3 MB). No se publica."
             exit 1
           fi
           ls -la _sitio

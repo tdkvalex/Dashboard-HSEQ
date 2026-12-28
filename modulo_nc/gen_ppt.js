@@ -13,6 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
+const E = require("../entrega_ppt.js");
 const { C, nf, pctN, pct, plural, corta, lista, X0, ANCHO, COLOR_EST } = K;
 
 const AQUI = __dirname;
@@ -26,14 +27,13 @@ p.defineLayout({ name: "W", width: 13.333, height: 7.5 });
 p.layout = "W";
 p.author = "Gestión de Calidad";
 p.title = "Control de No Conformidades — Gestión de Calidad";
-const B = K.crear(p, { aqui: AQUI, cap: CAP });
+const B = K.crear(p, { cap: CAP });
 
 // Color por vía de emisión. La externa se abre en cliente y subcontrato porque
 // no se gestionan igual: una compromete el contrato, la otra la absorbe Besalco.
 const COL_EMI = { "Interna BSMT": C.blue, "Externa Cliente": C.warnD, "Externa Subcontrato": C.copperD, "Sin clasificar": C.neutral };
 const EMISIONES = Object.keys(COL_EMI);
 const emi = (k) => (D.etiquetasEmision || {})[k] || k;
-const frase = (k) => (D.frasesEmision || {})[k] || k;
 // Las TRES vías, nunca «internas y externas»: la del cliente compromete el
 // contrato y la del subcontrato la absorbe Besalco. Lo que vale 0 no se escribe.
 const desg = (v) => [v.internas ? plural(v.internas, "interna", "internas") : null, v.cliente ? `${nf(v.cliente)} del cliente` : null,
@@ -47,7 +47,6 @@ const foco = PROY.slice().sort((a, b) => b.resumen.abiertas - a.resumen.abiertas
 const masExternas = OBRAS.filter((x) => x.resumen.cliente > x.resumen.internas);
 const conMed = OBRAS.filter((x) => x.resumen.medianaCierre != null);
 const rapido = conMed.slice().sort((a, b) => a.resumen.medianaCierre - b.resumen.medianaCierre)[0];
-const lento = conMed.slice().sort((a, b) => b.resumen.medianaCierre - a.resumen.medianaCierre)[0];
 const ANT = G.antiguedad || {}, viejas = (ANT["181-365 días"] || 0) + (ANT["Más de un año"] || 0), anioMas = ANT["Más de un año"] || 0;
 const CIE = SEM.cierres || [], POS = SEM.posteriores || [];
 const colC = (v) => (v >= 95 ? C.goodD : v >= 85 ? C.warnD : C.crit);
@@ -127,7 +126,7 @@ B.footer(s, false, CAP, "consolidado");
 s = p.addSlide(); B.lienzo(s, false);
 y = B.cabeza(s, "Novedades del período", SEM.total ? `${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${sinCierres(CIE.length)} en la semana` : CIE.length ? `Sin hallazgos nuevos y ${plural(CIE.length, "cierre", "cierres")} en la semana` : "Una semana sin movimiento",
   `Semana informada: lunes ${SEM.desde} a domingo ${SEM.hasta}.` + (SEM.total ? ` ${desg(SEM)}; ${SEM.abiertas === SEM.total ? "siguen abiertos" : `${nf(SEM.abiertas)} siguen abiertos`}.` : ""));
-const TD = SEM.tendencia, lblT = TD.map((w) => `${w.acumulada ? `${w.semanas} sem. previas` : `${w.desde} al ${w.hasta}`}  (${nf(w.total)})`);
+const TD = SEM.tendencia;
 B.barras(s, { x: X0, y, w: 6.6, h: 2.45, total: false, unidad: "Semana", titulo: "Hallazgos levantados por semana", bloques: [{ series: [{ t: "Ya cerrados", color: C.blue }, { t: "Aún abiertos", color: C.crit }] }],
   filas: TD.map((w) => ({ t: w.acumulada ? `${w.semanas} sem. previas` : `${w.desde} al ${w.hasta}`, v: [[w.total - w.abiertas, w.abiertas]] })) });
 [["LEVANTADOS", SEM.total, SEM.total ? Object.entries(SEM.porProyecto).map(([e, v]) => `${e}: ${nf(v.total)}`).join("\n") : "Ninguno en la semana", SEM.total ? C.crit : C.goodD],
@@ -352,62 +351,11 @@ console.log(`Láminas: ${B.laminas()} (consolidado + ${OBRAS.length} proyectos).
 
 // =====================================================================
 // Se escribe la PPT y se embebe en index.html para que el panel la ofrezca
-// con el botón «Descargar Informe» sin depender de archivos sueltos.
+// con el botón «Descargar Informe» sin depender de archivos sueltos. El nombre
+// lleva el corte en DDMMAA para no pisar informes de semanas distintas.
 // =====================================================================
-const MARCA_INI = "<!-- === PPT:INICIO ===";
-const MARCA_FIN = "<!-- === PPT:FIN === -->";
-
-// Reemplaza un bloque marcado dentro de index.html. Devuelve el texto nuevo, o
-// el original si las marcas no están (nunca deja el archivo a medias).
-function reemplazar(txt, ini, fin, contenido) {
-  const i = txt.indexOf(ini), f = txt.indexOf(fin);
-  if (i === -1 || f === -1 || f < i) {
-    console.log(`Aviso: no se encontraron las marcas ${ini.slice(9)} en index.html.`);
-    return txt;
-  }
-  return txt.slice(0, i) + contenido + txt.slice(f);
-}
-
-// Los dos logos viajan embebidos en el panel: la versión blanca para el fondo
-// oscuro y la de color para el modo claro. Se buscan igual que el de la PPT.
-function bloqueLogos() {
-  const uri = (f) => {
-    const r = [path.join(AQUI, f), path.join(AQUI, "..", "panel_control_TOP_P1", f)]
-      .find((x) => fs.existsSync(x));
-    return r ? "data:image/png;base64," + fs.readFileSync(r).toString("base64") : null;
-  };
-  const L = { blanco: uri("besalco_logo_blanco.png"), color: uri("besalco_logo.png") };
-  if (!L.blanco && !L.color) console.log("Aviso: no se encontró ningún logo para embeber.");
-  return "<!-- === LOGO:INICIO === (logos embebidos por gen_ppt.js — no editar a mano) -->\n" +
-    "<script>\nconst LOGOS = " + JSON.stringify(L) + ";\n<\/script>\n";
-}
-
-function embeber(archivo) {
-  const html = path.join(AQUI, "index.html");
-  if (!fs.existsSync(html)) {
-    console.log("Aviso: no se encontró index.html; la PPT quedó solo como archivo.");
-    return;
-  }
-  let txt = fs.readFileSync(html, "utf8");
-  txt = reemplazar(txt, "<!-- === LOGO:INICIO ===", "<!-- === LOGO:FIN === -->", bloqueLogos());
-  const bin = fs.readFileSync(archivo);
-  // El nombre del archivo descargado lleva el corte en DDMMAA, para no pisar
-  // informes de semanas distintas en la carpeta de descargas de quien lo abra.
-  const [dd, mm, aaaa] = String(D.meta.corteTexto || "").split("-");
-  const meta = {
-    nombre: `Panel_NC_${dd && mm && aaaa ? dd + mm + aaaa.slice(2) : "actual"}.pptx`,
-    corte: D.meta.corteTexto,
-    laminas: B.laminas(),
-    peso: `${(bin.length / 1024 / 1024).toFixed(1)} MB`,
-    b64: bin.toString("base64"),
-  };
-  const bloque = MARCA_INI + " (la PPT del corte, embebida por gen_ppt.js — no editar a mano) -->\n" +
-    "<script>\nconst PPTX = " + JSON.stringify(meta) + ";\n<\/script>\n";
-  fs.writeFileSync(html, reemplazar(txt, MARCA_INI, MARCA_FIN, bloque), "utf8");
-  console.log(`Informe y logos embebidos en index.html (${meta.nombre} · ${meta.laminas} láminas · ${meta.peso}).`);
-}
-
-const salida = path.join(AQUI, "Panel_No_Conformidades.pptx");
-p.writeFile({ fileName: salida })
-  .then((f) => { console.log("PPT generada:", f); embeber(salida); })
-  .catch((e) => { console.error(e); process.exit(1); });
+const [dd, mm, aaaa] = E.partir(D.meta.corteTexto);
+E.entregar(p, {
+  salida: path.join(AQUI, "Panel_No_Conformidades.pptx"), html: path.join(AQUI, "index.html"),
+  nombre: `Panel_NC_${dd}${mm}${aaaa.slice(2)}.pptx`, corte: D.meta.corteTexto, laminas: B.laminas(),
+}).catch(E.fallar);

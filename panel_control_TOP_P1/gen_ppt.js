@@ -20,7 +20,8 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pctN, pct, pc, plural, signo, lista, lectura, X0, ANCHO, colorAvance } = K;
+const E = require("../entrega_ppt.js");
+const { C, nf, pctN, pct, pc, plural, signo, lista, lectura, X0, colorAvance } = K;
 
 const AQUI = __dirname;
 const leer = (f) => { const r = path.join(AQUI, f); return fs.existsSync(r) ? JSON.parse(fs.readFileSync(r, "utf8")) : null; };
@@ -32,7 +33,7 @@ p.defineLayout({ name: "W", width: 13.333, height: 7.5 });
 p.layout = "W";
 p.author = "Control de Proyecto";
 p.title = "Control de Cierre QAQC — Carpetas · Caminatas · Detalles P1 y P2";
-const B = K.crear(p, { aqui: AQUI, logos: AQUI, cap: "" });
+const B = K.crear(p, { cap: "" });
 
 const CERO = { total: 0, cerrados: 0, abiertos: 0, atrasados: 0 };
 const hom = (v) => (v ? { ...v, atrasados: v.atrasados ?? v.vencidos ?? 0 } : { ...CERO });
@@ -123,7 +124,7 @@ if (X) {
   });
 }
 if (Y) {
-  const cp = Y.carpetas, q = Y.dt.porPrioridad, AV = Y.dt.abiertosVivos;
+  const cp = Y.carpetas, q = Y.dt.porPrioridad;
   const tramos = (v) => ({ "Al 100%": v.en100, "95% a 99,9%": v.sobre95 - v.en100, "80% a 95%": v.sobre80 - v.sobre95, "Bajo 80%": v.bajo80 });
   const p2a = Y.dt.p2PorArea;
   PROY.push({
@@ -603,71 +604,10 @@ console.log(`Láminas: ${B.laminas()} (${PROY.map((q) => q.nombre).join(" · ")}
 // Se escribe la PPT y se embebe en index.html para que el panel la ofrezca
 // con el botón «Descargar Informe» sin depender de archivos sueltos.
 // =====================================================================
-const MARCA_INI = "<!-- === PPT:INICIO ===";
-const MARCA_FIN = "<!-- === PPT:FIN === -->";
-
-// Reemplaza un bloque marcado dentro de index.html. Devuelve el texto nuevo, o
-// el original si las marcas no están (nunca deja el archivo a medias).
-function reemplazar(txt, ini, fin, contenido) {
-  const i = txt.indexOf(ini), f = txt.indexOf(fin);
-  if (i === -1 || f === -1 || f < i) {
-    console.log(`Aviso: no se encontraron las marcas ${ini.slice(9)} en index.html.`);
-    return txt;
-  }
-  return txt.slice(0, i) + contenido + txt.slice(f);
-}
-
-// Los dos logos viajan embebidos en el panel: la versión blanca para el fondo
-// oscuro y la de color para el modo claro.
-function bloqueLogos() {
-  const uri = (f) => {
-    const r = path.join(AQUI, f);
-    return fs.existsSync(r) ? "data:image/png;base64," + fs.readFileSync(r).toString("base64") : null;
-  };
-  const L = { blanco: uri("besalco_logo_blanco.png"), color: uri("besalco_logo.png") };
-  if (!L.blanco && !L.color) console.log("Aviso: no se encontró ningún logo para embeber.");
-  return "<!-- === LOGO:INICIO === (logos embebidos por gen_ppt.js — no editar a mano) -->\n" +
-    "<script>\nconst LOGOS = " + JSON.stringify(L) + ";\n<\/script>\n";
-}
-
-function embeber(archivo) {
-  const html = path.join(AQUI, "index.html");
-  if (!fs.existsSync(html)) {
-    console.log("Aviso: no se encontró index.html; la PPT quedó solo como archivo.");
-    return;
-  }
-  let txt = fs.readFileSync(html, "utf8");
-  txt = reemplazar(txt, "<!-- === LOGO:INICIO ===", "<!-- === LOGO:FIN === -->", bloqueLogos());
-  const bin = fs.readFileSync(archivo);
-  // El nombre del archivo descargado lleva el corte más reciente de los tres
-  // proyectos, en DDMMAA, para no pisar informes de semanas distintas en la
-  // carpeta de descargas de quien lo abra.
-  const cortes = [D.meta.corte_texto];
-  for (const r of ["datos_desaladora.json", "datos_talabre.json"]) {
-    const f2 = path.join(AQUI, r);
-    if (!fs.existsSync(f2)) continue;
-    const j = JSON.parse(fs.readFileSync(f2, "utf8"));
-    // «hoy» es la fecha de referencia real del corte; corteTexto puede ser una
-    // fecha de agenda futura en algún proyecto, así que se prefiere hoy.
-    if (j.meta) cortes.push(j.meta.hoy || j.meta.corteTexto);
-  }
-  const aIso = (t) => { const [d, m, a] = String(t).split("-"); return `${a}${m}${d}`; };
-  const corteMax = cortes.filter(Boolean).sort((a, b) => aIso(a).localeCompare(aIso(b))).pop();
-  const [dd, mm, aaaa] = String(corteMax || "").split("-");
-  const meta = {
-    nombre: `Panel_CRP_${dd && mm && aaaa ? dd + mm + aaaa.slice(2) : "actual"}.pptx`,
-    corte: corteMax,
-    laminas: B.laminas(),
-    peso: `${(bin.length / 1024 / 1024).toFixed(1)} MB`,
-    b64: bin.toString("base64"),
-  };
-  const bloque = MARCA_INI + " (la PPT del corte, embebida por gen_ppt.js — no editar a mano) -->\n" +
-    "<script>\nconst PPTX = " + JSON.stringify(meta) + ";\n<\/script>\n";
-  fs.writeFileSync(html, reemplazar(txt, MARCA_INI, MARCA_FIN, bloque), "utf8");
-  console.log(`Informe y logos embebidos en index.html (${meta.nombre} · ${meta.laminas} láminas · ${meta.peso}).`);
-}
-
-const salida = path.join(AQUI, "Panel_Control_TOP_P1.pptx");
-p.writeFile({ fileName: salida })
-  .then((f) => { console.log("PPT generada:", f); embeber(salida); })
-  .catch((e) => { console.error(e); process.exit(1); });
+// El nombre lleva el corte más reciente de los tres proyectos, en DDMMAA, para no
+// pisar informes de semanas distintas en la carpeta de descargas.
+const [dd, mm, aaaa] = E.partir(CORTE);
+E.entregar(p, {
+  salida: path.join(AQUI, "Panel_Control_TOP_P1.pptx"), html: path.join(AQUI, "index.html"),
+  nombre: `Panel_CRP_${dd}${mm}${aaaa.slice(2)}.pptx`, corte: CORTE, laminas: B.laminas(),
+}).catch(E.fallar);

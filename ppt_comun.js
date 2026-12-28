@@ -20,6 +20,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { rutaLogo } = require("./entrega_ppt.js");
 const M = JSON.parse(fs.readFileSync(path.join(__dirname, "ppt_metricas.json"), "utf8"));
 
 const FT = "Calibri", FH = "Cambria";
@@ -106,11 +107,7 @@ const lectura = (variantes) => {
 
 // =====================================================================
 function crear(p, opt) {
-  const carpeta = opt.logos || path.join(__dirname, "panel_control_TOP_P1");
-  const archivo = (f) => [path.join(opt.aqui || carpeta, f), path.join(carpeta, f)]
-    .find((r) => fs.existsSync(r));
-  const LOGO = archivo("besalco_logo.png"), BLANCO = archivo("besalco_logo_blanco.png") || LOGO;
-  if (!LOGO) console.log("Aviso: no se encontró besalco_logo.png — la PPT sale sin logo.");
+  const LOGO = rutaLogo(false), BLANCO = rutaLogo(true);
   let n = 1;
   const T = (s, txt, o) => s.addText(txt, { fontFace: FT, margin: 0, color: C.ink, ...o });
   const caja = (s, x, y, w, h, color, o = {}) => s.addShape(
@@ -130,7 +127,7 @@ function crear(p, opt) {
     // Solo en las portadas: en el foco se confundían con las tarjetas, que son
     // del mismo azul.
     if (portadaP) { dot(s, 11.35, 4.9, C.navy2, 3.4); dot(s, 12.2, 2.35, C.navy2, 1.6); }
-    if (LOGO) s.addImage({ path: oscuro ? BLANCO : LOGO,
+    s.addImage({ path: oscuro ? BLANCO : LOGO,
       ...(oscuro ? { x: 9.45, y: 0.4, w: 3.38, h: 0.73 } : { x: 9.95, y: 0.3, w: 2.88, h: 0.62 }) });
   }
   function footer(s, oscuro, cap, proy) {

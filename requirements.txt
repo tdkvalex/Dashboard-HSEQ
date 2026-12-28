@@ -1,0 +1,5 @@
+# Python: lo que usan la carga (openpyxl) y la revisión de la suite (el resto).
+openpyxl
+python-pptx
+Pillow
+playwright

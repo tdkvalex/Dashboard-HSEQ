@@ -15,10 +15,13 @@ Opcional:
 """
 
 import argparse
+import contextlib
+import io
 import os
 import re
 import sys
 import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -202,7 +205,7 @@ def _n(t):
     return int(t.replace(".", ""))
 
 
-def _desgloses(texto_frac, vecinos):
+def _desgloses(vecinos):
     """(resto_declarado, numerador_declarado, etiquetas) de un grupo de textos."""
     r = n = None
     etiquetas = []
@@ -274,7 +277,7 @@ def revisar_desgloses(ruta):
                         malos.append(f"lámina {i}: «{v[:80]}» → las partes suman {suma}")
                     v = v[:f.start()]
                 limpios.append(v)
-            resto, numer, etq = _desgloses(txt, limpios)
+            resto, numer, etq = _desgloses(limpios)
             if resto is not None and resto != tot - c:
                 malos.append(f"lámina {i}: «{txt}» → el resto es {tot - c} pero el "
                              f"desglose suma {resto} ({' · '.join(etq)})")
@@ -437,6 +440,11 @@ def revisar_diseno(ruta):
         sh_ = list(s.shapes)
         caja = lambda q: (q.left / E, q.top / E, (q.left + q.width) / E, (q.top + q.height) / E)
         cruza = lambda a, b, m=0.03: min(a[2], b[2]) - max(a[0], b[0]) > m and min(a[3], b[3]) - max(a[1], b[1]) > m
+        # Lo que puede tapar a otro: rellenos sin texto y de un tamaño visible. Se
+        # calcula una vez por lámina; antes se repetía para cada par de objetos.
+        tapas = [(k, caja(z_)) for k, z_ in enumerate(sh_)
+                 if z_.width / E > .2 and z_.height / E > .1 and _relleno(z_)
+                 and not (z_.has_text_frame and z_.text_frame.text.strip())]
         textos_ = []
         for k, q in enumerate(sh_):
             tabla = getattr(q, "has_table", False) and q.has_table
@@ -454,13 +462,9 @@ def revisar_diseno(ruta):
                     malos.append(f"lámina {i}: {'tabla' if tabla else 'objeto'} fuera de la lámina "
                                  f"(llega a {a[2]:.2f}\" de {W:.2f}\")")
                 # Tapado por un relleno dibujado después.
-                for z_ in sh_[k + 1:]:
-                    if _relleno(z_) and not (z_.has_text_frame and z_.text_frame.text.strip()):
-                        if cruza(a, caja(z_), .06) and (tabla or q.shape_type == 13 or con_txt) \
-                                and z_.width / E > .2 and z_.height / E > .1:
-                            que = "el logo" if q.shape_type == 13 else "una tabla" if tabla else f"«{con_txt[:30]}»"
-                            malos.append(f"lámina {i}: {que} queda detrás de un relleno")
-                            break
+                if (tabla or q.shape_type == 13 or con_txt) and any(j > k and cruza(a, z_, .06) for j, z_ in tapas):
+                    que = "el logo" if q.shape_type == 13 else "una tabla" if tabla else f"«{con_txt[:30]}»"
+                    malos.append(f"lámina {i}: {que} queda detrás de un relleno")
             if q.shape_type == 13:
                 b = q.image.blob
                 l_ = luces.setdefault(q.image.sha1, _color_logo(b))
@@ -494,13 +498,23 @@ def revisar_diseno(ruta):
         bien("Diseño: nada fuera de la lámina, tapado, montado ni con punto decimal")
 
 
-def revisar_suite(anchos):
+def revisar_peso():
     print(f"\n{SUITE.name}")
     if not SUITE.exists():
         return falla("No existe Suite_QAQC.html — ¿se corrió armar_suite.js?")
     mb = SUITE.stat().st_size / 1e6
-    bien(f"{mb:.1f} MB")
+    # Pesaba 14 MB por PPT sin comprimir y restos de un generador que no se usa.
+    if mb > 5:
+        print(f"  {AV} {mb:.1f} MB: lo normal son unos 3. Algo volvió a viajar sin comprimir "
+              f"o el dashboard de Protocolos cambió y no se pudo aligerar")
+    else:
+        bien(f"{mb:.1f} MB")
 
+
+def revisar_ancho(W, descargas):
+    """Recorre la suite entera a un ancho de ventana, como la vería el usuario."""
+    if not SUITE.exists():
+        return                      # ya lo dijo revisar_peso
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -511,75 +525,76 @@ def revisar_suite(anchos):
     with sync_playwright() as pw:
         nav = pw.chromium.launch(executable_path=CHROMIUM) if CHROMIUM \
             else pw.chromium.launch()
-        for W in anchos:
-            pg = nav.new_page(viewport={"width": W, "height": 1000}, accept_downloads=True)
-            errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(url)
-            pg.wait_for_timeout(900)
+        pg = nav.new_page(viewport={"width": W, "height": 1000}, accept_downloads=True)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(url)
+        pg.wait_for_timeout(250)
 
-            problemas = []
-            if pg.evaluate("document.documentElement.scrollWidth") > W:
-                problemas.append("la portada desborda")
-            # Una tabla más ancha que su recuadro no desborda la página: se corre
-            # por dentro y las últimas columnas quedan escondidas. Así salió la de
-            # «Detalle por proyecto», sin No Conformidades a la vista en 1366 px.
-            if pg.evaluate(TABLAS_CORTADAS):
-                problemas.append("la portada tiene una tabla con columnas escondidas")
+        problemas = []
+        if pg.evaluate("document.documentElement.scrollWidth") > W:
+            problemas.append("la portada desborda")
+        # Una tabla más ancha que su recuadro no desborda la página: se corre
+        # por dentro y las últimas columnas quedan escondidas. Así salió la de
+        # «Detalle por proyecto», sin No Conformidades a la vista en 1366 px.
+        if pg.evaluate(TABLAS_CORTADAS):
+            problemas.append("la portada tiene una tabla con columnas escondidas")
 
-            for mod, etq in (("protocolos", "Protocolos"), ("cierre", "Cierre QAQC"),
-                             ("nc", "No Conformidades")):
-                pg.click(f'button[data-v="{mod}"]')
-                pg.wait_for_timeout(1800)
-                marcos = [f for f in pg.frames if f.url.startswith("blob:")]
-                if not marcos:
-                    problemas.append(f"{etq} no montó su iframe")
-                    continue
-                fr = marcos[-1]
-                pest = fr.locator("button[data-p]")
-                for i in range(pest.count()):
-                    try:
-                        pest.nth(i).click()
-                        pg.wait_for_timeout(260)
-                    except Exception:
-                        pass
-                    if fr.evaluate("document.documentElement.scrollWidth") > W:
-                        problemas.append(f"{etq} desborda en una pestaña")
-                        break
-                    if mod != "protocolos" and fr.evaluate(TABLAS_CORTADAS):
-                        problemas.append(f"{etq}: una tabla esconde columnas")
-                        break
-                # La PPT tiene que descargar de verdad Y ser la vigente. Que sea
-                # un .pptx no basta: si se corre `gen_ppt.js` antes que el script
-                # de Python, el botón entrega una PPT anterior mientras las
-                # pestañas ya muestran el corte nuevo, y nada lo delata.
-                if W == anchos[0] and fr.locator(BOTON_INFORME).count():
-                    try:
-                        with pg.expect_download(timeout=15000) as dl:
-                            fr.locator(BOTON_INFORME).first.click()
-                        d = dl.value
-                        if not d.suggested_filename.endswith(".pptx"):
-                            problemas.append(f"{etq}: la descarga no es un .pptx")
-                        else:
-                            bajado = Path(d.path()).read_bytes()
-                            enDisco = PPT_DE_MODULO.get(mod)
-                            if enDisco and enDisco.exists() and bajado != enDisco.read_bytes():
-                                problemas.append(
-                                    f"{etq}: la PPT embebida NO es la de {enDisco.name} — "
-                                    f"se corrió gen_ppt.js antes que el script de datos")
-                    except Exception:
-                        problemas.append(f"{etq}: el botón de informe no descargó")
-                pg.click('button[data-v="home"]')
-                pg.wait_for_timeout(300)
+        for mod, etq, vista in (("protocolos", "Protocolos", "vProtocolos"),
+                                ("cierre", "Cierre QAQC", "vCierre"), ("nc", "No Conformidades", "vNc")):
+            pg.click(f'button[data-v="{mod}"]')
+            # Se espera a que el módulo termine de cargar, no un tiempo fijo.
+            try:
+                fr = pg.wait_for_selector(f"#{vista} iframe", timeout=8000).content_frame()
+                fr.wait_for_load_state("load", timeout=15000)
+            except Exception:
+                problemas.append(f"{etq} no montó su iframe")
+                continue
+            pg.wait_for_timeout(350)
+            pest = fr.locator("button[data-p]")
+            for i in range(pest.count()):
+                try:
+                    pest.nth(i).click()
+                    pg.wait_for_timeout(260)
+                except Exception:
+                    pass
+                if fr.evaluate("document.documentElement.scrollWidth") > W:
+                    problemas.append(f"{etq} desborda en una pestaña")
+                    break
+                if mod != "protocolos" and fr.evaluate(TABLAS_CORTADAS):
+                    problemas.append(f"{etq}: una tabla esconde columnas")
+                    break
+            # La PPT tiene que descargar de verdad Y ser la vigente. Que sea
+            # un .pptx no basta: si se corre `gen_ppt.js` antes que el script
+            # de Python, el botón entrega una PPT anterior mientras las
+            # pestañas ya muestran el corte nuevo, y nada lo delata.
+            if descargas and fr.locator(BOTON_INFORME).count():
+                try:
+                    with pg.expect_download(timeout=15000) as dl:
+                        fr.locator(BOTON_INFORME).first.click()
+                    d = dl.value
+                    if not d.suggested_filename.endswith(".pptx"):
+                        problemas.append(f"{etq}: la descarga no es un .pptx")
+                    else:
+                        bajado = Path(d.path()).read_bytes()
+                        enDisco = PPT_DE_MODULO.get(mod)
+                        if enDisco and enDisco.exists() and bajado != enDisco.read_bytes():
+                            problemas.append(
+                                f"{etq}: la PPT embebida NO es la de {enDisco.name} — "
+                                f"se corrió gen_ppt.js antes que el script de datos")
+                except Exception:
+                    problemas.append(f"{etq}: el botón de informe no descargó")
+            pg.click('button[data-v="home"]')
+            pg.wait_for_timeout(300)
 
-            if errs:
-                problemas.append(f"errores de consola: {errs[0][:90]}")
-            if problemas:
-                for x in problemas:
-                    falla(f"{W}px — {x}")
-            else:
-                bien(f"{W}px — 3 módulos, todas las pestañas, sin desbordes ni errores")
-            pg.close()
+        if errs:
+            problemas.append(f"errores de consola: {errs[0][:90]}")
+        if problemas:
+            for x in problemas:
+                falla(f"{W}px — {x}")
+        else:
+            bien(f"{W}px — 3 módulos, todas las pestañas, sin desbordes ni errores")
+        pg.close()
         nav.close()
 
 
@@ -632,6 +647,26 @@ def revisar_datos():
         bien(f"Cierre QAQC a un solo corte ({cortes[0] if cortes else '—'})")
 
 
+def revisar_mazo(ruta):
+    revisar_ppt(ruta)
+    if ruta.exists():               # si falta, revisar_ppt ya lo dijo en una línea
+        revisar_desgloses(ruta)
+        revisar_diseno(ruta)
+
+
+def _aparte(tarea):
+    """Corre una revisión en su propio proceso y devuelve lo que escribió y sus
+    fallos. Si revienta, eso también es un fallo: no puede pasar por revisada."""
+    fallos.clear()
+    salida = io.StringIO()
+    with contextlib.redirect_stdout(salida):
+        try:
+            tarea[0](*tarea[1:])
+        except Exception as e:
+            falla(f"{tarea[0].__name__}{tarea[1:]} se cayó: {type(e).__name__}: {str(e)[:160]}")
+    return salida.getvalue(), list(fallos)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -644,13 +679,13 @@ def main():
     print("  VERIFICACIÓN DE LA SUITE QAQC")
     print("=" * 74)
 
-    revisar_datos()
-    for r in PPTS:
-        revisar_ppt(r)
-        if r.exists():          # si falta, revisar_ppt ya lo dijo en una línea
-            revisar_desgloses(r)
-            revisar_diseno(r)
-    revisar_suite(anchos)
+    # Cada parte es independiente: corren a la vez y se imprimen en orden.
+    tareas = [(revisar_datos,), *((revisar_mazo, r) for r in PPTS), (revisar_peso,),
+              *((revisar_ancho, w, i == 0) for i, w in enumerate(anchos))]
+    with ProcessPoolExecutor(min(len(tareas), os.cpu_count() or 2)) as ex:
+        for texto, malos in ex.map(_aparte, tareas):
+            print(texto, end="")
+            fallos.extend(malos)
 
     print("\n" + "=" * 74)
     if fallos:

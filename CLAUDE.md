@@ -27,10 +27,11 @@ empaqueta dentro del entregable.
 Por terminal es lo mismo:
 
 ```bash
-python3 actualizar_semana.py --entrada <carpeta con los archivos del corte>
-python3 verificar_suite.py
-python3 auditoria_datos.py <la misma carpeta>
+python3 actualizar_semana.py --entrada <carpeta con los archivos del corte> --corte AAAA-MM-DD --revisar
 ```
+
+`--revisar` corre al final la auditoría y la verificación **a la vez** y muestra qué cambió contra
+el corte anterior. Todo junto demora unos **15 segundos**. Sale con error si algo falla.
 
 **Un corte completo va SIEMPRE por `actualizar_semana.py`**, incluso si los archivos llegan de
 a uno: se le pasa la carpeta con lo que haya y procesa lo que reconozca. Los comandos sueltos
@@ -63,10 +64,37 @@ resuelven sus columnas por el nombre del encabezado**, no por posición, y se de
 una esencial.
 
 Los ocho documentos que entran, cómo se leen y en qué orden se inyectan están dibujados en
-[`CADA_LUNES.md`](CADA_LUNES.md) §3. Un corte completo demora unos **6 segundos**: los Excel
-se abren desde [`qaqc_excel.py`](qaqc_excel.py), que descarta los estilos con nombre —el
-REPORTE_GERENCIAL arrastra 52.000, 11 de sus 12 MB— y lee los nombres de hoja del ZIP en vez
-de abrir el libro entero solo para reconocerlo.
+[`CADA_LUNES.md`](CADA_LUNES.md) §3.
+
+### Peso y velocidad: lo que hay que respetar
+
+*Pedido por el usuario (28-12-2026): un sistema más liviano, limpio y rápido.* La suite bajó de 14
+a **3,3 MB** y la revisión completa de más de un minuto a 15 segundos. Se mantiene así:
+
+- **Todo Excel se abre con [`qaqc_excel.py`](qaqc_excel.py)**, también en la auditoría: descarta los
+  estilos con nombre (el REPORTE_GERENCIAL arrastra 52.000, 11 de sus 12 MB). Abrir uno con
+  `load_workbook` directo cuesta hasta 10 segundos por archivo.
+- **Toda PPT se entrega con [`entrega_ppt.js`](entrega_ppt.js)**. pptxgenjs guarda sin comprimir y
+  repite el logo en cada lámina: la de Cierre QAQC pesaba 3,0 MB y ahora 190 KB, con las mismas láminas.
+- **Los datos entran al HTML con [`qaqc_html.py`](qaqc_html.py)**, sin sangría. El `datos_*.json`
+  suelto sí la lleva, porque es el que se lee y se compara.
+- **`gen_ppt_protocolos.js` aligera el dashboard de Protocolos** al embeber el informe: quita su
+  generador de PPT y sus fotos, que nadie puede abrir porque el botón está reemplazado. No toca nada
+  más; el lector de Excel de «Cargar Archivo» sigue. Si el dashboard cambia y no encuentra
+  exactamente lo que busca, lo deja entero y avisa.
+- **Los mismos datos dan los mismos bytes** en las PPT y el historial: rehacer un corte no los ensucia en git.
+- **Los logos viven una sola vez**, en `logos/`; pptxgenjs, una sola vez, en la raíz, y
+  `actualizar_semana.py` lo instala solo si falta.
+- `verificar_suite.py` avisa si la suite vuelve a pasar de 5 MB.
+
+### Las semanas anteriores
+
+[`historico/`](historico) guarda un archivo por corte con los datos de los tres módulos y la portada,
+unos 20 KB cada uno, desde el 27-07-2026. Lo escribe `actualizar_semana.py` al armar la suite.
+`python3 historico.py` compara el último corte con el anterior, `python3 historico.py 2026-12-21`
+cualquier otro. **Para comparar semanas se usa esto, no `git show`**: con varios commits por lunes,
+git comparaba el corte consigo mismo a medio armar. El punch ítem a ítem de los dos últimos cortes
+va aparte, en `panel_control_TOP_P1/punch_historial.json.gz`.
 
 Todo el procedimiento del lunes está en [`CADA_LUNES.md`](CADA_LUNES.md): qué pedir, a quién,
 las trampas conocidas y qué mirar antes de enviar. Los comandos sueltos de cada módulo, que

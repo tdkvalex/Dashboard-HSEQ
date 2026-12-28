@@ -122,6 +122,20 @@ def libro(ruta, read_only=True, **kw):
                  f"Comprueba que sea .xlsx o .xlsm y que la descarga esté completa.")
 
 
+def celdas_hoy(ruta, nombre):
+    """(fila, columna), desde 1, de las celdas cuya fórmula usa la fecha de HOY.
+
+    Con `data_only` esas celdas se leen como una fecha cualquiera, pero no lo son:
+    valen el día en que se guardó el archivo. Seis NC cerradas del log de MASA
+    tienen `=HOY()` como fecha de cierre y se publicaban como recién cerradas cada
+    lunes, con «el hallazgo que más demoró: 508 días».
+    """
+    wb = libro(ruta, data_only=False)
+    return {(i, j) for i, f in enumerate(wb[nombre].iter_rows(values_only=True), 1)
+            for j, v in enumerate(f, 1)
+            if isinstance(v, str) and v.startswith("=") and "TODAY()" in v.upper()}
+
+
 def hoja(wb, nombre, ruta):
     """Igual que wb[nombre], pero si la hoja no está dice cuáles sí están."""
     if nombre not in wb.sheetnames:

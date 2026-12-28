@@ -72,33 +72,11 @@ import p1_uno_a_uno as p1x
 
 warnings.filterwarnings("ignore")
 
-# La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
-# descarta los estilos con nombre —que en el REPORTE_GERENCIAL son 11 de sus 12
-# MB— y abre en modo read_only, con lo que un corte pasa de ~30 s a ~5 s. Si el
-# módulo se copia suelto a otra parte, se cae a la apertura normal de openpyxl y
-# todo sigue funcionando, solo que más lento.
+# Abrir los Excel y publicar en el HTML es igual en los cuatro módulos: vive en la
+# raíz, en `qaqc_excel.py` y `qaqc_html.py`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-try:
-    from qaqc_excel import libro, hoja        # noqa: F401
-except ImportError:
-    try:
-        from openpyxl import load_workbook
-    except ImportError:
-        sys.exit("Falta openpyxl.  Instálalo con:  pip install openpyxl")
-
-    def libro(ruta, **kw):
-        kw.setdefault("data_only", True)
-        p = Path(ruta)
-        if not p.exists():
-            sys.exit(f"No existe el archivo: {p}")
-        return load_workbook(p, **kw)
-
-    def hoja(wb, nombre, ruta):
-        if nombre not in wb.sheetnames:
-            sys.exit(f"«{Path(ruta).name}» no trae la hoja «{nombre}». "
-                     f"Trae: {', '.join(wb.sheetnames[:8])}")
-        return wb[nombre]
-
+from qaqc_excel import hoja, libro  # noqa: E402
+from qaqc_html import inyectar  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 
@@ -1118,35 +1096,6 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
     }
 
 
-MARCA_INI = "<!-- === DESALADORA:INICIO ==="
-MARCA_FIN = "<!-- === DESALADORA:FIN === -->"
-
-
-def inyectar_en_html(ruta_html, datos):
-    """Reemplaza el bloque de datos de Desaladora dentro de index.html.
-
-    Se inyecta en el propio HTML (y no en un .js aparte) para que el panel siga
-    siendo UN archivo portable: se puede enviar por correo tal cual.
-    """
-    if not ruta_html.exists():
-        avisos.append(f"No se encontró {ruta_html.name}; solo se escribió el JSON.")
-        return False
-    html = ruta_html.read_text(encoding="utf-8")
-    i, f = html.find(MARCA_INI), html.find(MARCA_FIN)
-    if i == -1 or f == -1 or f < i:
-        avisos.append(f"No se encontraron las marcas DESALADORA en {ruta_html.name}; "
-                      f"el panel quedó con los datos anteriores.")
-        return False
-    bloque = (
-        MARCA_INI + " (bloque generado por desaladora.py — no editar a mano) -->\n"
-        "<script>\nconst DES = "
-        + json.dumps(datos, ensure_ascii=False, indent=1)
-        + ";\n</script>\n"
-    )
-    ruta_html.write_text(html[:i] + bloque + html[f:], encoding="utf-8")
-    return True
-
-
 # =============================================================================
 def main():
     ap = argparse.ArgumentParser(
@@ -1210,7 +1159,7 @@ def main():
 
     destino = AQUI / "datos_desaladora.json"
     destino.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
-    inyectado = inyectar_en_html(AQUI / "index.html", datos)
+    inyectado = inyectar(AQUI / "index.html", "DESALADORA", "DES", datos, "desaladora.py", avisos)
 
     # ---------------- resumen en pantalla ----------------
     pc = lambda a, b: f"{pct1(a, b):.1f}%".replace(".", ",") if b else "—"

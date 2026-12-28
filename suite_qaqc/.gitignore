@@ -1,16 +1,7 @@
-# Salida del generador: se rearma con `node armar_suite.js`.
-# Son ~8 MB por corte; versionarla infla el repositorio sin aportar nada.
-Suite_QAQC.html
+# La suite y las tres PPT SÍ se versionan: pesan poco y la suite se descarga desde
+# GitHub, que es la vía que funciona.
 
 # Copia del panel, que ya se versiona en panel_control_TOP_P1/index.html.
 # Si aparece aquí, el generador la prefiere y el módulo queda congelado.
 modulos/cierre_qaqc.html
 modulos/no_conformidades.html
-
-# Dependencias del generador del informe de Protocolos (pptxgenjs).
-node_modules/
-package-lock.json
-
-# El informe de Protocolos se regenera con `node gen_ppt_protocolos.js`
-# en cada corte, igual que las otras dos PPT.
-Informe_Protocolos.pptx

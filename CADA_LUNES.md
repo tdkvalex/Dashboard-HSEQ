@@ -22,16 +22,18 @@ cualquier cambio en las reglas lo hereda sin tocarse.
 La página **no se envía al cliente**: el entregable sigue siendo
 `suite_qaqc/Suite_QAQC.html`, un solo archivo que va por correo tal cual.
 
-## Por terminal — lo mismo, en tres comandos
+## Por terminal — lo mismo, en un comando
 
 ```bash
-python3 actualizar_semana.py --entrada ~/Descargas/corte_10-08
-python3 verificar_suite.py
-python3 auditoria_datos.py ~/Descargas/corte_10-08
+python3 actualizar_semana.py --entrada ~/Descargas/corte_04-01 --corte 2027-01-04 --revisar
 ```
 
-El Centro de Carga corre el primero de los tres. Los otros dos siguen siendo a mano:
-verifican el entregable ya armado.
+Carga lo que llegó, arma la suite, corre la auditoría y la verificación, y termina con la tabla de
+qué cambió contra la semana anterior. Si los archivos llegan de a uno, se repite con la misma
+carpeta: cada vez procesa lo que haya.
+
+El Centro de Carga hace la carga y arma la suite, pero no la revisa: después de usarlo hay que
+correr `verificar_suite.py` y `auditoria_datos.py <carpeta>`.
 
 ---
 
@@ -113,8 +115,7 @@ la corrida.
 
 **El dashboard de Protocolos es el único que no se puede regenerar aquí.** Llega
 armado de otro equipo y vive en `suite_qaqc/modulos/protocolos.html`, que **sí se
-versiona** —son 3 MB por corte, pero es la única copia que queda si el equipo no
-lo reenvía—. Aun así, **guarda una copia fuera del repositorio cada vez que
+versiona**, sin su generador de PPT, que aquí no se usa. Aun así, **guarda una copia fuera del repositorio cada vez que
 llegue uno nuevo.** Si se pierde, la suite no se puede armar hasta que ese equipo
 lo reenvíe — y el generador se detiene en vez de publicar Protocolos en 0 %, que
 se lee como «sin avance» y no como «sin dato».
@@ -209,8 +210,7 @@ bloques distintos del mismo archivo, así que corren **en serie**, no en paralel
 **Lo que no llega, no se toca.** Cada módulo conserva su corte anterior, y por eso los tres
 proyectos suelen quedar a fechas distintas: el panel lo declara con el aviso «cortes mixtos».
 
-**Cuánto demora.** Un corte completo son unos **6 segundos** —el reconocimiento de la
-carpeta, menos de 1—. Si alguna vez se dispara, casi siempre es un Excel que llegó con
+**Cuánto demora.** Cargar y armar un corte completo son unos **6 segundos**, y revisarlo otros 9. Si alguna vez se dispara, casi siempre es un Excel que llegó con
 `styles.xml` inflado: `qaqc_excel.py` los descarta al vuelo y lo explica ahí mismo.
 
 ---
@@ -238,6 +238,9 @@ que las partes sumen el total, que la semana informada vaya de lunes a domingo y
 que el ritmo no tenga huecos. Pasándole la carpeta del corte agrega el cruce
 contra el Excel de origen, que es el único capaz de pillar un error de lectura.
 También sale con error si algo falla.
+
+`historico.py` muestra qué cambió contra la semana anterior, módulo por módulo. Los cortes
+publicados quedan en `historico/`, unos 20 KB cada uno.
 
 `dibujar_ppt.py` convierte las tres PPT a imágenes en unos 8 segundos. Vale
 mirarlas cuando cambia el formato o una cifra crece mucho: el texto del XML no

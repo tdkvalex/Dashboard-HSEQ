@@ -8,11 +8,14 @@ Leída sola, la cifra dice lo contrario de lo que ocurrió.
 Se guarda por número de punch la prioridad, si está cerrado y su fecha, para los
 dos últimos cortes, y se cruza ítem a ítem al cargar el siguiente.
 """
-import json
+import sys
 from collections import Counter
 from pathlib import Path
 
-ARCHIVO = Path(__file__).resolve().parent / "punch_historial.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from historico import desempaquetar, empaquetar  # noqa: E402
+
+ARCHIVO = Path(__file__).resolve().parent / "punch_historial.json.gz"
 PRIORIDADES = ("P1", "P2")
 
 
@@ -29,11 +32,11 @@ def registrar(items, hoy):
     corte, foto = hoy.strftime("%Y-%m-%d"), _foto(items)
     if not foto:
         return None
-    hist = json.loads(ARCHIVO.read_text(encoding="utf-8")) if ARCHIVO.exists() else {}
+    hist = desempaquetar(ARCHIVO.read_bytes()) if ARCHIVO.exists() else {}
     hist[corte] = foto
     previos = sorted(c for c in hist if c < corte)
     hist = {c: hist[c] for c in sorted(set(previos[-1:]) | {corte} | {c for c in hist if c > corte})}
-    ARCHIVO.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ARCHIVO.write_bytes(empaquetar(hist))
     if not previos:
         return None
     antes = hist[previos[-1]]

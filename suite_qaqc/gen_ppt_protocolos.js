@@ -26,7 +26,8 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pc, pct, plural, signo, corta, lista, X0, ANCHO } = K;
+const E = require("../entrega_ppt.js");
+const { C, nf, pc, pct, plural, lista, X0, ANCHO } = K;
 
 const AQUI = __dirname;
 const MOD = path.join(AQUI, "modulos", "protocolos.html");
@@ -170,7 +171,7 @@ p.defineLayout({ name: "W", width: 13.333, height: 7.5 });
 p.layout = "W";
 p.author = "Gestión de Calidad";
 p.title = "Control de Protocolos — Gestión de Calidad";
-const B = K.crear(p, { aqui: AQUI, cap: CAP });
+const B = K.crear(p, { cap: CAP });
 const FORMULA = "KPI = (P) + (AP) sobre (P) + (AP) + (AE) + (C): es el % pendiente, así que menos es mejor.";
 
 // ---------- historia ----------
@@ -351,20 +352,44 @@ PROY.forEach((x, n) => {
 // =====================================================================
 // Guardar y embeber
 // =====================================================================
-p.writeFile({ fileName: SALIDA }).then(() => {
-  const laminas = B.laminas();
-  const b64 = fs.readFileSync(SALIDA).toString("base64");
-  const peso = (fs.statSync(SALIDA).size / 1048576).toFixed(1) + " MB";
-  const fecha = (CORTE || "").replace(/[^0-9a-zA-Z]/g, "") || "corte";
-  const nombre = `Informe_Protocolos_${fecha}.pptx`;
+/** Lo que el dashboard trae solo para su generador de PPT, que aquí no se usa.
+ *
+ *  Su botón queda reemplazado por el informe de este script y su ventana se
+ *  quita, así que nada puede llegar a esa librería ni a las tres fotos de
+ *  portada: 1,4 de los 3,2 MB que pesa. El logo se cambia por el mismo, en el
+ *  tamaño en que se ve. Lo demás se deja tal cual, incluido el lector de Excel
+ *  de «Cargar Archivo», que sigue funcionando.
+ *
+ *  Cada recorte se hace solo si encuentra exactamente lo que busca. Si el otro
+ *  equipo cambia el dashboard, ese tramo se conserva entero y se avisa. */
+function aligerar(html) {
+  const antes = html.length, quedan = [];
+  const quitar = (que, re, por) => {
+    if ((html.match(new RegExp(re.source, re.flags + "g")) || []).length === 1) html = html.replace(re, por);
+    else quedan.push(que);
+  };
+  quitar("la librería de PPT", /<script>\s*\/\* ═+ INLINED: PptxGenJS [\s\S]*?<\/script>\s*/, () => "");
+  quitar("las fotos de portada", /const PROJ_IMAGES = \{[\s\S]*?\n\};/, () => "const PROJ_IMAGES = {};");
+  quitar("el logo", /const LOGO_BESALCO = '[A-Za-z0-9+/=]+'/,
+    () => `const LOGO_BESALCO = '${E.uriLogo(false).split(",")[1]}'`);
+  if (quedan.length) console.log(`Aviso: el dashboard cambió y no se pudo aligerar ${quedan.join(" ni ")}; quedó entero.`);
+  return { html, menos: antes - html.length };
+}
 
+const [dd, mm, aaaa] = E.partir(CORTE) || [];
+E.escribir(p, {
+  salida: SALIDA, corte: CORTE, laminas: B.laminas(),
+  nombre: `Informe_Protocolos_${dd ? dd + mm + aaaa.slice(2) : "corte"}.pptx`,
+}).then((meta) => {
   // Se reemplaza el bloque anterior si ya estaba: el dashboard llega nuevo cada
   // semana, pero si alguien corre esto dos veces no se acumulan copias.
   let html = HTML0;
   const a = html.indexOf(MARCA_INI);
-  if (a >= 0) {
-    const b = html.indexOf(MARCA_FIN, a);
-    html = html.slice(0, a) + html.slice(b + MARCA_FIN.length);
+  if (a >= 0) html = html.slice(0, a).trimEnd() + "\n" + html.slice(html.indexOf(MARCA_FIN, a) + MARCA_FIN.length).trimStart();
+  else {
+    const r = aligerar(html);
+    html = r.html;
+    console.log(`Dashboard aligerado en ${E.mb(r.menos)}: su generador de PPT ya no se usa.`);
   }
   const bloque = `
 ${MARCA_INI}
@@ -373,7 +398,7 @@ ${MARCA_INI}
    Conformidades. El botón lo descarga de un clic: no se arma nada en el
    navegador, así que lo que baja el usuario es exactamente lo que revisó
    verificar_suite.py. */
-const PPTX_PROT = {"nombre":${JSON.stringify(nombre)},"corte":${JSON.stringify(CORTE)},"laminas":${laminas},"peso":${JSON.stringify(peso)},"b64":"${b64}"};
+const PPTX_PROT = ${JSON.stringify(meta)};
 (function () {
   const b = document.getElementById('reportBtn');
   if (!b) return;
@@ -403,10 +428,8 @@ const PPTX_PROT = {"nombre":${JSON.stringify(nombre)},"corte":${JSON.stringify(C
 ${MARCA_FIN}
 `;
   const cierre = html.lastIndexOf("</body>");
-  html = cierre >= 0 ? html.slice(0, cierre) + bloque + html.slice(cierre) : html + bloque;
+  html = cierre >= 0 ? html.slice(0, cierre) + bloque.trimStart() + html.slice(cierre) : html + bloque;
   fs.writeFileSync(MOD, html, "utf8");
-
-  console.log(`PPT generada: ${SALIDA}`);
-  console.log(`Informe embebido en modulos/protocolos.html (${nombre} · ${laminas} láminas · ${peso}).`);
+  console.log(`Informe embebido en modulos/protocolos.html (${meta.nombre} · ${meta.laminas} láminas · ${meta.peso}).`);
   if (CORTES.length > 1) console.log(`Aviso: cortes mixtos entre proyectos — ${CORTES.join(" · ")}`);
-});
+}).catch(E.fallar);

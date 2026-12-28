@@ -17,12 +17,11 @@ la portada de la suite y las PPT digan el mismo número. Cinco cruces:
 
 Sale con error si algo falla, así que sirve en cualquier automatismo.
 """
-import json, re, subprocess, sys, warnings, zipfile
+import json, re, sys, warnings
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 warnings.filterwarnings("ignore")
-from openpyxl import load_workbook
 
 R = Path(__file__).resolve().parent
 
@@ -38,13 +37,14 @@ ENTRADA = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else None
 # log del cliente pasó a llamarse `Log_Control_NC_MASA` y dejó de encontrarse—,
 # y un auditor que no encuentra la fuente calla en vez de fallar, que es peor.
 sys.path.insert(0, str(R))
-try:
-    from actualizar_semana import explorar
-except ImportError:
-    explorar = None
+import historico
+from actualizar_semana import explorar
+# Solo la APERTURA es compartida: salta los estilos, que eran 21 de los 25 s de
+# esta auditoría. Qué hoja, qué columna y qué cuenta se resuelven aquí aparte.
+from qaqc_excel import libro
 
 _HALLADOS = {}
-if ENTRADA and ENTRADA.is_dir() and explorar:
+if ENTRADA and ENTRADA.is_dir():
     _HALLADOS = {rol: ruta for rol, (ruta, _) in explorar(ENTRADA)[0].items()}
 
 NCX = _HALLADOS.get("nc_data")
@@ -77,7 +77,7 @@ kp  = json.loads((R / "suite_qaqc/kpis_suite.json").read_text())
 print("1 · EL EXCEL CONTRA EL JSON" + ("" if (NCX or TAL_D) else "  (sin carpeta de origen: se omite)"))
 
 if NCX and EXT:
-    wb = load_workbook(NCX, data_only=True, read_only=True)
+    wb = libro(NCX)
     it = wb["Observaciones"].iter_rows(values_only=True); next(it)
     filas = [f for f in it if f[0] not in (None, "")]
     odm = lambda f: str(f[5]).strip() == "Opción de Mejora"
@@ -91,7 +91,7 @@ if NCX and EXT:
     n_odm = sum(1 for f in filas if odm(f))
     n_cli = sum(1 for f in filas if cli_arq(f) and not odm(f))
     utiles = [f for f in filas if not odm(f) and not cli_arq(f)]
-    wb2 = load_workbook(EXT, data_only=True, read_only=True)
+    wb2 = libro(EXT)
     _hoja = wb2["Disposición NC-Externas"]
     # Las columnas del log se resuelven por su encabezado —fila 4—, y por cuenta
     # propia: el cliente las mueve, y en el corte 21-09-2026 dos columnas nuevas
@@ -155,7 +155,7 @@ elif ENTRADA:
     nota("NC · no se encontró el Data_NCR o la planilla de externas: no se cruzó contra el Excel")
 
 if TAL_D:
-    wbt = load_workbook(TAL_D, data_only=True, read_only=True)
+    wbt = libro(TAL_D)
     dt = [f for f in wbt["DT"].iter_rows(min_row=10, values_only=True) if f[0] is not None]
     chk(tal["dt"]["global"]["total"] == len(dt), "Talabre · registros de DT",
         f"Excel {len(dt)} · JSON {tal['dt']['global']['total']}")
@@ -167,7 +167,7 @@ if DES_R:
     # encabezado de tres pisos por cuenta propia. El proyecto le agrega columnas
     # —al 15-09-2026 corrió el estatus de la 32 a la 35— y leído por posición el
     # panel publicaba las 95 carpetas «Sin entregar», 36 de ellas aprobadas.
-    wbd = load_workbook(DES_R, data_only=True, read_only=True)
+    wbd = libro(DES_R)
     wsd = wbd["REPORTE GERENCIAL"]
     _f = {r: next(wsd.iter_rows(min_row=r, max_row=r, values_only=True), ())
           for r in (9, 10)}
@@ -204,7 +204,7 @@ if ARQ_F:
     # Arqueros no tenía ningún cruce contra su Excel: era el único de los tres
     # frentes cuyo lector nadie contrastaba, y es el que peor está. Se reconta
     # aquí resolviendo los encabezados por cuenta propia.
-    wba = load_workbook(ARQ_F, data_only=True, read_only=True)
+    wba = libro(ARQ_F)
     wsd = wba["BD Detalles Terminación"]
     cd = _cols(wsd)
     iT, iE, iS = cd.get("tipo"), cd.get("estatus"), cd.get("subsistema")
@@ -220,7 +220,7 @@ if ARQ_F:
         _id = lambda v: str(v).strip()
         _pend = {}
         if ARQ_P1:
-            _wp = load_workbook(ARQ_P1, data_only=True, read_only=True)["Punch list"]
+            _wp = libro(ARQ_P1)["Punch list"]
             _cp = _cols(_wp)
             _pend = {_id(f[_cp["#"]]): (str(f[_cp["tipo"]]).strip(),
                                         " ".join(str(f[_cp["atrasado"]] or "").split()).lower() in ("si", "sí"))
@@ -270,7 +270,7 @@ if TAL_S:
     # Se leía con fila y columna fijas (fila 5, columna 2). Funcionó hasta que el
     # proyecto cambió de libro; la fila del encabezado se busca por su contenido
     # para que un corrimiento no pase callado, que es lo que ya costó tres veces.
-    wbs = load_workbook(TAL_S, data_only=True)
+    wbs = libro(TAL_S)
     wst = wbs["STATUS"]
     _nf, _ct = None, {}
     for _r in range(1, 9):
@@ -385,7 +385,7 @@ else:
 # 3.598 ítems y la emisión del 27-12 con 3.704— y se publicó la antigua.
 DES_P = _HALLADOS.get("des_punch")
 if DES_P:
-    _wbp, _mejor = load_workbook(DES_P, data_only=True, read_only=True), None
+    _wbp, _mejor = libro(DES_P), None
     for _h in _wbp.worksheets:
         _fs = list(_h.iter_rows(values_only=True))
         for _i, _f in enumerate(_fs[:15]):
@@ -958,21 +958,21 @@ print("7 · CONTINUIDAD CONTRA EL CORTE ANTERIOR")
 # volvió a 43 recién cuando las columnas pasaron a resolverse por encabezado.
 # Tres entregables salieron con esa cifra en cero y ninguna comprobación chistó.
 ACUMULATIVAS = {
-    "panel_control_TOP_P1/datos_desaladora.json": {
+    "des": {
         "carpetas · tarjeta verde":  ("carpetas", "tarjetaVerde"),
         "carpetas · aprobadas":      ("carpetas", "aprobadas"),
         "carpetas · entregadas":     ("carpetas", "entregadas"),
         "punch · cerrados":          ("punch", "global", "cerrados"),
     },
-    "panel_control_TOP_P1/datos_talabre.json": {
+    "tal": {
         "DT · cerrados":             ("dt", "global", "cerrados"),
         "carpetas · avance PEC":     ("carpetas", "promedio"),
     },
-    "panel_control_TOP_P1/estatus_datos.json": {
+    "arq": {
         "carpetas TOP · entregadas": ("ctop", "global", "entregadas"),
         "P1 · cerrados":             ("dt", "tipos", "P1", "cerrados"),
     },
-    "modulo_nc/datos_nc.json": {
+    "nc": {
         "NC · cerradas":             ("global", "resumen", "cerradas"),
         "NC · registros":            ("control", "registros"),
     },
@@ -985,45 +985,30 @@ def _cava(d, ruta):
     return d
 
 
-def _version_anterior(arch):
-    """El último commit cuyo contenido difiere del actual; None si no hay git."""
-    try:
-        actual = (R / arch).read_bytes()
-        sha = subprocess.run(["git", "log", "--format=%H", "--", arch], cwd=R,
-                             capture_output=True, text=True, timeout=30).stdout.split()
-        for s in sha[:12]:
-            raw = subprocess.run(["git", "show", f"{s}:{arch}"], cwd=R,
-                                 capture_output=True, timeout=30).stdout
-            if raw and raw != actual:
-                return json.loads(raw.decode("utf-8"))
-    except Exception:
-        return None
-    return None
-
-
-_hubo = False
-for arch, campos in ACUMULATIVAS.items():
-    ant = _version_anterior(arch)
-    if ant is None:
-        continue
-    _hubo = True
-    corte_ant = (ant.get("meta") or {}).get("corteTexto") or "el corte anterior"
-    act = json.loads((R / arch).read_text())
-    for etq, ruta in campos.items():
-        try:
-            a, b = _cava(ant, ruta), _cava(act, ruta)
-        except (KeyError, TypeError):
-            continue
-        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
-            continue
-        chk(not (a > 0 and b == 0), f"Continuidad · {etq} no se desplomó a cero",
-            f"{corte_ant} traía {a} y ahora da 0 — se dejó de leer esa columna")
-        if a > 0 and 0 < b < a * 0.75:
-            nota(f"Continuidad · {etq} cae de {a} a {b} desde {corte_ant} "
-                 f"— confirmar que el retroceso es real")
-if not _hubo:
-    nota("Continuidad · no se pudo recuperar ningún corte anterior desde git: "
-         "no se comparó contra la semana pasada")
+# El corte publicado se compara con el de la SEMANA anterior, que guarda
+# `historico/`. Antes se buscaba en git el último commit distinto, y con varios
+# commits por lunes eso comparaba el corte consigo mismo a medio armar.
+_actual = max(datetime.strptime(x, "%d-%m-%Y").strftime("%Y-%m-%d")
+              for x in (des["meta"]["hoy"], tal["meta"]["hoy"], nc["meta"]["hoy"]))
+_previo = historico.anterior(_actual)
+if _previo is None:
+    nota("Continuidad · no hay ningún corte anterior en historico/: no se comparó contra la semana pasada")
+else:
+    _ant = historico.leer(_previo)
+    for _k, campos in ACUMULATIVAS.items():
+        act = {"des": des, "tal": tal, "arq": arq, "nc": nc}[_k]
+        for etq, ruta in campos.items():
+            try:
+                a, b = _cava(_ant[_k], ruta), _cava(act, ruta)
+            except (KeyError, TypeError):
+                continue
+            if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+                continue
+            chk(not (a > 0 and b == 0), f"Continuidad · {etq} no se desplomó a cero",
+                f"el {_previo} traía {a} y ahora da 0 — se dejó de leer esa columna")
+            if a > 0 and 0 < b < a * 0.75:
+                nota(f"Continuidad · {etq} cae de {a} a {b} desde el {_previo} "
+                     f"— confirmar que el retroceso es real")
 
 # ═══════════════ salida ═══════════════
 print()

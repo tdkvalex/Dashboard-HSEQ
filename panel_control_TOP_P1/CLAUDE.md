@@ -219,7 +219,7 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   igualdad, el de más ítems. El 28-12 venía la consolidada de siempre (3.598) y además «LISTADO PUNCH
   ITEMS 27.12» (3.704): se publicó primero la antigua. La auditoría ahora lo recuenta desde el Excel.
 - **El atraso puede bajar sin cierres.** `movimiento_punch.py` guarda la foto de cada corte en
-  `punch_historial.json` y cruza ítem a ítem: el 28-12 el atraso P1+P2 bajó de 200 a 12 y 187 fueron
+  `punch_historial.json.gz` y cruza ítem a ítem: el 28-12 el atraso P1+P2 bajó de 200 a 12 y 187 fueron
   cambios de fecha. Cuando pesan más que los cierres, panel, PPT y portada lo dicen.
 - **La ruta crítica se nombra por lo que está en poder de BSMT**, no por los atrasados, por lo mismo.
 - **Lo abierto se separa: por ejecutar y en revisión del cliente** («Listo para revisión» y «Listo para
@@ -514,7 +514,7 @@ Los scripts reemplazan solo su bloque; el resto del archivo se edita a mano.
 | `LOGO:INICIO/FIN` | `gen_ppt.js` | `const LOGOS` — logos en base64 |
 | `PPT:INICIO/FIN` | `gen_ppt.js` | `const PPTX` — la PPT en base64 |
 
-El panel es **un solo archivo portable** (~2,5 MB): logos y PPT van embebidos para que se pueda
+El panel es **un solo archivo portable** (~0,7 MB): logos y PPT van embebidos para que se pueda
 enviar por correo tal cual. **No romper esto** agregando referencias a archivos externos.
 
 El **resumen corporativo se calcula en el navegador** desde `D`, `DES` y `TAL` (funciones

@@ -12,6 +12,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { uriLogo } = require("../entrega_ppt.js");
 
 const AQUI = __dirname;
 const MODULOS = path.join(AQUI, "modulos");
@@ -28,7 +29,6 @@ const PROYECTOS = [
   { id: "ARQUEROS", codigo: "P2342", nombre: "Arqueros", cliente: "MASA",
     protocolos: "P2342", qaqc: "MASA" },
 ];
-const etiq = (p) => `${p.codigo} · ${p.nombre}`;
 
 // ---------------------------------------------------------------- utilidades
 const pct1 = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : 0);
@@ -393,12 +393,9 @@ if (!fs.existsSync(plantilla)) {
     "<!-- === KPIS:INICIO === -->\n<script>const KPIS = " +
     JSON.stringify(datos) + ";<\/script>\n");
 
-  const logo = path.join(AQUI, "besalco_logo_blanco.png");
   html = bloque(html, "<!-- === LOGO:INICIO === -->", "<!-- === LOGO:FIN === -->",
     "<!-- === LOGO:INICIO === -->\n<script>const LOGO = " +
-    (fs.existsSync(logo)
-      ? JSON.stringify("data:image/png;base64," + fs.readFileSync(logo).toString("base64"))
-      : "null") + ";<\/script>\n");
+    JSON.stringify(uriLogo(true)) + ";<\/script>\n");
 
   // Cada módulo puede venir de modulos/ o, si no está, de donde se genera.
   // Así el de Cierre QAQC no hay que copiarlo a mano en cada corte.

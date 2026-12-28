@@ -49,6 +49,8 @@ OPCIONES
   --corte AAAA-MM-DD fecha de referencia para atrasos y para la semana de NC.
                      Por defecto, hoy. **Usarla si se reprocesa un corte pasado**
   --solo a,b         correr solo algunos módulos: cierre, nc, protocolos, suite
+  --revisar          al terminar corre la auditoría y la verificación a la vez y
+                     muestra qué cambió contra el corte anterior
   --dry-run          mostrar qué se detectó y qué se correría, sin ejecutar nada
 """
 
@@ -67,9 +69,10 @@ warnings.filterwarnings("ignore")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import historico
     from qaqc_excel import hojas, libro
-except ImportError:
-    sys.exit("Falta qaqc_excel.py junto a este script.")
+except ImportError as e:
+    sys.exit(f"Falta un archivo junto a este script ({e.name}).")
 
 RAIZ = Path(__file__).resolve().parent
 QAQC = RAIZ / "panel_control_TOP_P1"
@@ -214,17 +217,13 @@ ROLES = {
     "tal_status":  "Talabre · status de subsistemas",
     "tal_dt":      "Talabre · registro de detalles de terminación",
     "arqueros":    "Arqueros · estatus resumen general",
+    "arq_p1":      "Arqueros · listado de P1 y P2 abiertos",
     "nc_data":     "No Conformidades · registro principal",
     "nc_externas": "No Conformidades · planilla del cliente MASA",
     "protocolos":  "Protocolos · dashboard actualizado",
 }
-
-# Archivos que NO alimentan ningún módulo: sirven para contrastar lo calculado
-# por una vía independiente. Que no lleguen no cambia ninguna cifra, así que su
-# ausencia no se anuncia como «se conserva el corte anterior».
-ROLES_CONTRASTE = {
-    "arq_p1": "Arqueros · listado de P1 y P2 abiertos",
-}
+# Qué módulo de `--solo` procesa cada archivo.
+MODULO_DE = {r: "nc" if r.startswith("nc_") else r if r == "protocolos" else "cierre" for r in ROLES}
 
 
 def explorar(carpeta):
@@ -314,7 +313,12 @@ def registro_leer():
 
 
 def registro_guardar(hallados, hoy):
-    """Deja la huella de cada archivo procesado, para contrastar el próximo corte."""
+    """Deja la huella de cada archivo PROCESADO, para contrastar el próximo corte.
+
+    Se llama solo con los roles que de verdad se corrieron. Con `--solo nc` se
+    marcaba como procesado todo lo que hubiera en la carpeta, y un archivo de otro
+    módulo que venía repetido dejaba de avisarse cuando le tocaba el turno.
+    """
     reg = registro_leer()
     for rol, (ruta, _) in hallados.items():
         hh = huella(ruta)
@@ -343,8 +347,7 @@ def repetidos(hallados, corte):
             continue
         if ant.get("corte") == corte:
             continue
-        etq = ROLES.get(rol) or ROLES_CONTRASTE.get(rol, rol)
-        notas.append(f"{etq}: «{ruta.name}» llega IDÉNTICO byte a byte al que se "
+        notas.append(f"{ROLES[rol]}: «{ruta.name}» llega IDÉNTICO byte a byte al que se "
                      f"procesó el {ant.get('corte', '—')}. Si el proyecto no emitió "
                      f"nada nuevo, está bien; si debía haber emitido, es el archivo "
                      f"equivocado.")
@@ -423,8 +426,22 @@ def revisar(hallados, publicado, corte=None):
         alertas.append(aviso)
     if "nc_data" in hallados and "nc_externas" not in hallados:
         alertas.append("Falta la planilla de NC externas del cliente. Sin ella Arqueros "
-                       "pierde las 36 NC que le levanta MASA y sale con 98,9% de cierre "
-                       "en vez de 78%.")
+                       "pierde todas las NC que le levanta MASA y su cierre sale mucho "
+                       "mejor de lo que es.")
+    # El listado de MASA manda sobre el estatus general en P1 y P2. Solo tiene
+    # sentido si es igual o más nuevo que él.
+    if "arq_p1" in hallados:
+        if "arqueros" not in hallados:
+            alertas.append("Llegó el listado de P1 y P2 de Arqueros sin su estatus general, y se "
+                           "aplica sobre él. Agrega el último estatus general, aunque sea el de "
+                           "la semana pasada.")
+        else:
+            ant = registro_leer().get("arq_p1", {})
+            if ant.get("sha256") == huella(hallados["arq_p1"][0]) and ant.get("corte") != corte \
+                    and registro_leer().get("arqueros", {}).get("sha256") != huella(hallados["arqueros"][0]):
+                alertas.append(f"El listado de P1 y P2 de Arqueros es el mismo del {ant.get('corte')} y el "
+                               f"estatus general es nuevo: el listado viejo pisaría datos más recientes. "
+                               f"Sácalo de la carpeta o pide el actualizado.")
     # Talabre NO entra aquí: procesa con uno solo y declara lo que conserva.
     for par, proyecto, que in (
         ({"des_reporte", "des_punch"}, "Desaladora", "reporte + punch"),
@@ -456,12 +473,50 @@ def correr(cmd, cwd, titulo, dry):
     return True, salida
 
 
+def preparar_node():
+    """Las PPT necesitan pptxgenjs, que no se versiona. En un equipo recién
+    estrenado faltaba y la corrida moría a medio camino, con los datos ya
+    cargados y las PPT de la semana pasada."""
+    if (RAIZ / "node_modules" / "pptxgenjs").is_dir():
+        return
+    npm = shutil.which("npm")
+    if npm:
+        print(f"{GRIS}Primera vez en este equipo: instalando lo que necesitan las PPT…{FIN}")
+        subprocess.run([npm, "install", "--silent", "--no-audit", "--no-fund"], cwd=RAIZ)
+    if not (RAIZ / "node_modules" / "pptxgenjs").is_dir():
+        sys.exit(f"{MAL} Falta pptxgenjs para generar las PPT y no se pudo instalar. "
+                 f"Con Node instalado, correr «npm install» en {RAIZ}. No se procesó nada.")
+
+
+def revision(entrada, corte):
+    """Auditoría y verificación a la vez, y qué cambió contra el corte anterior."""
+    print("\nREVISANDO (auditoría de datos y verificación de la suite)…")
+    procs = [(t, subprocess.Popen([sys.executable, *cmd], cwd=RAIZ, text=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+             for t, cmd in (("Auditoría de datos", ["auditoria_datos.py", str(entrada)]),
+                            ("Verificación de la suite", ["verificar_suite.py"]))]
+    bien = True
+    for titulo, p in procs:
+        salida = p.communicate()[0]
+        # Los fallos y avisos siempre; lo que está bien, solo el resumen.
+        for linea in salida.splitlines():
+            if any(m in linea for m in ("✕", "▲", "Traceback", "Error:", "comprobaciones OK")):
+                print("  " + linea.strip())
+        print(f"{OK if p.returncode == 0 else MAL} {titulo}")
+        bien = bien and p.returncode == 0
+    historico.imprimir(corte)
+    return bien
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--entrada", required=True, help="Carpeta con los archivos del corte")
     ap.add_argument("--corte", help="Fecha de referencia AAAA-MM-DD (por defecto, hoy)")
     ap.add_argument("--solo", help="cierre,nc,protocolos,suite — por defecto, todo")
+    ap.add_argument("--revisar", action="store_true",
+                    help="Al terminar, correr la auditoría y la verificación, y comparar "
+                         "contra el corte anterior")
     ap.add_argument("--dry-run", action="store_true", help="Solo mostrar el plan")
     ap.add_argument("--igual", action="store_true",
                     help="Procesar aunque haya avisos (archivo viejo, falta la planilla "
@@ -487,16 +542,16 @@ def main():
     publicado = corte_publicado()
 
     print("\nARCHIVOS RECONOCIDOS")
-    for rol, etq in ROLES_CONTRASTE.items():
-        if rol in hallados:
-            print(f"  {OK} {etq:46s} {hallados[rol][0].name}")
     for rol, etq in ROLES.items():
         if rol in hallados:
             r, f = hallados[rol]
             extra = f"  {GRIS}dato hasta {dmy(f)}{FIN}" if f else ""
             print(f"  {OK} {etq:46s} {r.name}{extra}")
         else:
-            print(f"  {AV} {etq:46s} {AMBAR}no vino — se conserva el corte anterior{FIN}")
+            falta = "no vino — se conserva el corte anterior"
+            if rol == "arq_p1" and "arqueros" in hallados:
+                falta = "no vino — P1 y P2 salen del estatus general"
+            print(f"  {AV} {etq:46s} {AMBAR}{falta}{FIN}")
 
     for rol, r, f in descartes:
         print(f"  {AV} {ROLES[rol]}: se descartó «{r.name}» (dato hasta {dmy(f)}), "
@@ -562,6 +617,9 @@ def main():
     if not pasos and "suite" not in modulos:
         sys.exit(f"\n{MAL} No hay nada que procesar con los archivos de esa carpeta.")
 
+    if not args.dry_run and modulos - {"suite"}:
+        preparar_node()
+
     print(f"\n{'PLAN (dry-run, no se ejecuta nada)' if args.dry_run else 'PROCESANDO'}")
     for cmd, cwd, titulo in pasos:
         ok, _ = correr(cmd, cwd, titulo, args.dry_run)
@@ -594,21 +652,18 @@ def main():
         print(f"\n{GRIS}Dry-run: no se modificó ningún archivo.{FIN}")
         return
 
-    registro_guardar(hallados, hoy)
+    registro_guardar({r: v for r, v in hallados.items() if MODULO_DE[r] in modulos}, hoy)
+    if "suite" in modulos:
+        historico.guardar(hoy)
 
     print("\n" + "=" * 74)
     print(f"  {OK} LISTO — suite_qaqc/Suite_QAQC.html")
     print("=" * 74)
-    print("""
-ANTES DE ENVIAR, REVISAR:
-  1. Los AVISOS de arriba: cada script informa lo que no pudo clasificar y los
-     cruces que dejaron de cuadrar. Si aparece uno nuevo, investigar.
-  2. Abrir la suite y recorrer las 4 pestañas de cada módulo.
-  3. Que el botón «Descargar Informe» entregue la PPT en los dos módulos.
-  4. Que el corte de la franja superior sea el que corresponde.
-
-  Verificación automática:  python3 verificar_suite.py
-""")
+    if args.revisar:
+        sys.exit(0 if revision(entrada, hoy) else 1)
+    print("\nAntes de enviar, revisar los AVISOS de arriba y correr:\n"
+          f"  python3 auditoria_datos.py {entrada}\n  python3 verificar_suite.py\n"
+          "(o repetir este comando con --revisar, que hace las dos cosas)")
 
 
 if __name__ == "__main__":

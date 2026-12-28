@@ -115,7 +115,10 @@ la resolución del módulo— y compara: ese cruce es el que delata este error.
 
 **Trampa del archivo:** la «Fecha MASA» de las revisiones abiertas trae la fecha de hoy —es una
 fórmula que cuenta días de espera—, así que solo se lee como fecha de cierre cuando el status
-de esa misma revisión es «Aprobado».
+de esa misma revisión es «Aprobado». **Ni aun así basta:** seis cerradas (MASA-6, 8, 35, 47, 49 y 50)
+tienen `=HOY()` en esa celda, y hasta el 28-12-2026 se publicaron como cerradas ese mismo día, con
+«508 días» como el cierre más lento. `celdas_hoy()` de `qaqc_excel.py` las detecta: cuentan como
+cerradas pero sin fecha, quedan fuera de los plazos de cierre y se avisa para pedir la real.
 
 ### Levantados en la última semana (27-07 → 02-08): 3
 
@@ -159,7 +162,7 @@ el cliente y el script avisa. Ver «Dos fuentes» más arriba.
 
 `gen_ppt.js` va **después** porque regenera la PPT desde `datos_nc.json`, la **embebe** en
 `index.html` (botón «Descargar Informe») y embebe los logos. Correrlo antes deja el informe
-descargable desfasado respecto de las pestañas. Necesita `npm install` una sola vez.
+descargable desfasado respecto de las pestañas. Lo que necesita de Node se instala una sola vez, en la raíz.
 
 Para la suite no hay que copiar nada: el generador lee `modulo_nc/index.html` directamente.
 
@@ -340,8 +343,6 @@ Desaladora, pese a tener solo 1 NC abierta. Cierra todo, pero tarde.
 | `gen_ppt.js` | Genera la PPT y la embebe en el dashboard. Va después del script de Python |
 | `datos_nc.json` | Datos consolidados; la suite lee de aquí su KPI |
 | `Panel_No_Conformidades.pptx` | La PPT del corte, también disponible como archivo suelto |
-| `package.json` | La única dependencia: `pptxgenjs`. `npm install` una vez |
-| `besalco_logo*.png` | Logo corporativo. No versionados: se usan los de `panel_control_TOP_P1/` |
 
 ### Bloques marcados de `index.html`
 

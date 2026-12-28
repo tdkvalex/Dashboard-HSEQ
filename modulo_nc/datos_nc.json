@@ -7,7 +7,7 @@
   "hoy": "28-12-2026",
   "corte": "2026-12-28",
   "corteTexto": "28-12-2026",
-  "generado": "2026-12-28 17:32",
+  "generado": "2026-12-28 20:08",
   "fuente": "Data_NCR.xlsx"
  },
  "orden": [
@@ -1848,9 +1848,9 @@
     "abiertasInternas": 0,
     "costo": 3416.8,
     "conCosto": 45,
-    "medianaCierre": 140,
-    "promedioCierre": 145,
-    "maxCierre": 508
+    "medianaCierre": 135,
+    "promedioCierre": 135,
+    "maxCierre": 419
    },
    "porTipo": {
     "No Conformidad": {
@@ -1868,8 +1868,8 @@
      "abiertasInternas": 0,
      "costo": 606.8,
      "conCosto": 11,
-     "medianaCierre": 58,
-     "promedioCierre": 93,
+     "medianaCierre": 55,
+     "promedioCierre": 90,
      "maxCierre": 409
     },
     "Producto No Conforme": {
@@ -1906,9 +1906,9 @@
      "abiertasInternas": 0,
      "costo": 0,
      "conCosto": 0,
-     "medianaCierre": 187,
-     "promedioCierre": 204,
-     "maxCierre": 508
+     "medianaCierre": 176,
+     "promedioCierre": 171,
+     "maxCierre": 419
     }
    },
    "porOrigen": {
@@ -1946,9 +1946,9 @@
      "abiertasInternas": 0,
      "costo": 2840.0,
      "conCosto": 35,
-     "medianaCierre": 177,
-     "promedioCierre": 181,
-     "maxCierre": 508
+     "medianaCierre": 165,
+     "promedioCierre": 168,
+     "maxCierre": 419
     }
    },
    "porEmision": {
@@ -1986,9 +1986,9 @@
      "abiertasInternas": 0,
      "costo": 0,
      "conCosto": 0,
-     "medianaCierre": 148,
-     "promedioCierre": 167,
-     "maxCierre": 508
+     "medianaCierre": 133,
+     "promedioCierre": 145,
+     "maxCierre": 419
     },
     "Externa Subcontrato": {
      "total": 40,
@@ -2027,9 +2027,9 @@
      "abiertasInternas": 0,
      "costo": 576.8,
      "conCosto": 7,
-     "medianaCierre": 103,
-     "promedioCierre": 115,
-     "maxCierre": 347
+     "medianaCierre": 97,
+     "promedioCierre": 108,
+     "maxCierre": 315
     },
     "EXPEDITORÍA": {
      "total": 38,
@@ -2084,9 +2084,9 @@
      "abiertasInternas": 0,
      "costo": 0,
      "conCosto": 0,
-     "medianaCierre": 132,
-     "promedioCierre": 147,
-     "maxCierre": 508
+     "medianaCierre": 130,
+     "promedioCierre": 133,
+     "maxCierre": 419
     },
     "PIPING": {
      "total": 14,
@@ -2104,8 +2104,8 @@
      "costo": 0,
      "conCosto": 0,
      "medianaCierre": 28,
-     "promedioCierre": 107,
-     "maxCierre": 364
+     "promedioCierre": 75,
+     "maxCierre": 212
     },
     "ESTRUCTURA": {
      "total": 19,
@@ -2122,9 +2122,9 @@
      "abiertasInternas": 0,
      "costo": 0,
      "conCosto": 0,
-     "medianaCierre": 153,
-     "promedioCierre": 173,
-     "maxCierre": 496
+     "medianaCierre": 129,
+     "promedioCierre": 129,
+     "maxCierre": 345
     },
     "TOPOGRAFÍA": {
      "total": 4,
@@ -3246,9 +3246,9 @@
    "abiertasInternas": 1,
    "costo": 10688.5,
    "conCosto": 255,
-   "medianaCierre": 34,
-   "promedioCierre": 79,
-   "maxCierre": 508
+   "medianaCierre": 33,
+   "promedioCierre": 75,
+   "maxCierre": 419
   },
   "porTipo": {
    "No Conformidad": {
@@ -3267,7 +3267,7 @@
     "costo": 7214.4,
     "conCosto": 142,
     "medianaCierre": 30,
-    "promedioCierre": 65,
+    "promedioCierre": 64,
     "maxCierre": 409
    },
    "Producto No Conforme": {
@@ -3304,9 +3304,9 @@
     "abiertasInternas": 0,
     "costo": 3.0,
     "conCosto": 19,
-    "medianaCierre": 90,
-    "promedioCierre": 135,
-    "maxCierre": 508
+    "medianaCierre": 68,
+    "promedioCierre": 110,
+    "maxCierre": 419
    },
    "Reporte HSE Nivel Alto": {
     "total": 1,
@@ -3364,8 +3364,8 @@
     "costo": 9260.4,
     "conCosto": 167,
     "medianaCierre": 35,
-    "promedioCierre": 84,
-    "maxCierre": 508
+    "promedioCierre": 78,
+    "maxCierre": 419
    },
    "Sin clasificar": {
     "total": 11,
@@ -3423,8 +3423,8 @@
     "costo": 6053.3,
     "conCosto": 125,
     "medianaCierre": 30,
-    "promedioCierre": 68,
-    "maxCierre": 508
+    "promedioCierre": 61,
+    "maxCierre": 419
    },
    "Externa Subcontrato": {
     "total": 48,
@@ -3483,8 +3483,8 @@
     "costo": 2655.8,
     "conCosto": 121,
     "medianaCierre": 23,
-    "promedioCierre": 56,
-    "maxCierre": 347
+    "promedioCierre": 54,
+    "maxCierre": 315
    },
    "EXPEDITORÍA": {
     "total": 48,
@@ -3539,9 +3539,9 @@
     "abiertasInternas": 0,
     "costo": 0.0,
     "conCosto": 2,
-    "medianaCierre": 116,
-    "promedioCierre": 130,
-    "maxCierre": 508
+    "medianaCierre": 113,
+    "promedioCierre": 118,
+    "maxCierre": 419
    },
    "PIPING": {
     "total": 34,
@@ -3558,9 +3558,9 @@
     "abiertasInternas": 0,
     "costo": 10.0,
     "conCosto": 8,
-    "medianaCierre": 28,
-    "promedioCierre": 62,
-    "maxCierre": 364
+    "medianaCierre": 25,
+    "promedioCierre": 51,
+    "maxCierre": 269
    },
    "ELÉCTRICA": {
     "total": 30,
@@ -3596,9 +3596,9 @@
     "abiertasInternas": 0,
     "costo": 38.0,
     "conCosto": 3,
-    "medianaCierre": 61,
-    "promedioCierre": 128,
-    "maxCierre": 496
+    "medianaCierre": 56,
+    "promedioCierre": 94,
+    "maxCierre": 345
    },
    "TOPOGRAFÍA": {
     "total": 13,
@@ -4630,9 +4630,9 @@
    "abiertasInternas": 1,
    "costo": 10688.5,
    "conCosto": 255,
-   "medianaCierre": 33,
-   "promedioCierre": 79,
-   "maxCierre": 508
+   "medianaCierre": 31,
+   "promedioCierre": 75,
+   "maxCierre": 419
   },
   "porTipo": {
    "No Conformidad": {
@@ -4651,7 +4651,7 @@
     "costo": 7214.4,
     "conCosto": 142,
     "medianaCierre": 30,
-    "promedioCierre": 65,
+    "promedioCierre": 64,
     "maxCierre": 409
    },
    "Producto No Conforme": {
@@ -4688,9 +4688,9 @@
     "abiertasInternas": 0,
     "costo": 3.0,
     "conCosto": 19,
-    "medianaCierre": 90,
-    "promedioCierre": 135,
-    "maxCierre": 508
+    "medianaCierre": 68,
+    "promedioCierre": 110,
+    "maxCierre": 419
    },
    "Reporte HSE Nivel Alto": {
     "total": 1,
@@ -4748,8 +4748,8 @@
     "costo": 9260.4,
     "conCosto": 167,
     "medianaCierre": 35,
-    "promedioCierre": 84,
-    "maxCierre": 508
+    "promedioCierre": 78,
+    "maxCierre": 419
    },
    "Sin clasificar": {
     "total": 1,
@@ -4807,8 +4807,8 @@
     "costo": 6053.3,
     "conCosto": 125,
     "medianaCierre": 30,
-    "promedioCierre": 68,
-    "maxCierre": 508
+    "promedioCierre": 61,
+    "maxCierre": 419
    },
    "Externa Subcontrato": {
     "total": 48,
@@ -4867,8 +4867,8 @@
     "costo": 2655.8,
     "conCosto": 121,
     "medianaCierre": 23,
-    "promedioCierre": 56,
-    "maxCierre": 347
+    "promedioCierre": 54,
+    "maxCierre": 315
    },
    "EXPEDITORÍA": {
     "total": 48,
@@ -4923,9 +4923,9 @@
     "abiertasInternas": 0,
     "costo": 0.0,
     "conCosto": 2,
-    "medianaCierre": 116,
-    "promedioCierre": 130,
-    "maxCierre": 508
+    "medianaCierre": 113,
+    "promedioCierre": 118,
+    "maxCierre": 419
    },
    "PIPING": {
     "total": 34,
@@ -4942,9 +4942,9 @@
     "abiertasInternas": 0,
     "costo": 10.0,
     "conCosto": 8,
-    "medianaCierre": 28,
-    "promedioCierre": 62,
-    "maxCierre": 364
+    "medianaCierre": 25,
+    "promedioCierre": 51,
+    "maxCierre": 269
    },
    "ELÉCTRICA": {
     "total": 30,
@@ -4980,9 +4980,9 @@
     "abiertasInternas": 0,
     "costo": 38.0,
     "conCosto": 3,
-    "medianaCierre": 61,
-    "promedioCierre": 128,
-    "maxCierre": 496
+    "medianaCierre": 56,
+    "promedioCierre": 94,
+    "maxCierre": 345
    },
    "TOPOGRAFÍA": {
     "total": 13,

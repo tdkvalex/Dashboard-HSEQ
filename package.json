@@ -1,0 +1,6 @@
+{
+  "name": "suite-qaqc",
+  "private": true,
+  "description": "Única dependencia de Node de la suite: arma las tres PPT. Se instala una vez, aquí en la raíz, con preparar.sh",
+  "dependencies": { "pptxgenjs": "4.0.1" }
+}

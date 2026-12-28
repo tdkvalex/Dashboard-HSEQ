@@ -318,7 +318,7 @@ descarga la presentación desde ahí.
 El archivo se descarga como `Panel_CRP_DDMMAA.pptx`, con el corte más reciente de los tres
 proyectos, para que informes de semanas distintas no se pisen en la carpeta de descargas.
 
-Esto suma unos 2,3 MB al panel (queda en ~2,5 MB). Si todavía no se ha corrido `gen_ppt.js`,
+Esto suma unos 0,25 MB al panel. Si todavía no se ha corrido `gen_ppt.js`,
 el botón aparece deshabilitado explicando qué falta, en vez de fallar al hacer clic.
 
 ## Formato de la PPT (fijo)
@@ -382,7 +382,8 @@ de una décima respecto de ese bloque intermedio.
 ## Logo
 
 El logo de Besalco Montajes va **arriba a la izquierda**, sin recuadro, igual que en el
-dashboard de Protocolos. La carpeta guarda dos versiones:
+dashboard de Protocolos. Las dos versiones están en `logos/`, en la raíz, y las usan los tres
+módulos, la portada y las PPT (1.000 px de ancho: 300 ppp en la lámina):
 
 | Archivo | Uso |
 |---|---|
@@ -392,7 +393,7 @@ dashboard de Protocolos. La carpeta guarda dos versiones:
 `gen_ppt.js` los **embebe en `index.html`** como data URI, así el panel se puede enviar por
 correo sin adjuntar la imagen aparte, y el panel elige la versión que corresponde al tema
 activo. Si algún día cambia el logo, basta reemplazar los PNG y volver a correr `gen_ppt.js`.
-La versión blanca se obtiene de la de color conservando su silueta:
+La versión blanca se obtiene de la de color conservando su silueta, desde `logos/`:
 
 ```bash
 python3 -c "from PIL import Image; im=Image.open('besalco_logo.png').convert('RGBA'); \

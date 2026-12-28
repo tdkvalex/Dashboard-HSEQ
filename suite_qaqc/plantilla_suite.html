@@ -85,12 +85,8 @@
   .mixto { margin-left:8px; font-size:9px; letter-spacing:.5px; text-transform:uppercase;
     color:var(--warn,#f59e0b); border:1px dashed currentColor; border-radius:4px;
     padding:1px 6px; cursor:help; }
-  .btn { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:10.5px; letter-spacing:.3px;
-    cursor:pointer; display:inline-flex; align-items:center; gap:5px; color:var(--gold);
-    background: linear-gradient(135deg, rgba(30,61,123,.85), rgba(20,45,90,.9));
-    border:1px solid rgba(248,189,25,.45); border-radius:6px; padding:4px 11px; transition:all .2s; }
-  .btn:hover { background: linear-gradient(135deg, rgba(40,80,160,.9), rgba(248,189,25,.2));
-    border-color: rgba(248,189,25,.7); }
+
+
 
   /* ── contenedor ── */
   main { flex:1; min-height:0; display:flex; flex-direction:column; }
@@ -152,7 +148,7 @@
   /* Las que faltan por cerrar, bajo las terminadas: «126 de 218» obliga a restar
      de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
   .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
-  .falta.cli2 { color:var(--teal); font-weight:700; }
+
   #tiene .g { font-size:15px; } #tiene .fte { font-weight:700; }
   .cli3 { color:var(--teal); } .bsmt3 { color:var(--amber); } .atr3 { color:var(--red); font-weight:700; } .cero3 { color:var(--t3); font-weight:400; }
   .falta.atr { color:var(--red); font-weight:700; }
@@ -207,12 +203,10 @@
   .vacio h3 { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700;
     letter-spacing:1px; margin:0; text-transform:uppercase; }
   .vacio p { max-width:660px; margin:0; font-size:12.5px; line-height:1.7; color:var(--t2); }
-  .vacio .contrato { text-align:left; background:var(--s1); border:1px solid var(--bdr);
-    border-radius:10px; padding:16px 20px; max-width:680px; margin-top:6px; }
-  .vacio .contrato h4 { font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:1.5px;
-    color:var(--gold); margin:0 0 10px; text-transform:uppercase; }
-  .vacio .contrato ol { margin:0; padding-left:18px; font-size:11.5px; line-height:1.8; color:var(--t2); }
-  .vacio .contrato b { color: var(--t1); }
+
+
+
+
 
   @media (max-width:768px) {
     header { padding:8px 14px; } h1 { font-size:13px; letter-spacing:.3px; }
@@ -303,7 +297,6 @@ const nf = (n) => (n == null ? "—" : n.toLocaleString('es-CL'));
 const pc = (v) => (v == null ? "—" : v.toLocaleString('es-CL') + "%");
 const raz = (a, b) => (b ? Math.round(1000 * a / b) / 10 : null);
 const pl = (n, uno, varios) => `${nf(n)} ${n === 1 ? uno : varios}`;
-const lista = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
 
 if (LOGO) $('logo').src = LOGO; else $('logo').style.display = 'none';
 

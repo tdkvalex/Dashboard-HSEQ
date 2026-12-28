@@ -58,7 +58,7 @@ import json
 import sys
 import unicodedata
 import warnings
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime, timedelta
 from math import floor
 from pathlib import Path
@@ -66,33 +66,11 @@ from statistics import median
 
 warnings.filterwarnings("ignore")
 
-# La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
-# descarta los estilos con nombre —que en el REPORTE_GERENCIAL son 11 de sus 12
-# MB— y abre en modo read_only, con lo que un corte pasa de ~30 s a ~5 s. Si el
-# módulo se copia suelto a otra parte, se cae a la apertura normal de openpyxl y
-# todo sigue funcionando, solo que más lento.
+# Abrir los Excel y publicar en el HTML es igual en los cuatro módulos: vive en la
+# raíz, en `qaqc_excel.py` y `qaqc_html.py`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-try:
-    from qaqc_excel import libro, hoja        # noqa: F401
-except ImportError:
-    try:
-        from openpyxl import load_workbook
-    except ImportError:
-        sys.exit("Falta openpyxl.  Instálalo con:  pip install openpyxl")
-
-    def libro(ruta, **kw):
-        kw.setdefault("data_only", True)
-        p = Path(ruta)
-        if not p.exists():
-            sys.exit(f"No existe el archivo: {p}")
-        return load_workbook(p, **kw)
-
-    def hoja(wb, nombre, ruta):
-        if nombre not in wb.sheetnames:
-            sys.exit(f"«{Path(ruta).name}» no trae la hoja «{nombre}». "
-                     f"Trae: {', '.join(wb.sheetnames[:8])}")
-        return wb[nombre]
-
+from qaqc_excel import celdas_hoy, libro  # noqa: E402
+from qaqc_html import inyectar  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 
@@ -457,8 +435,9 @@ def leer_externas(ruta, hoy, proyecto="ARQUEROS"):
         return []
     col = lambda f, k: f[c[k]] if c[k] is not None and c[k] < len(f) else None
 
-    items = []
-    for f in ws.iter_rows(min_row=FILA_ENCABEZADO_EXT + 1, values_only=True):
+    items, vivas, sin_cierre = [], celdas_hoy(ruta, HOJA_EXTERNAS), []
+    for nf, f in enumerate(ws.iter_rows(min_row=FILA_ENCABEZADO_EXT + 1, values_only=True),
+                           FILA_ENCABEZADO_EXT + 1):
         if not f or (col(f, "n") in (None, "") and col(f, "detalle") in (None, "")):
             continue
         if norm(col(f, "origen")) and not norm(col(f, "origen")).startswith("externa"):
@@ -470,12 +449,14 @@ def leer_externas(ruta, hoy, proyecto="ARQUEROS"):
         estado = CERRADA if norm(estatus) == CIERRE_EXTERNAS else ABIERTA
 
         creada = col(f, "creada") if isinstance(col(f, "creada"), datetime) else None
+        # Donde la fecha es =HOY() no hay fecha: vale el día en que se guardó el
+        # archivo. Pasa en las abiertas y también en algunas cerradas.
         cerrada = None
         for st, fe in c["revs"]:
-            if norm(f[st]) == "aprobado" and isinstance(f[fe], datetime):
-                cerrada = f[fe]
-        if estado == ABIERTA:
-            cerrada = None          # la fecha de las abiertas es =HOY(), no un cierre
+            if norm(f[st]) == "aprobado" and isinstance(f[fe], datetime) and estado == CERRADA:
+                cerrada = None if (nf, fe + 1) in vivas else f[fe]
+                if cerrada is None:
+                    sin_cierre.append(f"MASA-{texto(col(f, 'n'))}")
 
         tipo = TIPO_EXTERNAS.get(norm(col(f, "tipo")))
         if tipo is None:
@@ -515,6 +496,10 @@ def leer_externas(ruta, hoy, proyecto="ARQUEROS"):
             "diasCierre": (cerrada - creada).days if estado == CERRADA and cerrada and creada else None,
         })
 
+    if sin_cierre:
+        avisos.append(f"{len(sin_cierre)} NC cerradas del log de MASA tienen la fórmula =HOY() como "
+                      f"fecha de cierre ({', '.join(sin_cierre)}): cambia sola cada día, así que cuentan "
+                      f"como cerradas pero quedan fuera de los plazos de cierre. Pedir la fecha real.")
     if items:
         ab = sum(1 for i in items if i["estado"] == ABIERTA)
         print(f"  NC externas del cliente ({proyecto}): {len(items)} registros · {ab} abiertas")
@@ -900,27 +885,6 @@ def construir(items, hoy, fuente):
     return datos
 
 
-MARCA_INI = "<!-- === NC:INICIO ==="
-MARCA_FIN = "<!-- === NC:FIN === -->"
-
-
-def inyectar_en_html(ruta_html, datos):
-    """Reemplaza el bloque de datos dentro de index.html."""
-    if not ruta_html.exists():
-        avisos.append(f"No se encontró {ruta_html.name}; solo se escribió el JSON.")
-        return False
-    html = ruta_html.read_text(encoding="utf-8")
-    i, f = html.find(MARCA_INI), html.find(MARCA_FIN)
-    if i == -1 or f == -1 or f < i:
-        avisos.append(f"No se encontraron las marcas NC en {ruta_html.name}.")
-        return False
-    bloque = (MARCA_INI + " (bloque generado por no_conformidades.py — no editar a mano) -->\n"
-              "<script>\nconst NC = " + json.dumps(datos, ensure_ascii=False, indent=1)
-              + ";\n</script>\n")
-    ruta_html.write_text(html[:i] + bloque + html[f:], encoding="utf-8")
-    return True
-
-
 # =============================================================================
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
@@ -937,10 +901,8 @@ def main():
     items = leer(args.data, hoy)
     if not items:
         sys.exit("No se leyó ningún registro. Revisa el archivo.")
-    n_ext = 0
     if args.externas:
         ext = leer_externas(args.externas, hoy)
-        n_ext = len(ext)
         # La disciplina del log es texto libre del cliente: si una no existe en
         # el registro principal, o es una disciplina nueva o se coló otra cosa
         # —un subcontratista, por ejemplo—. Se declara en vez de corregirla.
@@ -960,7 +922,7 @@ def main():
 
     destino = AQUI / "datos_nc.json"
     destino.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
-    inyectado = inyectar_en_html(AQUI / "index.html", datos)
+    inyectado = inyectar(AQUI / "index.html", "NC", "NC", datos, "no_conformidades.py", avisos)
 
     # ---------------- resumen en pantalla ----------------
     pc = lambda a, b: f"{pct1(a, b):.1f}%".replace(".", ",") if b else "—"

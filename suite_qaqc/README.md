@@ -158,14 +158,13 @@ centinela no exista en el origen y falla ruidosamente si algún día aparece.
 
 | Archivo | Qué es |
 |---|---|
-| `Suite_QAQC.html` | **El entregable.** Un solo archivo, ~8,2 MB, sin dependencias externas |
+| `Suite_QAQC.html` | **El entregable.** Un solo archivo, ~3,3 MB, sin dependencias externas |
 | `armar_suite.js` | Extrae los KPI y ensambla la suite. **Punto de entrada** |
 | `plantilla_suite.html` | Shell ejecutivo: portada, navegación y montaje de módulos |
-| `modulos/protocolos.html` | Dashboard de Protocolos, tal cual |
+| `modulos/protocolos.html` | Dashboard de Protocolos, sin su generador de PPT |
 | `modulos/cierre_qaqc.html` | Opcional: si no está, se usa `panel_control_TOP_P1/index.html` |
 | `modulos/no_conformidades.html` | Opcional: si no está, se usa `modulo_nc/index.html` |
 | `kpis_suite.json` | KPI extraídos, para consultar sin abrir la suite |
-| `besalco_logo*.png` | Logo corporativo (versión blanca para fondo oscuro) |
 
 ---
 
@@ -239,8 +238,8 @@ Dos detalles que hay que respetar, o las cifras se van:
 **Encuadre de los módulos:** título a y=45, alto 22 px, centrado en el mismo eje, cabecera de
 48 px y controles terminando en x=1478 — idénticos en los dos módulos.
 
-**Rendimiento:** portada 0,37 s · Protocolos 0,70 s · Cierre QAQC 0,60 s · volver a un módulo
-ya montado 0,19 s · 18 MB de memoria JS.
+**Rendimiento (28-12-2026):** portada 0,14 s · Protocolos 0,36 s · Cierre QAQC 0,24 s ·
+No Conformidades 0,20 s, con la suite en 3,3 MB.
 
 
 ---
