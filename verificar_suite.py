@@ -319,11 +319,18 @@ def revisar_foco(ruta):
     malos = []
     for n, s in enumerate(pr.slides, 1):
         txt = "\n".join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame)
+        for sh in s.shapes:      # los gráficos también nombran prioridades
+            if sh.has_chart:
+                g = sh.chart
+                txt += "\n" + (g.chart_title.text_frame.text if g.has_title else "") + "\n" + "\n".join(x.name or "" for x in g.series)
         accion = "esfuerzo" in txt.lower()
         for linea in (l.strip() for l in txt.split("\n") if l.strip()):
             if accion and RE_CERO.search(linea):
                 malos.append(f"Lámina {n} propone trabajo sobre una cantidad cero: "
                              f"«{linea[:90]}»")
+            elif "Panel_Control_TOP" in str(ruta) and re.search(r"\bP[034]\b", linea):
+                malos.append(f"Lámina {n} nombra P0, P3 o P4: la PPT de Cierre QAQC trae solo "
+                             f"P1 y P2: «{linea[:90]}»")
             elif accion and re.search(r"\bP[34]\b", linea) and not re.search(r"\bfuera de", linea, re.I):
                 malos.append(f"Lámina {n} propone trabajo de P3 o P4, que no se abordan sin "
                              f"formalización del cliente: «{linea[:90]}»")
