@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24 15:11",
+ "generado": "2026-12-28 13:03",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -291,8 +291,8 @@
     "costo": 3416.8,
     "conCosto": 45,
     "medianaCierre": 140,
-    "promedioCierre": 144,
-    "maxCierre": 501,
+    "promedioCierre": 145,
+    "maxCierre": 508,
     "sem": [
      "warn",
      "Atención"
@@ -345,11 +345,11 @@
    "pctCierre": 96.9,
    "costo": 10688.5,
    "medianaCierre": 33,
-   "conOficina": 526,
+   "conOficina": 528,
    "atrasoCalculable": true,
    "atrasadas": 14,
    "plazoRespuesta": 10,
-   "corte": "21-12-2026"
+   "corte": "28-12-2026"
   }
  }
 }

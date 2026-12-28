@@ -51,8 +51,14 @@ const lento = conMed.slice().sort((a, b) => b.resumen.medianaCierre - a.resumen.
 const ANT = G.antiguedad || {}, viejas = (ANT["181-365 días"] || 0) + (ANT["Más de un año"] || 0), anioMas = ANT["Más de un año"] || 0;
 const CIE = SEM.cierres || [], POS = SEM.posteriores || [];
 const colC = (v) => (v >= 95 ? C.goodD : v >= 85 ? C.warnD : C.crit);
-const agrupa = (a, f, n = 4) => Object.entries(a.reduce((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {}))
-  .sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => `${k}: ${nf(v)}`).join(" · ");
+/** «Arqueros: 12 · Desaladora: 2 · otros: 4». Lo que no cabe se declara: una lista
+ *  recortada en silencio no suma el total que tiene al lado. */
+const agrupa = (a, f, n = 4) => {
+  const o = Object.entries(a.reduce((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {})).sort((x, y) => y[1] - x[1]);
+  const ver = o.length <= n + 1 ? o : o.slice(0, n), resto = o.slice(ver.length).reduce((q, [, v]) => q + v, 0);
+  return ver.map(([k, v]) => `${k}: ${nf(v)}`).concat(resto ? [`otros: ${nf(resto)}`] : []).join(" · ");
+};
+const sinCierres = (n) => (n ? plural(n, "cierre", "cierres") : "ningún cierre");
 /** «2 de 4 fuera de plazo» · «los 12 fuera de plazo». */
 const fueraDe = (v) => !v.atrasadas ? `${plural(v.abiertas, "abierto", "abiertos")} dentro de plazo`
   : v.atrasadas === v.abiertas ? (v.abiertas === 1 ? "el único abierto, fuera de plazo" : `los ${nf(v.abiertas)} abiertos fuera de plazo`) : `${nf(v.atrasadas)} de ${nf(v.abiertas)} abiertos fuera de plazo`;
@@ -87,8 +93,8 @@ B.lecturas(s, "Lectura del período", [
     (masExternas.some((x) => x.k === foco.k) ? ` Es de los frentes donde el cliente levanta más de lo que detecta Besalco: ${nf(foco.resumen.cliente)} contra ${nf(foco.resumen.internas)}.` : "")]
     : ["No quedan hallazgos abiertos.", `Los ${nf(R.total)} levantados están cerrados.`],
   R.atrasadas ? [`${nf(R.atrasadas)} de los ${nf(R.abiertas)} abiertos pasaron el plazo de respuesta.`, `El plazo es de ${nf(Q.plazoRespuesta)} días desde la emisión. ${viejas ? `${nf(viejas)} llevan más de 180 días abiertos` + (anioMas ? ` y ${nf(anioMas)} de ellos, más de un año.` : ".") : "Ninguno supera los 180 días."}`] : null,
-  [SEM.total ? `La semana trajo ${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${plural(CIE.length, "cierre", "cierres")}.` : CIE.length ? `La semana no trajo hallazgos nuevos y se ${CIE.length === 1 ? "cerró uno" : `cerraron ${nf(CIE.length)}`}.` : "La semana no trajo hallazgos nuevos ni cierres.",
-   `Del ${SEM.desde} al ${SEM.hasta}` + (SEM.total ? `: ${desg(SEM)}, en ${lista(Object.keys(SEM.porProyecto))}.` : ".") + (POS.length ? ` Después de esa ventana se ${POS.length === 1 ? "emitió 1 más" : `emitieron ${nf(POS.length)} más`} (${agrupa(POS, (x) => x.proy)}), que ya ${POS.length === 1 ? "está" : "están"} en el total.` : "")],
+  [SEM.total ? `La semana trajo ${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${sinCierres(CIE.length)}.` : CIE.length ? `La semana no trajo hallazgos nuevos y se ${CIE.length === 1 ? "cerró uno" : `cerraron ${nf(CIE.length)}`}.` : "La semana no trajo hallazgos nuevos ni cierres.",
+   `Del ${SEM.desde} al ${SEM.hasta}` + (SEM.total ? `: ${Object.entries(SEM.porProyecto).map(([k, v]) => `${k} ${nf(v.total)}`).join(" · ")}` + (SEM.cliente ? `. ${SEM.cliente === 1 ? "Uno lo levantó" : `${nf(SEM.cliente)} los levantó`} el cliente.` : ".") : ".") + (POS.length ? ` Después de esa ventana se ${POS.length === 1 ? "emitió 1 más" : `emitieron ${nf(POS.length)} más`} (${agrupa(POS, (x) => x.proy)}), que ya ${POS.length === 1 ? "está" : "están"} en el total.` : "")],
 ].filter(Boolean), y + 0.2, 6.88);
 B.footer(s, false, CAP, "consolidado");
 
@@ -96,8 +102,11 @@ B.footer(s, false, CAP, "consolidado");
 // Semáforo por frente
 // =====================================================================
 s = p.addSlide(); B.lienzo(s, false);
-const enAt = PROY.filter((x) => (D.semaforo[x.k] || [])[0] !== "good");
-y = B.cabeza(s, "Estado por frente", enAt.length ? `${lista(enAt.map((x) => x.nombre))} ${enAt.length > 1 ? "requieren" : "requiere"} atención` : "Los cuatro frentes están al día",
+// El titular nombra lo crítico como crítico: «requieren atención» para todos
+// escondía un frente en rojo en la misma lámina.
+const enEst = (c) => lista(PROY.filter((x) => (D.semaforo[x.k] || [])[0] === c).map((x) => x.nombre)), enCrit = enEst("crit"), enWarn = enEst("warn");
+const titEst = enCrit && enWarn ? `${enCrit} en crítico; ${enWarn} en atención` : enCrit ? `${enCrit} en estado crítico` : enWarn ? `${enWarn} en atención` : "Los cuatro frentes están al día";
+y = B.cabeza(s, "Estado por frente", titEst,
   "Crítico: más de 15 abiertos o cierre bajo 85% · Atención: más de 3 abiertos o cierre bajo 95% · Al día en caso contrario.");
 const filaS = (n, sub, v, est) => [{ txt: n, sub, bold: true, size: 13 }, nf(v.total), nf(v.cerradas),
   { txt: pct(v.cerradas, v.total), bold: true, color: colC(pctN(v.cerradas, v.total)) }, { txt: nf(v.abiertas), bold: true, color: v.abiertas ? C.crit : C.ink2 },
@@ -116,12 +125,12 @@ B.footer(s, false, CAP, "consolidado");
 // La semana: qué entró, qué se cerró y qué viene
 // =====================================================================
 s = p.addSlide(); B.lienzo(s, false);
-y = B.cabeza(s, "Novedades del período", SEM.total ? `${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${plural(CIE.length, "cierre", "cierres")} en la semana` : CIE.length ? `Sin hallazgos nuevos y ${plural(CIE.length, "cierre", "cierres")} en la semana` : "Una semana sin movimiento",
+y = B.cabeza(s, "Novedades del período", SEM.total ? `${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${sinCierres(CIE.length)} en la semana` : CIE.length ? `Sin hallazgos nuevos y ${plural(CIE.length, "cierre", "cierres")} en la semana` : "Una semana sin movimiento",
   `Semana informada: lunes ${SEM.desde} a domingo ${SEM.hasta}.` + (SEM.total ? ` ${desg(SEM)}; ${SEM.abiertas === SEM.total ? "siguen abiertos" : `${nf(SEM.abiertas)} siguen abiertos`}.` : ""));
 const TD = SEM.tendencia, lblT = TD.map((w) => `${w.acumulada ? `${w.semanas} sem. previas` : `${w.desde} al ${w.hasta}`}  (${nf(w.total)})`);
 s.addChart(p.ChartType.bar, [{ name: "Ya cerrados", labels: lblT, values: TD.map((w) => z(w.total - w.abiertas)) }, { name: "Aún abiertos", labels: lblT, values: TD.map((w) => z(w.abiertas)) }],
   { ...BARRAS, x: X0, y, w: 6.6, h: 2.45, chartColors: [C.blue, C.crit], title: "Hallazgos levantados por semana", catAxisLabelFontSize: 10, barGapWidthPct: 35 });
-[["LEVANTADOS", SEM.total, SEM.total ? Object.entries(SEM.porEspecialidad).map(([e, v]) => `${e}: ${nf(v.total)}`).slice(0, 3).join(" · ") : "Ninguno en la semana", SEM.total ? C.crit : C.goodD],
+[["LEVANTADOS", SEM.total, SEM.total ? Object.entries(SEM.porProyecto).map(([e, v]) => `${e}: ${nf(v.total)}`).join("\n") : "Ninguno en la semana", SEM.total ? C.crit : C.goodD],
  ["CERRADOS", CIE.length, CIE.length ? agrupa(CIE, (x) => x.proy).replace(/ · /g, "\n") : "Ninguno en la semana", CIE.length ? C.goodD : C.ink2],
  ["EMITIDOS DESPUÉS", POS.length, POS.length ? `${agrupa(POS, (x) => x.proy)}. Se informan el próximo corte` : `Ninguno entre el ${SEM.hasta} y el corte`, POS.length ? C.warnD : C.ink2]].forEach(([t, n, d, c], i) => {
   const w = (12.83 - 7.25 - 0.28) / 3, x = 7.25 + i * (w + 0.14);
@@ -271,11 +280,13 @@ y = B.cabeza(s, "Foco de gestión", "Dónde poner el esfuerzo esta semana", null
 const AB = D.abiertas, esperan = AB.filter((a) => /listo para/i.test(a.estatus)), v180 = AB.filter((a) => (a.dias || 0) > 180 && !esperan.includes(a));
 const bes = AB.filter((a) => !/listo para/i.test(a.estatus)), resto = bes.filter((a) => !a.atrasada);
 const bajaA = OBRAS.slice().sort((a, b) => a.autodeteccion - b.autodeteccion)[0], altaA = OBRAS.slice().sort((a, b) => b.autodeteccion - a.autodeteccion)[0];
+// Último día para responder el abierto en plazo que vence primero.
+const vence = resto.length ? (() => { const f = (x) => new Date(x.creada.split("-").reverse().join("-") + "T12:00:00Z"), m = new Date(Math.min(...resto.map(f))); m.setUTCDate(m.getUTCDate() + Q.plazoRespuesta); return m.toISOString().slice(0, 10).split("-").reverse().join("-"); })() : null;
 const lin = (a) => `${agrupa(a, (x) => x.proyNombre)}\n${agrupa(a, (x) => x.especialidad, 4)}`;
 B.foco(s, [
   { n: bes.length - resto.length, orden: 1, color: C.critL, t: "abiertos fuera de plazo que dependen de Besalco", d: `Pasaron los ${nf(Q.plazoRespuesta)} días de respuesta y todavía requieren trabajo o respuesta.`, donde: lin(bes.filter((a) => a.atrasada)) },
   { n: esperan.length, orden: 2, color: C.warnL, t: "listos para revisión: pedir el cierre al cliente", d: `El trabajo está hecho y falta el visto bueno.` + (esperan.some((a) => a.dias > 180) ? ` ${nf(esperan.filter((a) => a.dias > 180).length)} llevan más de 180 días abiertos.` : ""), donde: lin(esperan) },
-  { n: resto.length, orden: 3, color: C.blueL, t: resto.length === 1 ? "abierto dentro de plazo" : "abiertos dentro de plazo", d: `Responderlos antes de los ${nf(Q.plazoRespuesta)} días evita que se sumen al atraso.`, donde: lin(resto) },
+  { n: resto.length, orden: 3, color: C.blueL, t: resto.length === 1 ? "abierto dentro de plazo" : "abiertos dentro de plazo", d: vence ? `El plazo del más antiguo termina el ${vence}: después de esa fecha se suma al atraso.` : "", donde: lin(resto) },
   { n: v180.length, orden: 4, color: C.copperL, t: "hallazgos con más de 180 días abiertos", d: `Es deuda antigua que no se cierra sola` + (anioMas ? `; ${nf(anioMas)} ${anioMas === 1 ? "supera" : "superan"} el año.` : "."), donde: `${agrupa(v180, (x) => x.proyNombre)}\nResponsable: ${agrupa(v180, quien, 2)}` },
 ], y, bajaA && bajaA.autodeteccion < 30 ? `De fondo: ${bajaA.nombre} detecta por su cuenta ${pc1(bajaA.autodeteccion)} de sus hallazgos, contra ${pc1(altaA.autodeteccion)} de ${altaA.nombre}. Lo que no se detecta adentro llega como NC del cliente.` : "");
 B.footer(s, true, CAP, "consolidado");
