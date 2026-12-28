@@ -75,6 +75,7 @@ warnings.filterwarnings("ignore")
 # Abrir los Excel y publicar en el HTML es igual en los cuatro módulos: vive en la
 # raíz, en `qaqc_excel.py` y `qaqc_html.py`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import historico  # noqa: E402
 from qaqc_excel import hoja, libro  # noqa: E402
 from qaqc_html import inyectar  # noqa: E402
 
@@ -134,6 +135,14 @@ CARPETA_MAP = {
 CARPETA_ENTREGADAS = {"En revisión", "Aprobada", "Rechazada"}
 CARPETA_ORDEN = ["Aprobada", "En revisión", "Rechazada",
                  "En preparación", "Sin entregar"]
+
+# Segunda etapa —precomisionamiento—: Caminata 3 y certificado PRECOM, que el
+# proyecto llama carpeta TOP. La llevan solo los Operables, y la carpeta nace con
+# la caminata: mientras no se camina no hay nada que iniciar.
+# *Pedida por el usuario (28-12-2026).* Va APARTE de las carpetas de construcción:
+# son dos certificados del mismo subsistema y sumarlos lo contaría dos veces.
+TOP_ORDEN = ["Aprobada", "En revisión", "Rechazada", "En preparación", "Sin iniciar"]
+TOP_MAP = {**CARPETA_MAP, "": "Sin iniciar", "n/a": None, "na": None, "no aplica": None}
 
 ZONA_NOMBRES = {"Desaladora": "Planta Desaladora", "EB-2": "Estación de Bombeo 2"}
 
@@ -271,6 +280,9 @@ COLS_REPORTE = {
 # sigue. Por eso van aparte de COLS_REPORTE, cuya falta detiene la lectura.
 COLS_REPORTE_OPC = {
     "comentario": ("|construccion|comentarios crp", 0),
+    "top": ("|precom|estatus", 0),
+    "azul": ("|precom|tarjeta azul", 0),
+    "comentarioTop": ("|precom|comentarios top", 0),
 }
 
 
@@ -369,8 +381,16 @@ def leer_reporte(ruta):
             avisos.append(f"Estatus de carpeta no reconocido: "
                           f"«{str(bruto).strip() if bruto not in (None, '') else ''}» "
                           f"— se cuenta como sin entregar")
+        top = TOP_MAP.get(norm(col(f, "top")), "?") if C["top"] is not None else None
+        if top == "?":
+            top = "Sin iniciar"
+            avisos.append(f"Estatus de carpeta TOP no reconocido: «{str(col(f, 'top')).strip()}» "
+                          f"en {str(col(f, 'sub')).strip()} — se cuenta como sin iniciar")
         subs.append({
             "id": str(col(f, "sub")).strip(),
+            "top": top, "tarjetaAzul": norm(col(f, "azul")) == "si",
+            "revAnteriorTop": (antecedente_revision(col(f, "comentarioTop"))
+                               if top == "En revisión" else None),
             "area": str(col(f, "area")).strip(),
             "tipo": (str(col(f, "tipo")).strip() if col(f, "tipo") else "Sin tipo"),
             "zona": (str(col(f, "zona")).strip() if col(f, "zona") else "Sin zona"),
@@ -410,6 +430,24 @@ def leer_reporte(ruta):
                 nums = [c for c in fila if isinstance(c, int)]
                 declarado[etiqueta] = {"total": nums[0], "ejecutadas": nums[1]}
                 etiqueta = None
+
+    # Lo mismo para la segunda etapa, en «Resumen  TOP». Trae una caminata por zona
+    # y los estatus como «etiqueta, número».
+    if "Resumen  TOP" in wb.sheetnames:
+        r, cam3 = Counter(), False
+        for fila in wb["Resumen  TOP"].iter_rows(min_row=1, max_row=45, values_only=True):
+            v = [c for c in fila if c not in (None, "")]
+            for a, b in zip(v, v[1:]):
+                if isinstance(a, str) and isinstance(b, int) and TOP_MAP.get(re.sub(r"\s*aprobadas cc$", "", norm(a))):
+                    r[TOP_MAP[re.sub(r"\s*aprobadas cc$", "", norm(a))]] += b
+            nums = [c for c in v if isinstance(c, int)]
+            if any("caminatas 3 subsistemas" in norm(c) for c in v if isinstance(c, str)):
+                cam3 = True
+            elif cam3 and len(nums) >= 3 and nums[0] == nums[1] + nums[2]:
+                r["cam3"] += nums[1]
+                cam3 = False
+        if r:
+            declarado["_top"] = dict(r)
 
     # El reporte gerencial también lleva su propio conteo de punch por subsistema,
     # en un bloque por caminata. Se totaliza para contrastarlo con el punch list,
@@ -727,6 +765,57 @@ def padre_de(id_comp):
     return re.sub(r"[\s\-_]*comp\.?\s*\d*\s*$", "", id_comp, flags=re.I).strip()
 
 
+def segunda_etapa(subs, items, zonas, hoy):
+    """Caminata 3 y carpeta TOP de los Operables; None si el reporte no las trae."""
+    op = [s for s in subs if s["top"] is not None and s["cam"][3] != "No aplica"]
+    if not op:
+        return None
+    # Cada Operable está en uno de cuatro puntos. El punch se emite días después
+    # del reporte: al 28-12-2026, 8 subsistemas que el reporte daba por caminar ya
+    # tenían su punch de Caminata 3 levantado, todo en un mismo día. Darlos por
+    # «listos» era mandar a caminar lo ya caminado. Lo demás está listo si tiene
+    # tarjeta verde: la tenían las 37 caminatas registradas, sin excepción.
+    zona = {s["id"]: s["zona"] for s in subs}
+    c3 = [i for i in items if i["cam"] == 3]
+    con_punch = {i["sub"] for i in c3}
+
+    def paso(s):
+        return ("realizada" if s["cam"][3] == "Realizada" else "enPunch" if s["id"] in con_punch
+                else "listas" if s["tarjetaVerde"] else "esperan")
+    ab = Counter((i["sub"], i["cat"]) for i in c3 if i["estado"] == "Abierto")
+
+    def cam(q):
+        c = Counter(map(paso, q))
+        return {"aplica": len(q), "pendiente": len(q) - c["realizada"],
+                **{k: c[k] for k in ("realizada", "enPunch", "listas", "esperan")}}
+
+    def est(q):
+        c = Counter(s["top"] for s in q)
+        return {k: c.get(k, 0) for k in TOP_ORDEN}
+
+    e, rev = est(op), [s for s in op if s["top"] == "En revisión"]
+    prev = historico.anterior(hoy.strftime("%Y-%m-%d"))
+    antes = (historico.leer(prev).get("des") or {}).get("etapa2") if prev else None
+    return {
+        "total": len(op),
+        "caminata": {**cam(op), "porZona": {z: cam([s for s in op if s["zona"] == z]) for z in zonas}},
+        "carpetas": {"estados": e, "aprobadas": e["Aprobada"], "enRevision": e["En revisión"],
+                     "tarjetaAzul": sum(s["tarjetaAzul"] for s in op),
+                     "enRevisionDesde": {k: sum(s["revAnteriorTop"] == k for s in rev) for k in REV_ANTERIOR_ORDEN},
+                     "porZona": {z: est([s for s in op if s["zona"] == z]) for z in zonas}},
+        "punch": {p: {**resumir([i for i in c3 if i["cat"] == p]),
+                      "porZona": {z: resumir([i for i in c3 if i["cat"] == p and zona.get(i["sub"]) == z]) for z in zonas}}
+                  for p in ("P1", "P2")},
+        "previo": {"corte": f"{prev[8:]}-{prev[5:7]}-{prev[:4]}", "realizada": antes["caminata"]["realizada"],
+                   "aprobadas": antes["carpetas"]["aprobadas"]} if antes else None,
+        "detalle": sorted([{"id": s["id"], "zona": s["zona"], "desc": s["desc"], "crp": s["carpeta"],
+                            "verde": s["tarjetaVerde"], "paso": paso(s),
+                            "top": s["top"], "azul": s["tarjetaAzul"], "P1": ab[(s["id"], "P1")], "P2": ab[(s["id"], "P2")]}
+                           for s in op],
+                          key=lambda x: (("listas", "enPunch", "realizada", "esperan").index(x["paso"]), -TOP_ORDEN.index(x["top"]), x["id"])),
+    }
+
+
 def construir(corte, todos, items, hoy, declarado, cortePunch=None):
     # ---------- universo del proyecto ----------
     # Los componentes salen del universo (ver FUERA_DEL_UNIVERSO) pero no se
@@ -873,6 +962,8 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         [{"id": s["id"], "zona": s["zona"], "desde": s["revAnterior"]} for s in enrev],
         key=lambda x: (REV_ANTERIOR_ORDEN.index(x["desde"]), x["id"]))
 
+    etapa2 = segunda_etapa(subs, items, zonas, hoy)
+
     # ---------- punch ----------
     cats = ["P0", "P1", "P2", "P3"]
     if any(i["cat"] == "Sin categoría" for i in items):
@@ -973,6 +1064,7 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         "fueraDelUniverso": len(fuera),
         "punchEnFueraDelUniverso": punch_fuera,
         "contraste": [],
+        "contrasteTop": [],
     }
     if punch_fuera:
         avisos.append(
@@ -1023,6 +1115,16 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
             avisos.append(
                 f"Caminata {vig} de {tipo}: el archivo declara {d['ejecutadas']}/{d['total']} "
                 f"pero el detalle da {calc['realizada']}/{calc['aplica']} — revisar")
+
+    # La segunda etapa contra lo que declara la hoja «Resumen  TOP».
+    dt = declarado.get("_top")
+    if dt and etapa2:
+        calc = {**etapa2["carpetas"]["estados"], "cam3": etapa2["caminata"]["realizada"]}
+        for k, etq in [("cam3", "Caminata 3 realizada")] + [(k, f"Carpeta TOP · {k.lower()}") for k in TOP_ORDEN[:4]]:
+            ok = dt.get(k, 0) == calc[k]
+            control["contrasteTop"].append({"que": etq, "declarado": dt.get(k, 0), "calculado": calc[k], "ok": ok})
+            if not ok:
+                avisos.append(f"{etq}: la hoja «Resumen TOP» declara {dt.get(k, 0)} y el detalle da {calc[k]} — revisar")
 
     # ---------- semáforo por zona ----------
     # De paso se arma el punch POR ZONA separando P1 de P2: las zonas del
@@ -1088,6 +1190,7 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
         "caminatasPorZona": camPorZona,
         "caminatasPendientes": pendientes_cam,
         "carpetas": carpetas,
+        "etapa2": etapa2,
         "punch": punch,
         "semaforo": semaforo,
         "control": control,
@@ -1243,6 +1346,8 @@ def main():
         marca = "OK " if c["ok"] else "≠  "
         print(f"  {marca} Caminata {c['caminata']} de {c['tipo']}: "
               f"archivo declara {c['declarado']} · calculado {c['calculado']}")
+    for c in ctl["contrasteTop"]:
+        print(f"  {'OK ' if c['ok'] else '≠  '} {c['que']}: archivo declara {c['declarado']} · calculado {c['calculado']}")
     if ctl["nHuerfanos"]:
         print(f"  ⚠ {ctl['nHuerfanos']} subsistemas del punch no existen en el reporte "
               f"gerencial ({ctl['itemsHuerfanos']} ítems): "

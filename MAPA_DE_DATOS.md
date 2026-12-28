@@ -23,7 +23,7 @@ cambia algo que el panel no usa.
 | Bloque | Qué trae | Uso |
 |---|---|---|
 | Caminatas 1 y 2 · certificado CONSTRUCCIÓN (CRP) · tarjeta verde | la etapa de construcción | caminatas y carpetas del panel |
-| Caminata 3 · certificado PRECOM (TOP) · tarjeta azul | la etapa siguiente | **el panel no la muestra** |
+| Caminata 3 · certificado PRECOM (TOP) · tarjeta azul | la etapa siguiente, solo Operables | «Segunda etapa» del panel y su lámina en la PPT |
 | «Comentarios CRP» | la historia de cada revisión con sus fechas | desde cuándo está rechazada una carpeta |
 | 13 hojas ocultas (protocolos y uniones pendientes, soldadura…) | trabajo interno, varias de 2023 | no usar |
 

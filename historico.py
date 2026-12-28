@@ -95,7 +95,9 @@ CIFRAS = [
         ("Cerrados", "suite.modulos.protocolos.avance"), ("Por ejecutar", "suite.modulos.protocolos.remanente"),
         ("Universo", "suite.modulos.protocolos.universo")]),
     ("CIERRE · DESALADORA", [(f"P{n} {c}", f"des.punch.porCategoria.P{n}.{c}") for n in (1, 2) for c in _P] + [
-        ("Carpetas terminadas", "des.carpetas.aprobadas"), ("Carpetas entregadas", "des.carpetas.entregadas")]),
+        ("Carpetas terminadas", "des.carpetas.aprobadas"), ("Carpetas entregadas", "des.carpetas.entregadas"),
+        ("2ª etapa · Caminata 3", "des.etapa2.caminata.realizada"),
+        ("2ª etapa · TOP terminadas", "des.etapa2.carpetas.aprobadas")]),
     ("CIERRE · TALABRE", [(f"P{n} {c}", f"tal.dt.porPrioridad.P{n}.{c}") for n in (1, 2) for c in _P[:2]] + [
         ("Carpetas al 100%", "tal.carpetas.en100"), ("Avance promedio %", "tal.carpetas.promedio")]),
     ("CIERRE · ARQUEROS", [(f"P{n} {c}", f"arq.dt.tipos.P{n}.{c.replace('atrasados', 'vencidos')}")

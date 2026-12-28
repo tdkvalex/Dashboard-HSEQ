@@ -215,6 +215,14 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.
 - **Desaladora, en revisión del cliente** = abierto con «Fecha Cierre Contratista» y sin validación. Al
   28-12 no hay ninguno. Si el listado no trae la columna, `declaraRevision` queda en falso y se dice.
+- **Desaladora tiene una segunda etapa: Caminata 3 y carpeta TOP** (certificado PRECOM, tarjeta azul).
+  *Pedida por el usuario (28-12-2026).* La llevan solo los 80 Operables. Va en su propio bloque
+  (`etapa2`), su sección del panel y su lámina, y **nunca se suma a las carpetas terminadas**: es otro
+  certificado del mismo subsistema. La carpeta TOP nace con la caminata: sin ella está «Sin iniciar».
+- **Antes de decir «falta caminar» se mira el punch**, que se emite días después del reporte. El 28-12,
+  8 subsistemas que el reporte daba por caminar ya tenían su punch de Caminata 3 levantado en un solo
+  día. Cada Operable está en uno de cuatro pasos: `realizada`, `enPunch`, `listas` (con tarjeta verde) o
+  `esperan`. La cifra oficial sigue siendo la del reporte; lo otro se declara al lado.
 - **El libro de punch puede traer VARIOS listados.** Se lee el de «Fecha de Emisión» más nueva y, a
   igualdad, el de más ítems. El 28-12 venía la consolidada de siempre (3.598) y además «LISTADO PUNCH
   ITEMS 27.12» (3.704): se publicó primero la antigua. La auditoría ahora lo recuenta desde el Excel.

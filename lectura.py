@@ -436,6 +436,7 @@ def ritmo(F, hoy):
     if len(cs) >= 3:
         V = [historico.leer(x) for x in cs]
         for nom, r, tot in (("Desaladora", "des.carpetas.aprobadas", "des.carpetas.total"),
+                            ("Desaladora (TOP)", "des.etapa2.carpetas.aprobadas", "des.etapa2.total"),
                             ("Talabre", "tal.carpetas.en100", "tal.carpetas.total"),
                             ("Arqueros", "arq.ctop.global.aprob", "arq.ctop.global.total")):
             try:
@@ -443,12 +444,23 @@ def ritmo(F, hoy):
             except (KeyError, TypeError):
                 continue
             v, falta = (b - a) / (len(cs) - 1), t - b
-            T.append((f"{nom} · carpetas terminadas", falta, round(v, 1), None))
+            T.append((f"{nom} · carpetas", falta, round(v, 1), None))
             if falta and falta / max(v, 0.01) > 26:
                 H.append((2, f"{nom}: en {len(cs) - 1} semanas terminó {pl(b - a, 'carpeta', 'carpetas') if b > a else 'cero carpetas'} "
                              f"y le faltan {falta}: a este ritmo {'no termina' if v <= 0 else 'toma ' + plazo(falta / v)}."))
             elif falta:
                 H.append((2, f"{nom}: termina {historico.nf(round(v, 1))} carpetas por semana; las {falta} que faltan toman {plazo(falta / v)}."))
+        # La segunda etapa de Desaladora avanza por caminatas: sin ellas no hay carpeta.
+        try:
+            e = V[-1]["des"]["etapa2"]["caminata"]
+            v = (e["realizada"] - V[0]["des"]["etapa2"]["caminata"]["realizada"]) / (len(cs) - 1)
+            H.append((2, f"Desaladora, segunda etapa: hace {historico.nf(round(v, 1))} Caminatas 3 por semana y faltan {e['pendiente']}"
+                         + (f", que toman {plazo(e['pendiente'] / v)}" if v > 0 else "") + f". {e['listas']} se pueden caminar ya: tienen tarjeta verde."))
+            if e["enPunch"]:
+                H.append((3, f"Desaladora: {pl(e['enPunch'], 'subsistema tiene', 'subsistemas tienen')} su punch de Caminata 3 levantado y el reporte "
+                             f"gerencial todavía no la da por hecha. Pedir que la registren."))
+        except (KeyError, TypeError):
+            pass
     return H, T
 
 
@@ -470,14 +482,6 @@ def cruces(F, hoy):
             H.append((2, f"Desaladora: {len(viejas)} carpetas rechazadas llevan entre {min(viejas.values())} y {max(viejas.values())} días "
                          f"sin reingresar, según el reporte del {dmy(F.get('meta', {}).get('reporte'))}: "
                          f"{', '.join(sorted(viejas, key=lambda k: -viejas[k]))}."))
-        op = [v for v in sub.values() if v["tipo"] == "operable"]
-        c3 = sum(v["c3"] == "ejecutada" for v in op)
-        if c3:
-            t = Counter("aprobada" if v["top"].startswith("aprobada") else "en revisión" if "rev" in v["top"] else
-                        "en preparación" if "proceso" in v["top"] else "rechazada" if "rechaz" in v["top"] else "" for v in op)
-            H.append((1, f"Desaladora tiene una segunda etapa que el panel no muestra: Caminata 3 en {c3} subsistemas y carpeta TOP "
-                         f"(precomisionamiento) con {t['aprobada']} aprobadas, {t['en revisión']} en revisión, {t['en preparación']} en "
-                         f"preparación y {t['rechazada']} rechazadas. Las «terminadas» del panel son solo las de construcción (CRP)."))
     malas = [k for k, i in pun.items() if i["cierra"] > iso(hoy) or (i["cierra"] and i["nace"] and i["cierra"] < i["nace"])]
     if malas:
         H.append((3, f"Desaladora: {len(malas)} ítems de punch con fecha de cierre imposible, futura o anterior a su detección "

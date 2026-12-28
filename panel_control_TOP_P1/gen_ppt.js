@@ -120,7 +120,7 @@ if (X) {
     subAreas: (a, k) => Object.fromEntries(Object.entries(X.punch.porZona[a].porArea || {}).map(([c, v]) => [c, hom(v[k])])), nomSub: X.punch.areasNombre || {},
     movItem: X.punch.movimiento, declaraRevision: X.punch.declaraRevision,
     ant: X.punch.antiguedadPorPrioridad, sem: X.semaforo,
-    reingreso: (cp.enRevisionDesde || {}).Aprobada || 0,
+    reingreso: (cp.enRevisionDesde || {}).Aprobada || 0, e2: X.etapa2 || null,
   });
 }
 if (Y) {
@@ -267,6 +267,44 @@ function lecturaCaminatas(q) {
   if (!q.camFalta) return ["Las caminatas están completas.", q.cams.map((c) => `${c.t}: ${nf(c.r)}/${nf(c.n)}`).join(" · ") + "."];
   const v = Object.fromEntries(q.areas.map((a) => { const c = q.camArea(a); return [a, { n: c.n - c.r }]; }));
   return [`${q.camFalta === 1 ? "Queda" : "Quedan"} ${plural(q.camFalta, "subsistema", "subsistemas")} por caminar.`, `${q.cams.map((c) => `${c.t}: ${nf(c.r)}/${nf(c.n)}`).join(" · ")}. Están en ${top(v, "n")}.`];
+}
+
+// =====================================================================
+// SEGUNDA ETAPA — Caminata 3 y carpeta TOP (precomisionamiento)
+// Es otro certificado de los mismos Operables: va en su propia lámina y nunca se
+// suma a las carpetas terminadas, que son las de construcción.
+// =====================================================================
+function segundaEtapa(q) {
+  const E = q.e2, c = E.caminata, k = E.carpetas, e = k.estados, P = E.punch, falta = E.total - k.aprobadas, hayR = e["Rechazada"] > 0;
+  const s = p.addSlide(); B.lienzo(s, false);
+  const y = B.cabeza(s, `${q.nombre} · Segunda etapa · Precomisionamiento`,
+    c.listas ? `${plural(c.listas, "subsistema está listo", "subsistemas están listos")} para la Caminata 3` : c.pendiente ? `Caminata 3 en ${nf(c.realizada)} de ${nf(E.total)} subsistemas` : `Faltan ${nf(falta)} de ${nf(E.total)} carpetas TOP`,
+    `Viene después de construcción y solo la llevan los ${nf(E.total)} Operables. No se suma a las carpetas terminadas de construcción.`);
+  const n0 = (v, col) => (v ? { txt: nf(v), bold: true, color: col } : { txt: "0", color: "9AA5B1" });
+  const fila = (nom, w, es, a, b) => [nom, { txt: pct(w.realizada, w.aplica), sub: `${nf(w.realizada)}/${nf(w.aplica)}` }, n0(w.enPunch, C.blue), n0(w.listas, C.goodD), n0(w.esperan, C.ink),
+    { txt: `${nf(es["Aprobada"])}/${nf(w.aplica)}`, sub: `faltan ${nf(w.aplica - es["Aprobada"])}`, bold: true }, n0(es["En revisión"], C.blue), n0(es["En preparación"], C.copperT), ...(hayR ? [n0(es["Rechazada"], C.crit)] : []),
+    n0(a.abiertos, C.ink), n0(b.abiertos, C.ink)];
+  const filas = q.areas.map((a) => fila({ txt: a, sub: q.nomArea(a) || "", bold: true }, c.porZona[a], k.porZona[a], P.P1.porZona[a], P.P2.porZona[a]));
+  const t = fila("Total Operables", c, e, P.P1, P.P2); t.total = true; filas.push(t);
+  const yf = B.tabla(s, [{ t: "ZONA", w: 2.0, al: "left" }, { t: "REALIZADA", w: 1.0 }, { t: "SOLO EN EL PUNCH", w: 1.0 }, { t: "LISTOS PARA CAMINAR", w: 1.1 }, { t: "SIN TARJETA VERDE", w: 1.05 }, { t: "TERMINADAS", w: 1.15 },
+    { t: "EN REVISIÓN", w: 1.0 }, { t: "EN PREPARACIÓN", w: 1.25 }, ...(hayR ? [{ t: "RECHAZADAS", w: 1.05 }] : []), { t: "P1 ABIERTOS", w: 0.95 }, { t: "P2 ABIERTOS", w: 0.95 }],
+    filas, y, { rh: 0.72, pt: 14, ptSub: 11, y1: 4.75,
+      grupos: [{ n: 1 }, { n: 4, t: "CAMINATA 3", color: C.goodD }, { n: hayR ? 4 : 3, t: "CARPETA TOP", color: C.copperT }, { n: 2, t: "PUNCH DE LA C3", color: C.blue }] });
+  const por = (f) => q.areas.map((a) => [a, f(a)]).filter(([, v]) => v).map(([a, v]) => `${a}: ${nf(v)}`).join(" · ");
+  const bes = e["En preparación"] + e["Rechazada"], reing = (k.enRevisionDesde || {}).Aprobada || 0, m = E.previo, dC = m ? c.realizada - m.realizada : 0, dT = m ? k.aprobadas - m.aprobadas : 0;
+  const L = [];
+  if (c.pendiente) L.push(c.listas
+    ? [`${plural(c.listas, "subsistema se puede", "subsistemas se pueden")} caminar ya.`, `Tienen tarjeta verde (${por((a) => c.porZona[a].listas)}).` + (c.esperan ? ` ${c.esperan === 1 ? "Otro espera" : `Otros ${nf(c.esperan)} esperan`} cerrar primero la carpeta de construcción.` : "")]
+    : [`Ninguno de los ${nf(c.pendiente)} por caminar está listo.`, c.esperan ? `${nf(c.esperan)} esperan cerrar primero la carpeta de construcción.` : ""]);
+  if (c.enPunch) L.push([`${plural(c.enPunch, "subsistema ya se caminó", "subsistemas ya se caminaron")} según el punch.`, `El reporte gerencial del ${X.meta.corteTexto} todavía no ${c.enPunch === 1 ? "lo" : "los"} registra: con ${c.enPunch === 1 ? "él" : "ellos"} serían ${nf(c.realizada + c.enPunch)} de ${nf(E.total)}.`]);
+  if (bes || e["En revisión"]) L.push([`Hay ${nf(bes + e["En revisión"])} carpetas TOP en curso${bes ? ` y ${nf(bes)} dependen de Besalco` : ", todas en revisión del cliente"}.`,
+    lista([e["En preparación"] ? `${nf(e["En preparación"])} en preparación` : "", e["Rechazada"] ? plural(e["Rechazada"], "rechazada", "rechazadas") : "", e["En revisión"] && bes ? `${nf(e["En revisión"])} en revisión del cliente` : ""].filter(Boolean)) + (bes ? "." : "") +
+      (reing ? ` ${reing === 1 ? "Una" : nf(reing)} de las que están en revisión ya ${reing === 1 ? "tenía" : "tenían"} una versión aprobada.` : "")]);
+  if (P.P1.abiertos + P.P2.abiertos) L.push([`De esta etapa ${P.P2.abiertos === 1 ? "es" : "son"} ${nf(P.P2.abiertos)} de los ${nf(q.P.P2.abiertos)} P2 abiertos y ${nf(P.P1.abiertos)} de los ${nf(q.P.P1.abiertos)} P1.`,
+    P.P2.abiertos > q.P.P2.abiertos / 2 ? "Lo que sube en P2 viene sobre todo de las caminatas nuevas, no de lo pendiente de construcción." : "El resto es de construcción."]);
+  if (m && (dC || dT)) L.push([`Desde el ${m.corte.slice(0, 5)}: ${signo(dC)} caminatas y ${signo(dT)} carpetas terminadas.`, ""]);
+  if (L.length) B.lecturas(s, "Qué mirar en esta etapa", L, yf + 0.2, 6.85);
+  B.footer(s, false, q.cap, q.nombre);
 }
 
 // =====================================================================
@@ -510,6 +548,9 @@ PROY.forEach((q) => {
   });
   B.footer(s, false, q.cap, q.nombre);
 
+  // ---------------- segunda etapa ----------------
+  if (q.e2) segundaEtapa(q);
+
   // ---------------- detalles P1 y P2 ----------------
   // Sin abiertos no hay lámina: el cierre al 100% ya está dicho en las anteriores.
   if (q.g.abiertos) {
@@ -595,6 +636,8 @@ PROY.forEach((q) => {
       d: (e["En preparación"] ? `${nf(e["En preparación"])} en preparación y ${nf(e["Sin entregar"])} sin iniciar. ` : "") + `${nf(entT)} de ${nf(q.carp.total)} ya llegaron al cliente.`, donde: ca("Sin entregar", "En preparación") });
     it.push({ n: e["En revisión"], orden: 5, color: C.blueL, t: "carpetas en revisión: pedir respuesta al cliente", d: `${nf(q.carp.term)} de ${nf(q.carp.total)} están aprobadas.`, donde: ca("En revisión") });
   }
+  if (q.e2) it.push({ n: q.e2.caminata.listas, orden: 3.5, color: C.goodL, t: q.e2.caminata.listas === 1 ? "subsistema listo para la Caminata 3" : "subsistemas listos para la Caminata 3",
+    d: "Segunda etapa: ya tienen tarjeta verde. Sin esta caminata no se inicia su carpeta TOP.", donde: donde((a) => (q.e2.caminata.porZona[a] || {}).listas || 0) });
   B.foco(s, it, yF);
   B.footer(s, true, q.cap, q.nombre);
 });

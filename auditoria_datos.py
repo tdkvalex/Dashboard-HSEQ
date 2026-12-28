@@ -380,6 +380,30 @@ else:
         "Arqueros · las áreas suman los P2 abiertos",
         f'{_v2} vs {arq["dt"]["tipos"]["P2"]["abiertos"]}')
 
+# La segunda etapa de Desaladora: recontada desde el Excel —segunda columna
+# «Estatus», la del certificado PRECOM— y con sus partes contra el todo.
+_e2 = des.get("etapa2")
+if _e2:
+    _c, _k = _e2["caminata"], _e2["carpetas"]
+    chk(sum(_k["estados"].values()) == _e2["total"] == _c["aplica"] == _c["realizada"] + _c["enPunch"] + _c["listas"] + _c["esperan"] == len(_e2["detalle"]),
+        "Desaladora · segunda etapa: estados de la carpeta TOP y caminatas suman los Operables", str(_k["estados"]))
+    chk(all(sum(z[e] for z in _k["porZona"].values()) == n for e, n in _k["estados"].items())
+        and all(sum(z[c] for z in _c["porZona"].values()) == _c[c] for c in ("aplica", "realizada", "enPunch", "listas", "esperan")),
+        "Desaladora · segunda etapa: las zonas suman el total")
+    chk(all(sum(z["abiertos"] for z in _e2["punch"][p]["porZona"].values()) == _e2["punch"][p]["abiertos"]
+            <= des["punch"]["porCategoria"][p]["abiertos"] for p in ("P1", "P2")),
+        "Desaladora · segunda etapa: el punch por zona suma y no supera al del proyecto")
+    if DES_R:
+        _f = list(libro(DES_R)["REPORTE GERENCIAL"].iter_rows(values_only=True))
+        _i = next(i for i, r in enumerate(_f) if any(" ".join(str(v or "").split()).lower() == "subsistema-facility" for v in r))
+        _h = [" ".join(str(v or "").split()).lower() for v in _f[_i]]
+        _is, _it, _i3, _ie = _h.index("subsistema-facility"), _h.index("tipo"), _h.index("caminata 3"), [j for j, x in enumerate(_h) if x == "estatus"][1]
+        _op = [r for r in _f[_i + 1:] if str(r[_it]).strip() == "Operable" and "comp" not in str(r[_is]).lower()]
+        _x = (len(_op), sum(str(r[_i3]).strip().lower() == "ejecutada" for r in _op), sum(str(r[_ie] or "").strip().lower().startswith("aprobada") for r in _op),
+              sum("rev" in str(r[_ie] or "").lower() for r in _op))
+        chk(_x == (_e2["total"], _c["realizada"], _k["aprobadas"], _k["enRevision"]), "Desaladora · segunda etapa contra el Excel: operables, Caminata 3, TOP aprobadas y en revisión",
+            f"Excel {_x} · JSON {(_e2['total'], _c['realizada'], _k['aprobadas'], _k['enRevision'])}")
+
 # El punch de Desaladora se recuenta desde el Excel, eligiendo por cuenta propia el
 # listado más completo del libro. Al 28-12-2026 traía dos —la consolidada con
 # 3.598 ítems y la emisión del 27-12 con 3.704— y se publicó la antigua.
