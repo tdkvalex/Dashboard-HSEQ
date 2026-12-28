@@ -37,7 +37,10 @@ def registrar(items, hoy):
     if not previos:
         return None
     antes = hist[previos[-1]]
-    out = {"desde": previos[-1]}
+    out = {"desde": previos[-1],
+           # Fecha que tenía cada abierto al que se la cambiaron (lo saca desaladora.py).
+           "fechasAntes": {k: antes[k][2] for k, v in foto.items()
+                           if k in antes and v[1] == "A" and antes[k][1] == "A" and antes[k][2] != v[2]}}
     fechas = Counter()
     for p in PRIORIDADES:
         ab = [k for k, v in antes.items() if v[0] == p and v[1] == "A"]

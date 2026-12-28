@@ -68,6 +68,7 @@ from pathlib import Path
 
 import historial_cierre
 import movimiento_punch
+import p1_uno_a_uno as p1x
 
 warnings.filterwarnings("ignore")
 
@@ -474,6 +475,11 @@ COLS_PUNCH = {
     # revisión del cliente» de «en poder de BSMT».
     "cierreC": ("fecha cierre contratista",),
 }
+# Solo para el listado P1 uno a uno: si el formato no las trae, la celda va vacía.
+COLS_DETALLE = {
+    "desc": ("descripcion detalle de terminacion",), "tag": ("tag equipo",),
+    "det": ("fecha deteccion",), "subNom": ("descripcion subsistema",), "seg": ("comentario seguimiento",),
+}
 # Sin estas no se puede leer la hoja; el resto se puede echar de menos y seguir.
 PUNCH_MINIMO = ("item", "sub", "disc", "cat", "estado")
 
@@ -499,7 +505,8 @@ def hoja_punch(wb, ruta, max_filas=15):
             if any(k.startswith("fecha de emision") for k in enc):
                 emision = next((as_fecha(v) for v in fila if as_fecha(v)), None)
             c = {}
-            for clave, nombres in COLS_PUNCH.items():
+            enc = {" ".join(k.split()): i for k, i in enc.items()}
+            for clave, nombres in {**COLS_PUNCH, **COLS_DETALLE}.items():
                 for n in nombres:
                     if n in enc:
                         c[clave] = enc[n]
@@ -636,6 +643,9 @@ def leer_punch(ruta, hoy):
             "id": texto("item"),
             "num": texto("num"),
             "nomArea": nombre_area(val(f, "area")),
+            "desc": p1x.limpio(val(f, "desc")), "tag": p1x.limpio(val(f, "tag")),
+            "subNom": p1x.limpio(val(f, "subNom")), "seg": p1x.seguimiento(val(f, "seg")),
+            "det": as_fecha(val(f, "det")),
             "cam": num_caminata(val(f, "cam")),
             "area": codigo_area(val(f, "area"), "Sin área"),
             "sub": codigo(val(f, "sub"), "Sin subsistema"),
@@ -1167,6 +1177,20 @@ def main():
         if n:
             nombres[a] = n[0][0]
     datos["punch"]["areasNombre"] = dict(sorted(nombres.items()))
+    # P1 abiertos uno a uno. «venceAntes» es la fecha que tenía en el corte anterior,
+    # si se la cambiaron: el plazo de hoy no cuenta cuánto lleva pendiente.
+    zonaDe, dma = {s["id"]: s["zona"] for s in subs}, lambda i: "-".join(reversed(i.split("-"))) if i else ""
+    antes = (movimiento or {}).pop("fechasAntes", {})
+    datos["punch"]["p1Abiertos"] = sorted(({
+        "n": i["num"] or i["id"], "area": i["area"], "areaNom": nombres.get(i["area"], ""),
+        "zona": zonaDe.get(i["sub"], ""), "sector": i["sub"], "sectorNom": i["subNom"],
+        "disc": i["disc"], "tag": i["tag"], "desc": i["desc"], "cam": str(i["cam"] or ""),
+        "levantado": i["det"].strftime("%d-%m-%Y") if i["det"] else "",
+        "vence": dma(i["freq"]), "venceISO": i["freq"] or "", "venceAntes": dma(antes.get(i["num"])),
+        "tiene": "cliente" if i["enRevision"] else "bsmt",
+        "plazo": "atrasado" if i["atrasado"] else "sinFecha" if i["sinFecha"] else "plazo",
+        "nota": i["seg"],
+    } for i in items if i["cat"] == "P1" and i["estado"] == "Abierto"), key=p1x.orden)
     # ¿El listado permite saber qué ya se envió a revisión? Sin la columna de
     # cierre del contratista, un cero sería «no se sabe», no «ninguno».
     datos["punch"]["declaraRevision"] = any(i["enRevision"] is not None for i in items)

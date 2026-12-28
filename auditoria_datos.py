@@ -423,6 +423,16 @@ for _p in kp["proyectos"]:
             chk(sum(_partes) == _q["abiertos"] and min(_partes) >= 0,
                 f"Portada · {_p['nombre']} {_k.upper()}: cliente + BSMT en plazo, atrasado y sin fecha = abiertos",
                 f"{_partes} vs {_q['abiertos']}")
+# La lista P1 uno a uno tiene que ser la misma que se cuenta arriba.
+for _n, _l, _t in (("Desaladora", des["punch"].get("p1Abiertos"), des["punch"]["porCategoria"]["P1"]),
+                   ("Arqueros", arq["dt"].get("p1Abiertos"), arq["dt"]["tipos"]["P1"])):
+    if _l is None:
+        continue
+    _c = Counter("cliente" if i["tiene"] == "cliente" else i["plazo"] for i in _l)
+    _atr = _t.get("atrasados", _t.get("vencidos", 0)) - _t.get("vencidosEnCliente", 0)
+    chk((len(_l), _c["cliente"], _c["atrasado"], _c["sinFecha"]) ==
+        (_t["abiertos"], _t["esperandoCliente"], _atr, _t["sinFechaPorEjecutar"]) and len({i["n"] for i in _l}) == len(_l),
+        f"{_n} · la lista P1 uno a uno cuadra con los totales", f"{len(_l)} {dict(_c)} vs {_t}")
 _mv = des["punch"].get("movimiento")
 if _mv:
     for _k in ("P1", "P2"):

@@ -28,6 +28,7 @@ Los porcentajes NO se escriben a mano en ninguna parte: se derivan de estos dato
 """
 
 import json
+import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -35,6 +36,7 @@ from datetime import datetime
 from pathlib import Path
 
 import historial_cierre
+import p1_uno_a_uno as p1x
 
 # La apertura de los Excel vive en `qaqc_excel.py`, en la raíz del repositorio:
 # descarta los estilos con nombre —que en el REPORTE_GERENCIAL son 11 de sus 12
@@ -225,6 +227,10 @@ COLS_PENDIENTES = {
 }
 
 
+# Solo para el listado P1 uno a uno; si el export no las trae, la celda va vacía.
+COLS_P1 = {"desc": "descripcion", "listo": 'fecha de "listo para revision"'}
+
+
 def detalle(g, corte):
     """Una fila de detalle —del estatus general o del listado de pendientes—."""
     est = g("estatus")
@@ -274,11 +280,16 @@ def aplicar_pendientes(ruta, detalles, corte):
     wb = libro(ruta)
     ws = hoja(wb, "Punch list", ruta)
     cp = cols_por_encabezado(ws, COLS_PENDIENTES, "Punch list")
+    enc = {norm(v): i for i, v in enumerate(next(ws.iter_rows(max_row=1, values_only=True))) if v}
+    celda = lambda fila, k: (fila[enc[COLS_P1[k]]] if COLS_P1[k] in enc and enc[COLS_P1[k]] < len(fila) else None)
     lista = {}
     for fila in ws.iter_rows(min_row=2, values_only=True):
         if all(v is None for v in fila):
             continue
         d = detalle(lambda k: fila[cp[k]] if cp[k] < len(fila) else None, corte)
+        d["sector"] = p1x.limpio(re.sub(r"^[\w-]*?\d{4}[\w-]*\s+-\s+", "", d["area"]))
+        d["desc"] = p1x.limpio(celda(fila, "desc"))
+        d["listo"] = as_fecha(celda(fila, "listo"))
         # «3000 - Flotación» · «4000-4700-S - Sistema Eléctrico» → 3000 · 4000
         d["area"] = d["area"][:4] if d["area"][:4] in AREAS else d["area"]
         if d["grupo"] == "cerrado":
@@ -294,6 +305,7 @@ def aplicar_pendientes(ruta, detalles, corte):
         n = lista.get(d["item"])
         if n:
             movidos += n["estado"] != d["estado"]
+            d.update({k: n[k] for k in ("sector", "desc", "listo")})
             medir(d, n["estado"], n["grupo"], corte)
         elif d["tipo"] in tipos and d["grupo"] == "abierto":
             cerrados[d["tipo"]] += 1
@@ -528,6 +540,18 @@ def construir(corte, caminatas, detalles):
             "global": resumir(detalles),
             "tipos": {t: resumir([d for d in detalles if d["tipo"] == t])
                       for t in ("P1", "P2", "P3")},
+            "p1Abiertos": sorted(({
+                "n": d["item"], "area": d["area"], "areaNom": AREA_NOMBRES.get(d["area"], ""), "zona": "",
+                "sector": d.get("sector", ""), "sectorNom": "", "disc": d["especialidad"], "tag": "",
+                "desc": d.get("desc", ""), "cam": d["caminata"], "levantado": "",
+                "vence": d["vence"].strftime("%d-%m-%Y") if d["vence"] else "",
+                "venceISO": d["vence"].strftime("%Y-%m-%d") if d["vence"] else "", "venceAntes": "",
+                "tiene": "cliente" if d["estado"] in DT_ESPERANDO_CLIENTE else "bsmt",
+                "plazo": "atrasado" if d["vencido"] else "sinFecha" if d["sinFecha"] else "plazo",
+                "nota": (f"Listo para revisión desde el {d['listo']:%d-%m-%Y}"
+                         if d["estado"] in DT_ESPERANDO_CLIENTE and d.get("listo")
+                         else "El cliente lo devolvió como no aceptado" if d["estado"] == "Trabajo no aceptado" else ""),
+            } for d in p1 if d["grupo"] == "abierto"), key=p1x.orden),
             "p1Esp": {e: resumir([d for d in p1 if d["especialidad"] == e])
                       for e in ESPECIALIDADES},
             "p1Area": {a: resumir([d for d in p1 if d["area"] == a]) for a in AREAS},

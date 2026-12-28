@@ -204,6 +204,10 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   esas celdas van con «—»; no inventarlo. Panel, PPT y auditoría declaran que es informado.
 - **El ancho del texto en las PPT lleva holgura** (`_holgura` en `ppt_metricas.json`): PowerPoint dibuja
   Cambria un 7% y Calibri un 3% más anchas que las métricas, medido sobre una captura del usuario.
+- **P1 uno a uno, solo en el panel** *(pedido del usuario, 28-12-2026; en la PPT no)*: sección de detalle con
+  los P1 abiertos agrupados por área, subsistema, disciplina o vencimiento, con buscador. Sale de `p1Abiertos`
+  de cada JSON (`p1_uno_a_uno.py`) y la dibuja `p1UnoAUno()`. No lleva nombres de personas. «antes …» bajo el
+  vencimiento es la fecha que tenía en el corte anterior.
 - **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
   una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.
