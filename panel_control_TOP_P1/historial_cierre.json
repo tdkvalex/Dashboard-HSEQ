@@ -1238,16 +1238,16 @@
 "proyecto": "DESALADORA",
 "corte": "2026-12-28",
 "P1": {
-"total": 1977,
-"cerrados": 1697,
-"abiertos": 280,
-"atrasados": 117
+"total": 1969,
+"cerrados": 1692,
+"abiertos": 277,
+"atrasados": 0
 },
 "P2": {
-"total": 1343,
-"cerrados": 1128,
-"abiertos": 215,
-"atrasados": 90
+"total": 1436,
+"cerrados": 1145,
+"abiertos": 291,
+"atrasados": 12
 },
 "terminadas": 73,
 "entregadas": 86,

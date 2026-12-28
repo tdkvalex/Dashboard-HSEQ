@@ -20,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pctN, pct, pc, plural, signo, lista, z, lectura, BARRAS, soloSi, minimoVisible, X0, ANCHO, COLOR_EST, colorAvance } = K;
+const { C, nf, pctN, pct, pc, plural, signo, lista, z, lectura, BARRAS, soloSi, minimoVisible, X0, ANCHO, colorAvance } = K;
 
 const AQUI = __dirname;
 const leer = (f) => { const r = path.join(AQUI, f); return fs.existsSync(r) ? JSON.parse(fs.readFileSync(r, "utf8")) : null; };
@@ -53,6 +53,31 @@ const top = (o, campo, n = 3) => Object.entries(o || {}).filter(([, v]) => v[cam
 /** «283 P1 y 219 P2», sin nombrar la que está en cero. */
 const p12 = (q, campo) => ["P1", "P2"].filter((k) => q.P[k][campo]).map((k) => `${nf(q.P[k][campo])} ${k}`).join(" y ");
 
+/** Nombre de área que cabe en una fila: hasta la primera coma o paréntesis. */
+const nomCorto = (t) => String(t || "").split(/[,(]/)[0].replace(/^Sistema de /i, "").replace(/ estación /i, " ").trim().replace(/^./, (c) => c.toUpperCase());
+/** Filas de una prioridad para «quién lo tiene»: áreas, y en Desaladora las
+ *  áreas del punch dentro de cada zona, con el resto sumado en una fila. */
+const filaT = (n, v, nivel) => ({ n, nivel, abiertos: v.abiertos, cli: enCli(v), atr: v.atrasados });
+function filasTen(q, k, max) {
+  return q.areas.flatMap((a) => {
+    const v = (q.porArea[k] || {})[a]; if (!v || !v.abiertos) return [];
+    const nom = q.nomArea(a), hijos = q.subAreas ? Object.entries(q.subAreas(a, k)).filter(([, w]) => w.abiertos).sort((x, w) => w[1].abiertos - x[1].abiertos) : [];
+    if (hijos.length === max + 1) max += 1;   // «Otras 1 áreas» ocupa lo mismo que nombrarla
+    const r = hijos.slice(max);
+    return [filaT(q.subAreas ? `Zona ${a}` : `${a}${nom ? ` · ${nomCorto(nom)}` : ""}`, v, 0),
+      ...hijos.slice(0, max).map(([c, w]) => filaT(`${c} · ${nomCorto(q.nomSub[c])}`, w, 1)),
+      ...(r.length ? [filaT(`Otras ${r.length} áreas`, suma(...r.map(([, w]) => w)), 1)] : [])];
+  });
+}
+const vT = (v) => ({ abiertos: v.abiertos, cli: enCli(v), atr: v.atrasados, atrCli: v.vencidosEnCliente || 0 });
+/** Por qué cambió el atraso cuando no fue por cierres (Desaladora, 28-12-2026). */
+function porQueAtraso(q) {
+  const m = q.movItem; if (!m) return null;
+  const s = (c) => m.P1.deAtrasados[c] + m.P2.deAtrasados[c], ant = m.P1.atrasadosAntes + m.P2.atrasadosAntes, f = m.fechaMasUsada;
+  return s("refechados") > s("cerrados") ? { ant, ref: s("refechados"), cer: s("cerrados"),
+    txt: `De los ${nf(ant)} atrasados del ${ddmm(m.desde)}, a ${nf(s("refechados"))} se les cambió la fecha requerida${f ? ` (${nf(f.items)} al ${f.fecha})` : ""} y ${nf(s("cerrados"))} se cerraron.` } : null;
+}
+
 // =====================================================================
 // Los tres proyectos con los mismos nombres de campo.
 // `faltan`: por qué no está terminada cada carpeta y en manos de quién está.
@@ -78,8 +103,9 @@ if (X) {
     P: { P0: hom(q.P0), P1: hom(q.P1), P2: hom(q.P2), P3: hom(q.P3) },
     disc: { P1: mapa(X.punch.p1PorDisciplina), P2: mapa(X.punch.p2PorDisciplina) },
     porArea: { P1: Object.fromEntries(zs.map((k) => [k, hom(X.punch.porZona[k].P1)])), P2: Object.fromEntries(zs.map((k) => [k, hom(X.punch.porZona[k].P2)])) },
+    subAreas: (a, k) => Object.fromEntries(Object.entries(X.punch.porZona[a].porArea || {}).map(([c, v]) => [c, hom(v[k])])), nomSub: X.punch.areasNombre || {},
+    movItem: X.punch.movimiento, declaraRevision: X.punch.declaraRevision,
     ant: X.punch.antiguedadPorPrioridad, sem: X.semaforo,
-    criterio: "Se puntúa sobre el peor de P1 y P2 · Crítico: más de 40 atrasados o cierre bajo 50% · Atención: más de 10 atrasados o cierre bajo 80% · Al día en caso contrario",
     reingreso: (cp.enRevisionDesde || {}).Aprobada || 0,
   });
 }
@@ -105,7 +131,6 @@ if (Y) {
     porArea: { P1: mapa(Y.dt.p1PorArea), P2: p2a ? mapa(p2a) : null },
     abiertosArea: AV ? AV.porArea : null, llaves: Y.llaves,
     antTodas: Y.dt.antiguedad, sem: Y.semaforo,
-    criterio: "Se puntúa sobre el peor de P1 y P2 · Crítico: caminata exigible bajo 60%, cierre bajo 50% o más de 20 atrasados · Atención: algún frente bajo 90% o carpetas bajo 80% · Al día en caso contrario",
   });
 }
 if (D) {
@@ -127,7 +152,6 @@ if (D) {
     P: { P1: hom(q.P1), P2: hom(q.P2), P3: hom(q.P3) },
     disc: { P1: mapa(D.dt.p1Esp), P2: mapa(D.dt.p2Esp) }, porArea: { P1: mapa(D.dt.p1Area), P2: mapa(D.dt.p2Area) },
     ant: D.dt.antiguedadPorPrioridad, sem: D.semaforo, nuevos: D.pendientes,
-    criterio: "Se puntúa sobre el peor de P1 y P2 · Crítico: caminata 100% bajo 60% o cierre bajo 50% · Atención: algún frente entre 60% y 90% · Al día: caminatas y cierre de P1 y P2 sobre 90%",
   });
 }
 
@@ -143,16 +167,15 @@ PROY.forEach((q) => {
   q.camFalta = q.cam.n - q.cam.r;
   const de = (quien) => q.estados.filter(([, m]) => m === quien).reduce((a, [e]) => a + (q.carpTot[e] || 0), 0);
   q.enCliente = de("cliente"); q.enBesalco = de("besalco");
-  // Estado del proyecto: el mismo criterio del panel y de la portada de la suite.
-  const c = Math.min(...["P1", "P2"].map((k) => (q.P[k].total ? pctN(q.P[k].cerrados, q.P[k].total) : 100)));
-  const a = Math.max(q.P.P1.atrasados, q.P.P2.atrasados);
-  q.est = c < 60 || a > 300 ? ["crit", "Crítico"] : c < 90 || a > 50 ? ["warn", "Atención"] : ["good", "Al día"];
 });
 /** Movimiento de una prioridad —o de P1+P2— contra el corte anterior. */
 const mov = (q, k) => {
   if (!q.prev || !q.prev.P1) return null;
   const a = k === "g" ? suma(q.prev.P1, q.prev.P2) : hom(q.prev[k]), b = k === "g" ? q.g : q.P[k];
-  return { lev: b.total - a.total, cer: b.cerrados - a.cerrados, ab: b.abiertos - a.abiertos, atr: b.atrasados - a.atrasados, antes: a.abiertos };
+  // Cruzado ítem a ítem no lo ensucia un cambio de prioridad: el 28-12 ocho P1
+  // pasaron a P2 y la resta de totales decía «0 P1 cerrados» cuando fueron 5.
+  const e = q.movItem && q.movItem.desde === q.prev.corte ? (k === "g" ? ["P1", "P2"] : [k]).reduce((o, c) => ({ lev: o.lev + q.movItem[c].nuevos, cer: o.cer + q.movItem[c].cerrados }), { lev: 0, cer: 0 }) : null;
+  return { lev: e ? e.lev : b.total - a.total, cer: e ? e.cer : b.cerrados - a.cerrados, ab: b.abiertos - a.abiertos, atr: b.atrasados - a.atrasados, antes: a.abiertos };
 };
 /** ¿El proyecto trae corte de ESTA semana? Los archivos llegan de a uno: sumar el
  *  movimiento del que todavía conserva el corte anterior lo informaba dos veces. */
@@ -180,7 +203,7 @@ function lecturaDetalles(q) {
   // Siete cierres sobre 502 abiertos no son «se está cerrando trabajo»: bajo el
   // 5% del pendiente, lo que hay que decir es que la semana casi no se movió.
   const poco = Math.max(m.cer, 0) + Math.max(m.lev, 0) < m.antes * 0.05, dA = m.atr;
-  const atr = dA ? ` Los atrasados ${dA > 0 ? "suben" : "bajan"} de ${nf(q.g.atrasados - dA)} a ${nf(q.g.atrasados)}.` : "";
+  const atr = dA && !porQueAtraso(q) ? ` Los atrasados ${dA > 0 ? "suben" : "bajan"} de ${nf(q.g.atrasados - dA)} a ${nf(q.g.atrasados)}.` : "";
   const semana = `En la semana se cerraron ${nf(Math.max(m.cer, 0))} y se levantaron ${nf(Math.max(m.lev, 0))}`;
   return lectura([
     { cuando: poco && (m.cer > 0 || m.lev > 0), h: "La semana casi no se movió.", d: `${semana}: los P1+P2 abiertos ${m.ab ? `pasan de ${nf(m.antes)} a ${nf(q.g.abiertos)}` : `siguen en ${nf(q.g.abiertos)}`} (${ab}).${atr}` },
@@ -195,12 +218,13 @@ function lecturaDetalles(q) {
 function lecturaCliente(q) {
   const c = enCli(q.g), e = porEj(q.g), por = (f) => lista(["P1", "P2"].filter((k) => f(q.P[k])).map((k) => `${nf(f(q.P[k]))} ${k}`));
   if (!c) return null;
-  return [`${nf(c)} de los ${nf(q.g.abiertos)} abiertos ya están hechos y en revisión del cliente.`, `Son ${por(enCli)}. Por ejecutar ${e === 1 ? "queda 1" : `quedan ${nf(e)}`}: ${por(porEj)}` +
+  return [`${nf(c)} de los ${nf(q.g.abiertos)} abiertos ya están hechos y en revisión del cliente.`, `Son ${por(enCli)}. En poder de BSMT ${e === 1 ? "queda 1" : `quedan ${nf(e)}`}: ${por(porEj)}` +
     (q.g.noAceptados ? `, incluidos ${nf(q.g.noAceptados)} que el cliente devolvió como no aceptados.` : ".")];
 }
 function lecturaAtraso(q) {
-  const a = q.g.atrasados;
+  const a = q.g.atrasados, pq = porQueAtraso(q);
   if (!q.g.abiertos) return null;
+  if (pq) return [`El atraso baja de ${nf(pq.ant)} a ${nf(a)}, pero no por cierres.`, pq.txt];
   if (!a) return ["Nada de lo abierto está vencido.", `Los ${nf(q.g.abiertos)} P1+P2 abiertos siguen dentro de su fecha comprometida.`];
   const por = Object.fromEntries(q.areas.map((k) => [k, suma(hom(q.porArea.P1[k]), hom((q.porArea.P2 || {})[k]))]));
   const discs = {}; ["P1", "P2"].forEach((k) => Object.entries(q.disc[k]).forEach(([d, v]) => { discs[d] = suma(discs[d] || CERO, v); }));
@@ -271,19 +295,19 @@ if (PROY.length > 1) {
     { txt: pct(q.cam.r, q.cam.n), sub: `${nf(q.cam.r)}/${nf(q.cam.n)}` },
     { txt: `${nf(q.carp.term)}/${nf(q.carp.total)}`, sub: pct(q.carp.term, q.carp.total), bold: true },
     { txt: nf(q.falta), color: C.copperT, bold: true },
-    ...celdasP(q.P.P1), ...celdasP(q.P.P2), { pastilla: q.est[1], color: COLOR_EST[q.est[0]] }]);
+    celdasP(q.P.P1)[0], celdasP(q.P.P2)[0]]);
   const tot = [{ txt: `Los ${PROY.length} proyectos`, size: 13 }, nf(T3.subs), { txt: pct(T3.camR, T3.camN), sub: `${nf(T3.camR)}/${nf(T3.camN)}` },
     { txt: `${nf(T3.term)}/${nf(T3.carp)}`, sub: pct(T3.term, T3.carp) }, { txt: nf(T3.carp - T3.term), color: C.copperT },
-    ...celdasP(T3.P1), ...celdasP(T3.P2), null];
+    celdasP(T3.P1)[0], celdasP(T3.P2)[0]];
   tot.total = true; filas3.push(tot);
   const y1 = B.tabla(s, [{ t: "PROYECTO", w: 2.3, al: "left" }, { t: "SUBSIST.", w: 0.8 }, { t: "CAMINATA VIGENTE", w: 1.05 },
-    { t: "CARPETAS TERMINADAS", w: 1.25 }, { t: "FALTAN", w: 0.8 }, { t: "P1 CIERRE", w: 1.1 }, { t: "P1 ABIERTOS", w: 1.05 },
-    { t: "P2 CIERRE", w: 1.1 }, { t: "P2 ABIERTOS", w: 1.05 }, { t: "ESTADO", w: 1.15, al: "center" }], filas3, y0, { rh: 0.62, pt: 13, ptSub: 10, y1: 4.95 });
+    { t: "CARPETAS TERMINADAS", w: 1.25 }, { t: "FALTAN", w: 0.8 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }], filas3, y0, { rh: 0.62, pt: 13, ptSub: 10, y1: 4.95 });
   const peor = PROY.slice().sort((a, b) => b.g.atrasados - a.g.atrasados)[0];
   const masF = PROY.slice().sort((a, b) => b.falta - a.falta)[0];
   const sinAb = PROY.filter((q) => !q.g.abiertos);
   B.lecturas(s, "Lectura del corte", [
-    T3.g.atrasados
+    ...PROY.map((q) => [q, porQueAtraso(q)]).filter(([, x]) => x).map(([q, x]) => [`En ${q.nombre} el atraso baja de ${nf(x.ant)} a ${nf(q.g.atrasados)}, pero no por cierres.`, x.txt]),
+    PROY.some(porQueAtraso) ? null : T3.g.atrasados
       ? [`${peor.nombre} concentra el atraso.`, `${nf(peor.g.atrasados)} de los ${nf(T3.g.atrasados)} P1+P2 atrasados (${pct(peor.g.atrasados, T3.g.atrasados)}): ${nf(peor.P.P1.atrasados)} P1 y ${nf(peor.P.P2.atrasados)} P2.` +
          (sinAb.length ? ` ${lista(sinAb.map((q) => q.nombre))} no ${sinAb.length > 1 ? "tienen" : "tiene"} P1 ni P2 abiertos.` : "")]
       : ["No hay P1 ni P2 atrasados.", "Ningún proyecto tiene detalles vencidos en las dos prioridades que se gestionan."],
@@ -291,9 +315,18 @@ if (PROY.length > 1) {
       ? [`Faltan ${nf(T3.carp - T3.term)} de ${nf(T3.carp)} carpetas por cerrar.`, `${masF.nombre} tiene ${nf(masF.falta)} de ellas; ` + PROY.filter((q) => q !== masF).map((q) => `${q.nombre}, ${nf(q.falta)}`).join("; ") + "."]
       : ["Todas las carpetas están terminadas.", `${nf(T3.carp)} de ${nf(T3.carp)}.`],
     ...PROY.filter((q) => enCli(q.g)).map((q) => [`En ${q.nombre}, ${nf(enCli(q.g))} de los ${nf(q.g.abiertos)} abiertos los revisa el cliente.`,
-      `Ya están hechos. Por ejecutar quedan ${nf(porEj(q.g))}: ${lista(["P1", "P2"].filter((k) => porEj(q.P[k])).map((k) => `${nf(porEj(q.P[k]))} ${k}`))}.`]),
+      `Ya están hechos. En poder de BSMT quedan ${nf(porEj(q.g))}: ${lista(["P1", "P2"].filter((k) => porEj(q.P[k])).map((k) => `${nf(porEj(q.P[k]))} ${k}`))}.`]),
     T3.camN - T3.camR ? [`${T3.camN - T3.camR === 1 ? "Queda" : "Quedan"} ${plural(T3.camN - T3.camR, "subsistema", "subsistemas")} por caminar.`, PROY.filter((q) => q.camFalta).map((q) => `${q.nombre}: ${nf(q.camFalta)}`).join(" · ") + "."] : null,
   ].filter(Boolean), y1 + 0.22, 6.88);
+  B.footer(s, false, CAP3, "consolidado");
+
+  // ---------------- P1 y P2 abiertos: quién los tiene ----------------
+  s = p.addSlide(); B.lienzo(s, false);
+  const yT = B.cabeza(s, "Consolidado · P1 y P2 abiertos: quién los tiene", `${nf(T3.g.abiertos)} abiertos: ${nf(enCli(T3.g))} en revisión y ${nf(porEj(T3.g))} en poder de BSMT`,
+    "En revisión del cliente: ya ejecutados y enviados. En poder de BSMT: todavía por trabajar.");
+  B.tenencia(s, ["P1", "P2"].map((k) => { const sin = PROY.filter((q) => !q.P[k].abiertos).map((q) => q.nombre); return { t: `${k} abiertos`, v: vT(T3[k]), unidad: "Proyecto y área", cero: `Los ${nf(T3[k].total)} ${k} levantados están cerrados.`,
+    filas: PROY.filter((q) => q.P[k].abiertos).flatMap((q) => [filaT(q.nombre, q.P[k], 0), ...filasTen(q, k, 0).filter((f) => !f.nivel).sort((a, b) => b.abiertos - a.abiertos).map((f) => ({ ...f, nivel: 1, n: q.area === "área" ? `Área ${f.n}` : f.n }))]),
+    pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }; }), yT);
   B.footer(s, false, CAP3, "consolidado");
 
   // ---------------- evolución ----------------
@@ -307,7 +340,8 @@ if (PROY.length > 1) {
     const y2 = B.cabeza(s, "Consolidado · Evolución",
       `P1+P2 abiertos: ${dAb < 0 ? `bajan ${nf(-dAb)}` : dAb > 0 ? `suben ${nf(dAb)}` : "sin cambio"} en la semana`,
       m.filter(([q]) => alDia(q)).map(([q, a, b]) => { const v = (a ? a.ab : 0) + (b ? b.ab : 0); return `${q.nombre} ${v > 0 ? `sube ${nf(v)}` : v < 0 ? `baja ${nf(-v)}` : "no se mueve"}`; }).join(" · ") +
-      (falta.length ? `. ${lista(falta)} todavía sin corte nuevo` : "") + `. La curva cubre ${sem.length} cortes, desde el ${ddmm(sem[0])}.`);
+      (falta.length ? `. ${lista(falta)} todavía sin corte nuevo` : "") + `. La curva cubre ${sem.length} cortes, desde el ${ddmm(sem[0])}.` +
+      PROY.map((q) => { const x = porQueAtraso(q); return x ? ` En ${q.nombre} los atrasados bajan porque ${nf(x.ref)} cambiaron de fecha, no porque se cerraran.` : ""; }).join(""));
     // Un proyecto sin corte esa semana conserva su último valor.
     const val = (q, k) => { let u = null; return sem.map((d) => { const h = q.serie.filter((v) => lunes(v.corte) === d).pop(); if (h && h[k]) u = h[k].abiertos; return u; }); };
     ["P1", "P2"].forEach((k, i) => s.addChart(p.ChartType.line, PROY.map((q) => ({ name: q.nombre, labels: sem.map((d) => ddmm(d).replace("-", "/")), values: val(q, k) })), {
@@ -318,11 +352,13 @@ if (PROY.length > 1) {
       valAxisLabelFontFace: K.FT, valAxisLabelFontSize: 9, valAxisLabelColor: C.ink2, valAxisLabelFormatCode: "#,##0", valAxisMinVal: 0,
       valAxisLineShow: false, valGridLine: { color: "E4E9EF", style: "solid", size: 0.75 }, catGridLine: { style: "none" }, chartArea: { fill: { color: C.white } } }));
     const d = (v) => ({ txt: v === 0 ? "=" : signo(v), color: v === 0 ? C.ink2 : v < 0 ? C.goodD : C.crit, bold: v !== 0 });
-    const fila = (n, a, b) => [{ txt: n, bold: true }, ...[a, b].flatMap((w) => w ? [nf(Math.max(w.lev, 0)), nf(Math.max(w.cer, 0)), d(w.ab), d(w.atr)] : ["—", "—", "—", "—"])];
+    // El atraso que baja por cambio de fechas no se pinta de verde: no es un logro.
+    const neutro = (c, si) => (si && c.txt !== "=" ? { ...c, color: C.ink2 } : c);
+    const fila = (n, a, b, mv) => [{ txt: n, bold: true }, ...[a, b].flatMap((w) => w ? [nf(Math.max(w.lev, 0)), nf(Math.max(w.cer, 0)), d(w.ab), neutro(d(w.atr), mv)] : ["—", "—", "—", "—"])];
     const tt = (j) => m.reduce((o, r) => { if (r[j]) for (const c of ["lev", "cer", "ab", "atr"]) o[c] += r[j][c]; return o; }, { lev: 0, cer: 0, ab: 0, atr: 0 });
-    const ft = fila(falta.length ? "Suma de los informados" : `Los ${PROY.length} proyectos`, tt(1), tt(2)); ft.total = true;
+    const ft = fila(falta.length ? "Suma de los informados" : `Los ${PROY.length} proyectos`, tt(1), tt(2), PROY.some(porQueAtraso)); ft.total = true;
     B.tabla(s, [{ t: "MOVIMIENTO DE LA SEMANA", w: 2.5, al: "left" }, ...["P1", "P2"].flatMap((k) => [{ t: `${k} LEVANTADOS`, w: 1.2 }, { t: `${k} CERRADOS`, w: 1.2 }, { t: `${k} ABIERTOS`, w: 1.2 }, { t: `${k} ATRASADOS`, w: 1.2 }])],
-      m.map(([q, a, b]) => fila(`${q.nombre} · ${alDia(q) ? desde(q) : "sin corte nuevo"}`, a, b)).concat([ft]), y2 + 2.88, { rh: 0.38, pt: 12, y1: 6.86 });
+      m.map(([q, a, b]) => fila(`${q.nombre} · ${alDia(q) ? desde(q) : "sin corte nuevo"}`, a, b, !!porQueAtraso(q))).concat([ft]), y2 + 2.88, { rh: 0.38, pt: 12, y1: 6.86 });
     B.footer(s, false, CAP3, "consolidado");
   }
 }
@@ -348,7 +384,7 @@ PROY.forEach((q) => {
   B.cabeza(s, `${q.nombre} · Resumen ejecutivo`, "Estado global de los tres frentes");
   const tarj = (k) => { const v = q.P[k], m = mov(q, k); return {
     t: `Cierre de ${k}`, p: pct(v.cerrados, v.total), v: `${nf(v.cerrados)}/${nf(v.total)}`, color: estilo(v), barra: { pct: pctN(v.cerrados, v.total) },
-    d: v.abiertos ? plural(v.abiertos, "abierto", "abiertos") + (enCli(v) ? `: ${nf(porEj(v))} por ejecutar y ${nf(enCli(v))} en revisión del cliente` : "") + ` · ${plural(v.atrasados, "atrasado", "atrasados")}` + (v.sinFecha ? ` · ${nf(v.sinFecha)} sin fecha` : "") + (v.tramite ? ` · ${nf(v.tramite)} en trámite` : "") : "Ninguno abierto",
+    d: v.abiertos ? plural(v.abiertos, "abierto", "abiertos") + ` · ${plural(v.atrasados, "atrasado", "atrasados")}` + (v.sinFecha ? ` · ${nf(v.sinFecha)} sin fecha` : "") + (v.tramite ? ` · ${nf(v.tramite)} en trámite` : "") : "Ninguno abierto",
     delta: m && delta(m.ab, q, "abiertos", false) }; };
   const dT = q.prev && q.prev.terminadas != null ? q.carp.term - q.prev.terminadas : null;
   const yc = B.tarjetas(s, [
@@ -362,46 +398,57 @@ PROY.forEach((q) => {
     enCli(q.g) && !q.camFalta ? null : lecturaCaminatas(q)].filter(Boolean), yc + 0.2, 6.88);
   B.footer(s, false, q.cap, q.nombre);
 
-  // ---------------- estado por área ----------------
+  // ---------------- P1 y P2 abiertos: quién los tiene ----------------
+  const de = q.carp.de;
+  if (q.g.abiertos || de) {
+    s = p.addSlide(); B.lienzo(s, false);
+    const yT = q.g.abiertos
+      ? B.cabeza(s, `${q.nombre} · P1 y P2 abiertos: quién los tiene`, `${nf(q.g.abiertos)} abiertos: ${enCli(q.g) ? `${nf(enCli(q.g))} en revisión y ${nf(porEj(q.g))}` : "todos"} en poder de BSMT`,
+          enCli(q.g) ? `En revisión del cliente: ya ejecutados y enviados. En poder de BSMT: por ejecutar, incluidos los devueltos.` + (q.g0("sinFecha") ? ` ${nf(q.g0("sinFecha"))} no tienen fecha comprometida y no pueden figurar como atrasados.` : "")
+            : q.declaraRevision ? "Ningún P1 ni P2 abierto tiene «Fecha Cierre Contratista»: al corte no hay nada enviado que espere la validación del cliente."
+            : "El listado de este corte no declara cuáles ya se enviaron a revisión.")
+      : B.cabeza(s, `${q.nombre} · Lo que falta`, `${nf(q.falta)} carpetas por cerrar: ${nf(de.cliente)} en revisión y ${nf(q.falta - de.cliente)} en poder de BSMT`, "P1 y P2 no tienen nada abierto. Las carpetas se separan según el «Responsable Revisión» del libro del corte.");
+    const G = q.g.abiertos ? ["P1", "P2"].map((k) => { const v = q.P[k], sin = q.areas.filter((a) => !(((q.porArea[k] || {})[a] || CERO).abiertos));
+        return { t: `${k} abiertos`, v: vT(v), unidad: q.subAreas ? "Zona y área" : "Área", cero: `Los ${nf(v.total)} ${k} levantados están cerrados.`, filas: filasTen(q, k, 3),
+          extra: v.noAceptados ? plural(v.noAceptados, "devuelto", "devueltos") : "", sinCli: q.declaraRevision === false ? "El archivo no lo declara" : "", pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }; })
+      : [{ t: "P1 y P2 abiertos", v: vT(CERO), cero: `Los ${nf(P1.total)} P1 y los ${nf(P2.total)} P2 levantados están cerrados.` },
+         { t: "Por cerrar", col: "POR CERRAR", v: { abiertos: q.falta, cli: de.cliente, atr: 0 }, unidad: "Área", sinAtraso: true, sinCli: "Ninguna en revisión",
+           filas: q.areas.map((a) => ({ n: a, nivel: 0, abiertos: nCarp(q.carpArea(a)) - term(q.carpArea(a)), cli: (q.carp.deArea[a] || {}).cliente || 0, atr: 0 })).filter((f) => f.abiertos).sort((a, b) => b.abiertos - a.abiertos),
+           pie: ((x) => x.length ? `Con todas sus carpetas al 100%: ${x.join(" · ")}.` : "")(q.areas.filter((a) => nCarp(q.carpArea(a)) === term(q.carpArea(a)))) }];
+    B.tenencia(s, G, yT);
+    B.footer(s, false, q.cap, q.nombre);
+  }
+
+  // ---------------- avance por área ----------------
   s = p.addSlide(); B.lienzo(s, false);
-  const est = (k) => q.areas.filter((a) => (q.sem[a] || [])[0] === k), crit = est("crit"), aten = est("warn");
-  const sepC = enCli(q.g) > 0, colC = (a1, a2) => { const x = enCli(a1), w = enCli(a2); return { txt: nf(x + w), sub: x + w ? [x ? `${nf(x)} P1` : "", w ? `${nf(w)} P2` : ""].filter(Boolean).join(" · ") : "", color: x + w ? C.blue : C.ink2, bold: true }; };
-  const celS = (v) => { const [a, b] = celdasP(v); return sepC ? [a, { txt: nf(porEj(v)), sub: porEj(v) ? plural(atrEj(v), "atrasado", "atrasados") : "", color: atrEj(v) ? C.crit : C.ink, subColor: atrEj(v) ? C.crit : C.ink2 }] : [a, b]; };
-  const yA = B.cabeza(s, `${q.nombre} · Estado por ${q.area}`,
-    crit.length === 1 ? `${LA} ${crit[0]} está en estado crítico` : crit.length ? `${crit.length} ${q.area}s en estado crítico`
-      : aten.length === 1 ? `${LA} ${aten[0]} está en atención` : aten.length ? `${aten.length} de ${q.areas.length} ${q.area}s en atención` : `Todas las ${q.area}s están al día`,
-    sepC ? "Lo abierto va separado: por ejecutar, que depende de Besalco, y en revisión, que ya está hecho y espera al cliente."
-      : `Caminatas, carpetas y detalles P1 y P2 de cada ${q.area}. Bajo cada porcentaje va su fracción; bajo los abiertos, cuántos están atrasados.`);
+  const cie = ["P1", "P2"].flatMap((k) => q.areas.map((a) => [a, k, (q.porArea[k] || {})[a]]).filter(([, , v]) => v && v.total >= 10 && v.abiertos)).map(([a, k, v]) => [a, k, pctN(v.cerrados, v.total)]).sort((x, w) => x[2] - w[2])[0];
+  const yA = B.cabeza(s, `${q.nombre} · Avance por ${q.area}`,
+    cie ? `${LA} ${cie[0]} tiene el cierre más bajo: ${pc(cie[2])} de ${cie[1]}` : q.falta ? `Lo que falta son carpetas: ${nf(q.falta)} por cerrar` : `Todas las ${q.area}s están completas`,
+    `Caminatas, carpetas y cierre de P1 y P2 de cada ${q.area}. Bajo cada porcentaje va su fracción.`);
   // Sin desglose por área pero con cero abiertos en el proyecto, el área también
   // está cerrada: no es un dato supuesto, es lo que implica el total.
-  const celA = (k, a) => {
-    const o = q.porArea[k], v = o && o[a];
-    if (v && v.total) return celS(v);
-    if (!q.P[k].abiertos) return [{ txt: "100%", sub: "sin abiertos", bold: true, color: C.goodD }, "0"];
-    return [{ txt: "—", color: C.ink2 }, { txt: "—", color: C.ink2 }];
-  };
+  const celA = (k, a) => { const v = (q.porArea[k] || {})[a];
+    return v && v.total ? celdasP(v)[0] : !q.P[k].abiertos || (v && !v.abiertos) ? { txt: "100%", sub: "sin abiertos", bold: true, color: C.goodD } : { txt: "—", color: C.ink2 }; };
   const filasA = q.areas.map((a) => {
-    const c = q.camArea(a), e = q.carpArea(a), n = nCarp(e), t = term(e), sm = q.sem[a] || ["nd", "—"];
+    const c = q.camArea(a), e = q.carpArea(a), n = nCarp(e), t = term(e);
     const ent = n - (e["Sin entregar"] || 0) - (e["En preparación"] || 0), o = q.abiertosArea ? (q.abiertosArea[a] || {}) : null;
-    return [{ txt: a, sub: q.nomArea(a) || undefined, bold: true, size: av ? 11 : 13 }, nf(q.subsArea(a)),
+    return [{ txt: a, sub: q.nomArea(a) || undefined, bold: true, size: av ? 12 : 14 }, nf(q.subsArea(a)),
       { txt: c.n ? pct(c.r, c.n) : "—", sub: `${nf(c.r)}/${nf(c.n)}`, color: c.n && c.r >= c.n ? C.goodD : C.ink },
       { txt: `${nf(t)}/${nf(n)}`, sub: pct(t, n), bold: true, color: t >= n ? C.goodD : C.ink },
       { txt: nf(n - t), bold: true, color: n - t ? C.copperT : C.ink2 },
       av ? { txt: pc(q.pec(a)), sub: e["Bajo 80%"] ? `${nf(e["Bajo 80%"])} bajo 80%` : "", subColor: C.crit } : { txt: `${nf(ent)}/${nf(n)}`, sub: pct(ent, n) },
-      ...celA("P1", a), ...celA("P2", a), ...(sepC ? [colC((q.porArea.P1 || {})[a] || CERO, (q.porArea.P2 || {})[a] || CERO)] : []), ...(o ? [{ txt: nf((o.P3 || 0) + (o.P4 || 0)), color: C.ink2 }] : []),
-      { pastilla: sm[1], color: COLOR_EST[sm[0]] || C.neutral }];
+      celA("P1", a), celA("P2", a), ...(o ? [{ txt: nf((o.P3 || 0) + (o.P4 || 0)), color: C.ink2 }] : [])];
   });
   const tA = ["Total proyecto", nf(q.subs), { txt: pct(q.cam.r, q.cam.n), sub: `${nf(q.cam.r)}/${nf(q.cam.n)}` },
     { txt: `${nf(q.carp.term)}/${nf(q.carp.total)}`, sub: pct(q.carp.term, q.carp.total) }, { txt: nf(q.falta), color: C.copperT },
-    av ? pc(q.carp.promedio) : { txt: `${nf(entT)}/${nf(q.carp.total)}`, sub: pct(entT, q.carp.total) }, ...celS(P1), ...celS(P2), ...(sepC ? [colC(P1, P2)] : []),
-    ...(q.abiertosArea ? [{ txt: nf((q.P.P3 || CERO).abiertos + (q.P.P4 || CERO).abiertos), color: C.ink2 }] : []), null];
+    av ? pc(q.carp.promedio) : { txt: `${nf(entT)}/${nf(q.carp.total)}`, sub: pct(entT, q.carp.total) }, celdasP(P1)[0], celdasP(P2)[0],
+    ...(q.abiertosArea ? [{ txt: nf((q.P.P3 || CERO).abiertos + (q.P.P4 || CERO).abiertos), color: C.ink2 }] : [])];
   tA.total = true; filasA.push(tA);
-  const yf = B.tabla(s, [{ t: q.area.toUpperCase(), w: 2.45, al: "left" }, { t: "SUBSIST.", w: 0.75 }, { t: "CAMINATA", w: 0.9 }, { t: "CARPETAS TERMINADAS", w: 1.15 },
-    { t: "FALTAN", w: 0.72 }, { t: av ? "AVANCE PEC PROMEDIO" : "ENTREGADAS", w: 1.05 }, { t: "P1 CIERRE", w: 1.0 }, { t: sepC ? "P1 POR EJECUTAR" : "P1 ABIERTOS", w: 0.95 },
-    { t: "P2 CIERRE", w: 1.0 }, { t: sepC ? "P2 POR EJECUTAR" : "P2 ABIERTOS", w: 0.95 }, ...(sepC ? [{ t: "EN REVISIÓN DEL CLIENTE", w: 1.15 }] : []), ...(q.abiertosArea ? [{ t: "P3+P4 ABIERTOS", w: 0.95 }] : []), { t: "ESTADO", w: 1.15, al: "center" }],
-    filasA, yA, { rh: 0.8, pt: av ? 11 : 13, ptSub: av ? 9 : 10.5, y1: 6.42 });
+  const yf = B.tabla(s, [{ t: q.area.toUpperCase(), w: 2.6, al: "left" }, { t: "SUBSISTEMAS", w: 1.0 }, { t: "CAMINATA", w: 1.0 }, { t: "CARPETAS TERMINADAS", w: 1.2 },
+    { t: "FALTAN", w: 0.8 }, { t: av ? "AVANCE PEC PROMEDIO" : "ENTREGADAS", w: 1.1 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }, ...(q.abiertosArea ? [{ t: "P3+P4 ABIERTOS", w: 1.05 }] : [])],
+    filasA, yA, { rh: 0.8, pt: av ? 12 : 14, ptSub: av ? 9.5 : 11, y1: 6.85 });
   // Con pocas áreas sobra lámina: se usa para decir qué pesa en cada una.
-  if (6.42 - yf > 1.3) {
+  if (6.85 - yf > 1.3) {
     const abA = (a, k) => ((q.porArea[k] || {})[a] || CERO);
     const pes = q.areas.map((a) => [a, suma(abA(a, "P1"), abA(a, "P2"))]).filter(([, v]) => v.abiertos).sort((a, b) => b[1].abiertos - a[1].abiertos);
     if (pes.length) B.lecturas(s, `Qué pesa en cada ${q.area}`, pes.slice(0, 3).map(([a, v]) => {
@@ -409,9 +456,8 @@ PROY.forEach((q) => {
       return [`${a}: ${nf(v.abiertos)} P1+P2 abiertos en ${plural(q.subsArea(a), "subsistema", "subsistemas")}.`,
         `Con ${pc(pz)} de los subsistemas tiene ` + lista([P1.abiertos ? `${pc(pa1)} de los P1 abiertos` : "", P2.abiertos ? `${pc(pa2)} de los P2` : ""].filter(Boolean)) +
         `. ${v.atrasados ? `Hay ${nf(v.atrasados)} atrasados` : "Nada atrasado"} y faltan ${nf(nCarp(e) - term(e))} carpetas por cerrar.`];
-    }), yf + 0.2, 6.42);
+    }), yf + 0.2, 6.85);
   }
-  B.T(s, `Criterio del estado: ${q.criterio}.`, { x: X0, y: Math.max(yf + 0.06, 6.52), w: ANCHO, h: 0.4, fontSize: 10, italic: true, color: C.ink2, valign: "top" });
   B.footer(s, false, q.cap, q.nombre);
 
   // ---------------- carpetas y caminatas ----------------
@@ -472,7 +518,7 @@ PROY.forEach((q) => {
     const lbl = f.map(([d, v]) => `${dcorta(d)}  ${nf(v.abiertos)}`), min = minimoVisible(mx, w - 1.75);
     if (enCli(q.g)) {
       // «En revisión» lleva el mismo azul que en las carpetas: manos del cliente.
-      s.addChart(p.ChartType.bar, [["Atrasados por ejecutar", atrEj], ["Por ejecutar", (v) => porEj(v) - atrEj(v)], ["En revisión del cliente", enCli]].map(([n, g]) => ({ name: n, labels: lbl, values: f.map(([, v]) => z(g(v))) })),
+      s.addChart(p.ChartType.bar, [["En BSMT, atrasados", atrEj], ["En BSMT, sin atraso", (v) => porEj(v) - atrEj(v)], ["En revisión del cliente", enCli]].map(([n, g]) => ({ name: n, labels: lbl, values: f.map(([, v]) => z(g(v))) })),
         { ...BARRAS, x, y: yD, w, h: hD, chartColors: [C.crit, C.warnD, C.blue], title: tit, titleFontSize: 12.5, catAxisLabelFontSize: 10.5, legendFontSize: 9.5, barGapWidthPct: 45, valAxisMaxVal: mx, valAxisMinVal: 0, dataLabelFormatCode: soloSi(min) });
       return;
     }
@@ -518,7 +564,7 @@ PROY.forEach((q) => {
     const v = q.P[k], a = (q.ant || {})[k], plazo = enPlazo(v);
     // Los grupos de esta lámina no se pisan: lo atrasado que ya revisa el cliente
     // va en su propia fila y no se pide ejecutarlo otra vez.
-    if (enCli(v)) it.push({ n: atrEj(v), orden: 1 + i, color: k === "P1" ? C.critL : C.warnL, t: `${k} atrasados por ejecutar`,
+    if (enCli(v)) it.push({ n: atrEj(v), orden: 1 + i, color: k === "P1" ? C.critL : C.warnL, t: `${k} atrasados en poder de BSMT`,
       d: `Su fecha ya venció.` + (v.vencidosEnCliente ? ` Otros ${nf(v.vencidosEnCliente)} atrasados ya están en revisión del cliente.` : ""),
       donde: `${donde((a) => atrEj((q.porArea[k] || {})[a] || CERO))}\n${topF(q.disc[k], atrEj)}` });
     else it.push({ n: v.atrasados, orden: 1 + i, color: k === "P1" ? C.critL : C.warnL, t: `${k} atrasados por recuperar`,
@@ -529,9 +575,11 @@ PROY.forEach((q) => {
     // Sin fecha comprometida un detalle no se atrasa nunca: no está «en plazo»,
     // está sin compromiso, y la acción es ejecutarlo y ponerle fecha.
     const sinF = (v.sinFecha || 0) > v.abiertos / 2, eC = enCli(v);
-    it.push({ n: plazo, orden: sinF ? 1.2 + i : 6 + i, color: sinF ? (i ? C.warnL : C.critL) : C.blueL, t: sinF ? `${k} por ejecutar y comprometer con fecha` : `${k} en plazo por cerrar antes de que venzan`,
+    // Lo que vence antes del próximo corte se atiende ahora, no al final de la lista.
+    it.push({ n: plazo, orden: sinF ? 1.2 + i : v.porVencer ? 2.2 + i / 10 : 6 + i, color: sinF ? (i ? C.warnL : C.critL) : C.blueL, t: sinF ? `${k} por ejecutar y comprometer con fecha` : `${k} en plazo por cerrar antes de que venzan`,
       d: sinF ? (v.sinFecha === v.abiertos ? "Ninguno tiene fecha comprometida." : `${nf(v.sinFecha)} de los ${nf(v.abiertos)} abiertos no tienen fecha.`) + (eC ? ` Otros ${nf(eC)} ya están en revisión.` : "")
-        : `De los ${nf(v.abiertos)} abiertos, ${nf(v.atrasados)} ya vencieron` + (eC ? ` y otros ${nf(eC)} están en revisión del cliente.` : "."), donde: `${pa(k, "plazo")}\n${topE(q.disc[k])}` });
+        : (v.porVencer ? `${nf(v.porVencer)} vencen en 7 días. ` : "") + (q.movItem && q.movItem[k].deAtrasados.refechados > q.movItem[k].deAtrasados.cerrados
+          ? `A ${nf(q.movItem[k].deAtrasados.refechados)} ya atrasados se les movió la fecha.` : `De los ${nf(v.abiertos)} abiertos, ${v.atrasados ? `${nf(v.atrasados)} ya vencieron` : "ninguno venció"}` +  (eC ? ` y otros ${nf(eC)} están en revisión del cliente.` : ".")), donde: `${pa(k, "plazo")}\n${topE(q.disc[k])}` });
   });
   // Lo hecho que espera la revisión del cliente sigue abierto: se cierra pidiéndola.
   it.push({ n: q.g0("esperandoCliente"), orden: 2.4, color: C.blueL, t: "detalles en revisión del cliente: pedir respuesta",

@@ -183,6 +183,21 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
 - **Arqueros: P1 y P2 salen del listado de abiertos** cuando llega (`--pendientes`), que es más nuevo
   que el estatus general; carpetas, caminatas y P3 siguen saliendo del general. `meta.corte` es la
   fecha del listado y `meta.corteGeneral` la del estatus. *Indicado por el usuario (28-12-2026).*
+- **«Quién lo tiene» va en su propio bloque, no apretado en una celda** *(pedido del usuario,
+  28-12-2026)*: por cada prioridad, cuántos hay abiertos, cuántos ya se enviaron y están **en revisión
+  del cliente**, cuántos siguen **en poder de BSMT** y a qué área corresponde cada cantidad. En el panel
+  es `tenencia()` y en la PPT `B.tenencia()` (`ppt_comun.js`). Las tablas de avance no repiten esos
+  abiertos y **no llevan columna ESTADO** (la quitó el usuario el mismo día); el estado del proyecto
+  solo se ve en la portada de la suite.
+- **Desaladora, en revisión del cliente** = abierto con «Fecha Cierre Contratista» y sin validación. Al
+  28-12 no hay ninguno. Si el listado no trae la columna, `declaraRevision` queda en falso y se dice.
+- **El libro de punch puede traer VARIOS listados.** Se lee el de «Fecha de Emisión» más nueva y, a
+  igualdad, el de más ítems. El 28-12 venía la consolidada de siempre (3.598) y además «LISTADO PUNCH
+  ITEMS 27.12» (3.704): se publicó primero la antigua. La auditoría ahora lo recuenta desde el Excel.
+- **El atraso puede bajar sin cierres.** `movimiento_punch.py` guarda la foto de cada corte en
+  `punch_historial.json` y cruza ítem a ítem: el 28-12 el atraso P1+P2 bajó de 200 a 12 y 187 fueron
+  cambios de fecha. Cuando pesan más que los cierres, panel, PPT y portada lo dicen.
+- **La ruta crítica se nombra por lo que está en poder de BSMT**, no por los atrasados, por lo mismo.
 - **Lo abierto se separa: por ejecutar y en revisión del cliente** («Listo para revisión» y «Listo para
   cerrar»). Sigue contando como abierto, pero va como grupo propio en tablas, gráficos, PPT y portada, y
   el foco no pide ejecutarlo. Hoy solo Arqueros lo declara. *Pedido por el usuario (28-12-2026).*

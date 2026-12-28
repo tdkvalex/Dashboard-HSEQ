@@ -153,7 +153,7 @@ function leerCierre() {
     out.DES = { corte: X.meta.corteTexto, subs: X.subsistemas.total,
       cam: { realizada: r, aplica: a },
       p1: prio(p1), p2: prio(X.punch.porCategoria.P2),
-      det: X.punch.global,
+      det: X.punch.global, movimiento: X.punch.movimiento || null,
       carpeta: { tipo: "estado", entregadas: X.carpetas.entregadas, total: X.carpetas.total,
                  completas: X.carpetas.aprobadas } };
   }

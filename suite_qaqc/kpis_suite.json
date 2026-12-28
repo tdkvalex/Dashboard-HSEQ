@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-28 14:50",
+ "generado": "2026-12-28 15:08",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -36,27 +36,59 @@
      "aplica": 95
     },
     "p1": {
-     "total": 1977,
-     "cerrados": 1697,
-     "abiertos": 280,
-     "atrasados": 117,
+     "total": 1969,
+     "cerrados": 1692,
+     "abiertos": 277,
+     "atrasados": 0,
      "enCliente": 0
     },
     "p2": {
-     "total": 1343,
-     "cerrados": 1128,
-     "abiertos": 215,
-     "atrasados": 90,
+     "total": 1436,
+     "cerrados": 1145,
+     "abiertos": 291,
+     "atrasados": 12,
      "enCliente": 0
     },
     "det": {
-     "total": 3598,
-     "cerrados": 2939,
-     "abiertos": 659,
-     "atrasados": 299,
-     "enPlazo": 360,
+     "total": 3704,
+     "cerrados": 2952,
+     "abiertos": 752,
+     "atrasados": 33,
+     "enPlazo": 719,
      "sinFecha": 0,
-     "porVencer": 119
+     "porVencer": 120,
+     "esperandoCliente": 0,
+     "porEjecutar": 752,
+     "vencidosEnCliente": 0
+    },
+    "movimiento": {
+     "desde": "2026-12-21",
+     "P1": {
+      "cerrados": 5,
+      "nuevos": 0,
+      "atrasadosAntes": 120,
+      "deAtrasados": {
+       "cerrados": 5,
+       "refechados": 115,
+       "siguen": 0,
+       "salen": 0
+      }
+     },
+     "P2": {
+      "cerrados": 12,
+      "nuevos": 84,
+      "atrasadosAntes": 80,
+      "deAtrasados": {
+       "cerrados": 8,
+       "refechados": 72,
+       "siguen": 0,
+       "salen": 0
+      }
+     },
+     "fechaMasUsada": {
+      "fecha": "20-01-2027",
+      "items": 186
+     }
     },
     "carpeta": {
      "tipo": "estado",
@@ -64,13 +96,13 @@
      "total": 95,
      "completas": 73
     },
-    "cierrePct": 85.8,
-    "p2Pct": 84,
+    "cierrePct": 85.9,
+    "p2Pct": 79.7,
     "gestion": {
-     "total": 3320,
-     "cerrados": 2825,
-     "abiertos": 495,
-     "atrasados": 207,
+     "total": 3405,
+     "cerrados": 2837,
+     "abiertos": 568,
+     "atrasados": 12,
      "enCliente": 0
     },
     "sem": [
@@ -331,20 +363,20 @@
    "carpetas": 449,
    "caminatas": 443,
    "caminatasAplica": 449,
-   "detalles": 10655,
-   "cerrados": 9193,
-   "abiertos": 1462,
+   "detalles": 10761,
+   "cerrados": 9206,
+   "abiertos": 1555,
    "tramite": 0,
-   "atrasados": 349,
-   "p1Total": 4884,
-   "p1Cerrados": 4558,
+   "atrasados": 83,
+   "p1Total": 4876,
+   "p1Cerrados": 4553,
    "p1Tramite": 0,
-   "p1Atrasados": 117,
-   "p1Abiertos": 326,
-   "p2Total": 4873,
-   "p2Cerrados": 4364,
-   "p2Abiertos": 509,
-   "p2Atrasados": 105,
+   "p1Atrasados": 0,
+   "p1Abiertos": 323,
+   "p2Total": 4966,
+   "p2Cerrados": 4381,
+   "p2Abiertos": 585,
+   "p2Atrasados": 27,
    "p1EnCliente": 30,
    "p2EnCliente": 126
   },

@@ -153,6 +153,7 @@
      de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
   .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
   .falta.cli2 { color:var(--teal); font-weight:700; }
+  .falta.bsmt2 { color:var(--amber); font-weight:700; }
   .falta.atr { color:var(--red); font-weight:700; }
   .chip { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
     padding:2px 8px; border-radius:4px; white-space:nowrap; }
@@ -434,7 +435,7 @@ document.querySelectorAll('.mtab').forEach(b =>
           `${nf(p.protocolos.enFalta)} en falta de ${nf(p.protocolos.base)}`, p.protocolos.sem) : celda(null,null,null)}</td>
       <td class="c">${p.cierre ? celda(
           `<span class="dos"><i>P1</i>${pc(p.cierre.cierrePct)}</span><span class="dos"><i>P2</i>${pc(p.cierre.p2Pct)}</span>`,
-          p.cierre.gestion.abiertos ? `${nf(p.cierre.gestion.abiertos)} abiertos${p.cierre.gestion.enCliente ? `, ${nf(p.cierre.gestion.enCliente)} en revisión del cliente` : ''} · atrasados: ${nf(p.cierre.p1.atrasados)} P1 y ${nf(p.cierre.p2.atrasados)} P2`
+          p.cierre.gestion.abiertos ? `${nf(p.cierre.gestion.abiertos)} abiertos: ${nf(p.cierre.gestion.enCliente)} en revisión del cliente y ${nf(p.cierre.gestion.abiertos - p.cierre.gestion.enCliente)} en poder de BSMT`
             : 'sin P1 ni P2 abiertos', p.cierre.sem) : celda(null,null,null)}</td>
       <td class="c">${p.noConformidades ? celda(pc(p.noConformidades.pctCierre),
           `${nf(p.noConformidades.abiertas)} abiertos de ${nf(p.noConformidades.total)}`,
@@ -447,7 +448,6 @@ document.querySelectorAll('.mtab').forEach(b =>
   /* lectura ejecutiva — se redacta desde los números */
   (function(){
     const conProt = P.filter(p => p.protocolos), conCie = P.filter(p => p.cierre);
-    const conAtr = conCie.filter(p => p.cierre.gestion.atrasados).sort((a,b) => b.cierre.gestion.atrasados - a.cierre.gestion.atrasados);
     const falta = (p) => p.cierre.carpeta.total - p.cierre.carpeta.completas, faltan = K.carpetas - K.carpetasCompletas;
     let h = '<div class="t">Lo que muestra el cruce</div>';
     // Cada párrafo se escribe solo si el dato lo sostiene: con cero atrasados no
@@ -456,13 +456,20 @@ document.querySelectorAll('.mtab').forEach(b =>
       h += `<p><b>Los protocolos ya no son el freno.</b> Protocolos está en ${pc(M.protocolos.kpi)} de pendiente;
         en Cierre QAQC quedan <b>${pl(C.atrasados, 'detalle P1 o P2 atrasado', 'detalles P1 y P2 atrasados')}</b>
         y <b>${pl(faltan, 'carpeta', 'carpetas')} por cerrar</b> de ${nf(K.carpetas)}.</p>`;
-    if (conAtr.length) { const w = conAtr[0], g = w.cierre.gestion;
-      h += `<p><b>${w.nombre} es la ruta crítica del cierre.</b> Tiene ${nf(g.atrasados)} de los ${nf(C.atrasados)} atrasados
-        (${pc(raz(g.atrasados, C.atrasados))}): ${nf(w.cierre.p1.atrasados)} P1 y ${nf(w.cierre.p2.atrasados)} P2.
+    // La ruta crítica se mide por lo que falta trabajar, no por los atrasados:
+    // el 28-12-2026 esos bajaron de 200 a 12 en Desaladora cambiando fechas.
+    const enB = (x) => x.abiertos - x.enCliente, totB = conCie.reduce((s, p) => s + enB(p.cierre.gestion), 0);
+    const conB = conCie.filter(p => enB(p.cierre.gestion)).sort((a,b) => enB(b.cierre.gestion) - enB(a.cierre.gestion));
+    if (conB.length) { const w = conB[0], g = w.cierre.gestion;
+      h += `<p><b>${w.nombre} es la ruta crítica del cierre.</b> Tiene ${nf(enB(g))} de los ${nf(totB)} P1 y P2 en poder de BSMT
+        (${pc(raz(enB(g), totB))}): ${nf(enB(w.cierre.p1))} P1 y ${nf(enB(w.cierre.p2))} P2.
         Cierra ${pc(w.cierre.cierrePct)} de sus P1 y ${pc(w.cierre.p2Pct)} de sus P2.</p>`; }
+    for (const w of conCie.filter(p => p.cierre.movimiento)) { const m = w.cierre.movimiento, s = (c) => m.P1.deAtrasados[c] + m.P2.deAtrasados[c], f = m.fechaMasUsada;
+      if (s('refechados') > s('cerrados')) h += `<p><b>En ${w.nombre} el atraso baja de ${nf(m.P1.atrasadosAntes + m.P2.atrasadosAntes)} a ${nf(w.cierre.gestion.atrasados)}, pero no por cierres.</b>
+        A ${nf(s('refechados'))} atrasados se les cambió la fecha requerida${f ? ` (${nf(f.items)} al ${f.fecha})` : ''} y ${nf(s('cerrados'))} se cerraron.</p>`; }
     for (const w of conCie.filter(p => p.cierre.gestion.enCliente)) { const g = w.cierre.gestion;
       h += `<p><b>En ${w.nombre}, ${nf(g.enCliente)} de los ${nf(g.abiertos)} abiertos ya están hechos y los revisa el cliente.</b>
-        Por ejecutar quedan ${nf(g.abiertos - g.enCliente)}: ${nf(w.cierre.p1.abiertos - w.cierre.p1.enCliente)} P1 y ${nf(w.cierre.p2.abiertos - w.cierre.p2.enCliente)} P2.</p>`; }
+        En poder de BSMT quedan ${nf(g.abiertos - g.enCliente)}: ${nf(w.cierre.p1.abiertos - w.cierre.p1.enCliente)} P1 y ${nf(w.cierre.p2.abiertos - w.cierre.p2.enCliente)} P2.</p>`; }
     if (faltan) { const o = conCie.filter(falta).sort((a,b) => falta(b) - falta(a));
       h += `<p><b>Faltan ${nf(faltan)} carpetas por cerrar.</b> ${o.map(p => `${p.nombre} ${nf(falta(p))} de ${nf(p.cierre.carpeta.total)}`).join(' · ')}.</p>`; }
     const conF = conProt.filter(p => p.protocolos.enFalta).sort((a,b) => b.protocolos.enFalta - a.protocolos.enFalta);
@@ -529,11 +536,11 @@ document.querySelectorAll('.mtab').forEach(b =>
       ? `carpetas al 100% de avance (PEC) — Talabre no usa estado de aprobación` +
         (b.carpeta.sobre95 !== undefined ? `; ${nf(b.carpeta.sobre95)} están sobre 95%` : '')
       : `carpetas APROBADAS por el cliente, de ${nf(b.carpeta.entregadas)} entregadas`);
-    // P1 y P2 con el mismo peso: cierre con su fracción, abiertos con sus atrasados.
+    // P1 y P2 con el mismo peso: cierre con su fracción; abiertos, con quién los tiene.
     const sub = (t, rojo) => `<div class="${rojo ? 'falta atr' : 'falta'}">${t}</div>`;
     const dosPrio = (v, neg) => { const n = (x) => neg ? `<b>${x}</b>` : x;
       return `<td class="num">${n(pc(v.total ? raz(v.cerrados, v.total) : 100))}${sub(`${nf(v.cerrados)}/${nf(v.total)}`)}</td>
-        <td class="num">${n(nf(v.abiertos))}${v.abiertos ? sub(v.atrasados ? pl(v.atrasados, 'atrasado', 'atrasados') : 'ninguno atrasado', v.atrasados) : ''}${v.enCliente ? `<div class="falta cli2">${nf(v.enCliente)} en revisión</div>` : ''}</td>`; };
+        <td class="num">${n(nf(v.abiertos))}${v.enCliente ? `<div class="falta cli2">${nf(v.enCliente)} en revisión</div>` : ''}${v.abiertos ? `<div class="falta bsmt2">${nf(v.abiertos - v.enCliente)} en BSMT</div>` : ''}</td>`; };
     const cam = (r, a, neg) => `<td class="num sep">${neg ? '<b>' : ''}${pc(raz(r, a))}${neg ? '</b>' : ''}${sub(`${nf(r)}/${nf(a)}`)}</td>`;
     for (const p of P) {
       const a = p.protocolos, b = p.cierre, c = p.noConformidades;
@@ -573,8 +580,8 @@ document.querySelectorAll('.mtab').forEach(b =>
     `<b>Protocolos:</b> KPI = (AP + P) / (AP + P + AE + C) = % pendiente, donde <b>menos es mejor</b> ` +
     `(0% cumple · 1–3% aceptable · 4–15% medianamente · 16–50% deficiente · >50% no cumple). ` +
     `<b>Cierre QAQC:</b> % de detalles P1 y P2 cerrados, donde <b>más es mejor</b>; atrasado = ítem abierto ` +
-    `con su fecha comprometida ya cumplida; «en revisión» son los abiertos que ya están hechos y esperan el visto bueno del cliente ` +
-    `(hoy solo Arqueros los declara). El estado se puntúa sobre el peor de P1 y P2. P3 y P4 no se abordan ` +
+    `con su fecha comprometida ya cumplida; «en revisión» son los abiertos ya enviados que esperan el visto bueno del cliente ` +
+    `y «en BSMT», los que todavía están por trabajar. El estado se puntúa sobre el peor de P1 y P2. P3 y P4 no se abordan ` +
     `mientras el cliente no formalice su ejecución y P0 va aparte: contando todas las prioridades hay ` +
     `${nf(K.detalles)} detalles, ${nf(K.cerrados)} cerrados (${pc(raz(K.cerrados, K.detalles))}) y ${nf(K.atrasados)} atrasados. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
     `cliente en Desaladora y Arqueros, y las que están al <b>100% de avance (PEC)</b> en Talabre, ` +

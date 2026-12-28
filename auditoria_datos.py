@@ -380,6 +380,55 @@ else:
         "Arqueros · las áreas suman los P2 abiertos",
         f'{_v2} vs {arq["dt"]["tipos"]["P2"]["abiertos"]}')
 
+# El punch de Desaladora se recuenta desde el Excel, eligiendo por cuenta propia el
+# listado más completo del libro. Al 28-12-2026 traía dos —la consolidada con
+# 3.598 ítems y la emisión del 27-12 con 3.704— y se publicó la antigua.
+DES_P = _HALLADOS.get("des_punch")
+if DES_P:
+    _wbp, _mejor = load_workbook(DES_P, data_only=True, read_only=True), None
+    for _h in _wbp.worksheets:
+        _fs = list(_h.iter_rows(values_only=True))
+        for _i, _f in enumerate(_fs[:15]):
+            _e = {" ".join(str(v).split()).lower(): j for j, v in enumerate(_f) if v not in (None, "")}
+            _cat = _e.get("categoría", _e.get("categoria"))
+            _est = _e.get("status", _e.get("estado"))
+            _num = next((j for k, j in _e.items() if k.startswith("número de punch")), None)
+            if None in (_cat, _est, _num):
+                continue
+            _it = [r for r in _fs[_i + 1:] if r[_num] not in (None, "") and str(r[_cat] or r[_est] or "").strip()]
+            if _mejor is None or len(_it) > len(_mejor[1]):
+                _mejor = (_h.title, _it, _cat, _est, _e.get("fecha cierre contratista"))
+            break
+    if _mejor is None:
+        nota("Desaladora · no se ubicó el listado de punch en el Excel: no se recontó")
+    else:
+        _hn, _it, _cat, _est, _fc = _mejor
+        chk(des["punch"]["global"]["total"] == len(_it), f"Desaladora · ítems de punch contra «{_hn}»",
+            f"Excel {len(_it)} · JSON {des['punch']['global']['total']}")
+        for _k in ("P1", "P2"):
+            _x = [r for r in _it if str(r[_cat] or "").strip().upper().startswith(_k)]
+            _ab = [r for r in _x if str(r[_est] or "").strip().lower() != "cerrado"]
+            _rv = sum(1 for r in _ab if _fc is not None and r[_fc] not in (None, ""))
+            _j = des["punch"]["porCategoria"][_k]
+            chk((_j["total"], _j["abiertos"], _j["esperandoCliente"]) == (len(_x), len(_ab), _rv),
+                f"Desaladora · {_k}: total, abiertos y en revisión contra el Excel",
+                f"Excel {len(_x)}/{len(_ab)}/{_rv} · JSON {_j['total']}/{_j['abiertos']}/{_j['esperandoCliente']}")
+_mv = des["punch"].get("movimiento")
+if _mv:
+    for _k in ("P1", "P2"):
+        chk(sum(_mv[_k]["deAtrasados"].values()) == _mv[_k]["atrasadosAntes"],
+            f"Desaladora · {_k}: cada atrasado del corte anterior tiene su destino",
+            f'{_mv[_k]["deAtrasados"]} vs {_mv[_k]["atrasadosAntes"]}')
+for _k in ("P1", "P2"):
+    _j = des["punch"]["porCategoria"][_k]
+    if "porEjecutar" in _j:
+        chk(_j["porEjecutar"] + _j["esperandoCliente"] == _j["abiertos"],
+            f"Desaladora · {_k} abiertos = en revisión + en poder de BSMT", str(_j))
+    for _z, _v in (des["punch"].get("porZona") or {}).items():
+        if "porArea" in _v:
+            chk(sum(a[_k]["abiertos"] for a in _v["porArea"].values()) == _v[_k]["abiertos"],
+                f"Desaladora · las áreas de {_z} suman sus {_k} abiertos", str(_v[_k]["abiertos"]))
+
 _pz = des.get("punch", {}).get("porZona")
 if _pz is None:
     chk(True, "Desaladora · punch por zona", "el JSON no lo trae (corte anterior al 21-12-2026)")

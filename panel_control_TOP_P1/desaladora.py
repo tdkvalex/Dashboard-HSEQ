@@ -67,6 +67,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import historial_cierre
+import movimiento_punch
 
 warnings.filterwarnings("ignore")
 
@@ -458,15 +459,20 @@ def leer_reporte(ruta):
 # requerida corridas una o dos columnas. Con índices fijos, ese archivo se leía
 # entero pero con los datos cambiados de sitio, sin que nada avisara.
 COLS_PUNCH = {
+    "num":   ("numero de punch sgc pao", "numero de punch"),
     "item":  ("punch item", "punch items", "punch itms"),
     "cam":   ("caminata", "nº caminata", "n° caminata", "no caminata", "n caminata"),
     "area":  ("sistema / facility", "sistema/facility", "sistema"),
-    "sub":   ("subsistema",),
+    "sub":   ("subsistema", "codigo subsistema"),
     "disc":  ("disciplina",),
     "cat":   ("categoria",),
     "freq":  ("fecha requerida cierre", "fecha requerida de cierre"),
     "resp":  ("contratista responsable", "responsable"),
     "estado": ("status", "estado"),
+    # Un ítem abierto con «Fecha Cierre Contratista» es el que Besalco ya ejecutó
+    # y mandó a validar: falta la firma del cliente. Es lo que separa «en
+    # revisión del cliente» de «en poder de BSMT».
+    "cierreC": ("fecha cierre contratista",),
 }
 # Sin estas no se puede leer la hoja; el resto se puede echar de menos y seguir.
 PUNCH_MINIMO = ("item", "sub", "disc", "cat", "estado")
@@ -475,15 +481,23 @@ PUNCH_MINIMO = ("item", "sub", "disc", "cat", "estado")
 def hoja_punch(wb, ruta, max_filas=15):
     """Encuentra la hoja del punch y su encabezado por CONTENIDO.
 
-    Devuelve (hoja, nº de fila del encabezado, {clave: índice}). Recorre las
-    hojas y se queda con la primera cuya cabecera trae las columnas mínimas.
+    Devuelve (hoja, nº de fila del encabezado, {clave: índice}). Si hay VARIAS
+    hojas con las columnas mínimas gana la emisión más nueva —la que declara la
+    «Fecha de Emisión» más reciente— y, a igualdad, la que trae más ítems. Al
+    corte 28-12-2026 el libro trajo la consolidada de siempre (3.598 ítems, sin
+    fecha) y además «LISTADO PUNCH ITEMS 27.12», la emisión del 27-12 con 3.704:
+    quedarse con la primera publicó una semana sin ítems nuevos cuando había 106.
     """
+    halladas = []
     for ws in wb.worksheets:
+        emision, hallada = None, None
         for nf, fila in enumerate(ws.iter_rows(min_row=1, max_row=max_filas,
                                                values_only=True), 1):
             enc = {norm(v).rstrip(".:"): i for i, v in enumerate(fila) if v not in (None, "")}
             if not enc:
                 continue
+            if any(k.startswith("fecha de emision") for k in enc):
+                emision = next((as_fecha(v) for v in fila if as_fecha(v)), None)
             c = {}
             for clave, nombres in COLS_PUNCH.items():
                 for n in nombres:
@@ -491,11 +505,26 @@ def hoja_punch(wb, ruta, max_filas=15):
                         c[clave] = enc[n]
                         break
             if all(k in c for k in PUNCH_MINIMO):
-                faltan = [k for k in COLS_PUNCH if k not in c]
-                if faltan:
-                    avisos.append(f"El punch list no trae columna para {', '.join(faltan)}: "
-                                  f"esos campos quedan vacíos")
-                return ws, nf, c
+                hallada = (nf, c)
+                break
+        if hallada:
+            nf, c = hallada
+            n = sum(1 for f in ws.iter_rows(min_row=nf + 1, values_only=True)
+                    if c["item"] < len(f) and f[c["item"]] not in (None, ""))
+            halladas.append((emision or datetime.min, n, ws, nf, c))
+    if halladas:
+        halladas.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        emision, n, ws, nf, c = halladas[0]
+        if len(halladas) > 1:
+            fuera = ", ".join(f"«{h[2].title}» ({h[1]} ítems)" for h in halladas[1:])
+            avisos.append(f"El libro de punch trae {len(halladas)} listados: se lee «{ws.title}» "
+                          f"({n} ítems" + (f", emitido el {emision:%d-%m-%Y}" if emision != datetime.min else "")
+                          + f") por ser el más nuevo y queda fuera {fuera}")
+        faltan = [k for k in COLS_PUNCH if k not in c]
+        if faltan:
+            avisos.append(f"El punch list no trae columna para {', '.join(faltan)}: "
+                          f"esos campos quedan vacíos")
+        return ws, nf, c
     sys.exit(f"«{Path(ruta).name}» no parece un listado de punch: ninguna hoja trae "
              f"las columnas {', '.join(PUNCH_MINIMO)}. "
              f"Hojas: {', '.join(wb.sheetnames[:8])}")
@@ -532,6 +561,16 @@ def codigo_area(v, vacio):
         _areas_unificadas.add(c)
         return m.group(1) + m.group(2).upper()
     return c
+
+
+def nombre_area(v):
+    """Descripción que sigue al código del área: «0583A PLANTA PRETRATAMIENTO»."""
+    t = str(v or "").strip().split(None, 1)
+    if len(t) < 2:
+        return ""
+    s = t[1].lower().replace("electrica", "eléctrica").replace("alimenatción", "alimentación")
+    s = re.sub(r"\beb-?(\d)", r"EB-\1", s).replace("(pcs)", "(PCS)")
+    return s[:1].upper() + s[1:]
 
 
 # Los dos archivos de Desaladora NO son del mismo día y no tienen por qué serlo:
@@ -595,6 +634,8 @@ def leer_punch(ruta, hoy):
         texto = lambda k, vacio="": (str(val(f, k)).strip() if val(f, k) else vacio)
         items.append({
             "id": texto("item"),
+            "num": texto("num"),
+            "nomArea": nombre_area(val(f, "area")),
             "cam": num_caminata(val(f, "cam")),
             "area": codigo_area(val(f, "area"), "Sin área"),
             "sub": codigo(val(f, "sub"), "Sin subsistema"),
@@ -603,6 +644,9 @@ def leer_punch(ruta, hoy):
             "estado": estado,
             "atrasado": atrasado,
             "sinFecha": estado == "Abierto" and freq is None,
+            # None = el archivo no trae la columna: no se sabe, que no es «ninguno».
+            "enRevision": (None if "cierreC" not in c else
+                           estado == "Abierto" and val(f, "cierreC") not in (None, "")),
             "diasAtraso": dias,
             # Todavía en plazo, pero vence antes del próximo corte semanal.
             "porVencer": bool(estado == "Abierto" and not atrasado and freq
@@ -672,6 +716,7 @@ def leer_punch(ruta, hoy):
 def resumir(items):
     ab = [i for i in items if i["estado"] == "Abierto"]
     atr = [i for i in ab if i["atrasado"]]
+    rev = [i for i in ab if i.get("enRevision")]
     return {
         "total": len(items),
         "cerrados": sum(1 for i in items if i["estado"] == "Cerrado"),
@@ -680,6 +725,11 @@ def resumir(items):
         "enPlazo": len(ab) - len(atr) - sum(1 for i in ab if i["sinFecha"]),
         "sinFecha": sum(1 for i in ab if i["sinFecha"]),
         "porVencer": sum(1 for i in ab if i["porVencer"]),
+        # De quién dependen los abiertos: lo enviado a validar y lo que sigue en
+        # poder de BSMT. Suman los abiertos. Mismos nombres que Arqueros.
+        "esperandoCliente": len(rev),
+        "porEjecutar": len(ab) - len(rev),
+        "vencidosEnCliente": sum(1 for i in rev if i["atrasado"]),
     }
 
 
@@ -1000,6 +1050,12 @@ def construir(corte, todos, items, hoy, declarado, cortePunch=None):
             "todos": resumir([i for i in items if i["sub"] in ids]),
             "P1": resumir(p1z),
             "P2": resumir([i for i in p2 if i["sub"] in ids]),
+            # Dentro de la zona, por área del punch (0583A, 4515A…): solo las que
+            # tienen algún P1 o P2 abierto.
+            "porArea": {a: {"P1": resumir([i for i in p1z if i["area"] == a]),
+                            "P2": resumir([i for i in p2 if i["sub"] in ids and i["area"] == a])}
+                        for a in sorted({i["area"] for i in p1 + p2
+                                         if i["sub"] in ids and i["estado"] == "Abierto"})},
         }
         # P1 y P2 puntúan con el mismo umbral, sobre el PEOR de los dos: son dos
         # frentes con plazos distintos y medir solo P1 puede dejar «Al día» una
@@ -1094,10 +1150,35 @@ def main():
 
     corte, subs, declarado = leer_reporte(args.reporte)
     items = leer_punch(args.punch, hoy)
+    movimiento = movimiento_punch.registrar(items, hoy)
     datos = construir(corte, subs, items, hoy, declarado,
                       fecha_de_nombre(args.punch))
 
     q, cp0 = datos["punch"]["porCategoria"], datos["carpetas"]
+    datos["punch"]["movimiento"] = movimiento
+    # Nombre de cada área. El formato antiguo del punch trae solo el código: si no
+    # viene, se conserva el que ya se conocía.
+    previos = AQUI / "datos_desaladora.json"
+    nombres = (json.loads(previos.read_text(encoding="utf-8")).get("punch", {}).get("areasNombre") or {}
+               ) if previos.exists() else {}
+    for a in {i["area"] for i in items}:
+        n = Counter(i["nomArea"] for i in items if i["area"] == a and i["nomArea"]).most_common(1)
+        if n:
+            nombres[a] = n[0][0]
+    datos["punch"]["areasNombre"] = dict(sorted(nombres.items()))
+    # ¿El listado permite saber qué ya se envió a revisión? Sin la columna de
+    # cierre del contratista, un cero sería «no se sabe», no «ninguno».
+    datos["punch"]["declaraRevision"] = any(i["enRevision"] is not None for i in items)
+    m = movimiento
+    if m:
+        ref = sum(m[p]["deAtrasados"]["refechados"] for p in ("P1", "P2"))
+        cer = sum(m[p]["deAtrasados"]["cerrados"] for p in ("P1", "P2"))
+        ant = sum(m[p]["atrasadosAntes"] for p in ("P1", "P2"))
+        if ref > cer:
+            f = m.get("fechaMasUsada") or {}
+            avisos.append(f"El atraso P1+P2 no baja por cierres: de los {ant} atrasados del corte anterior, "
+                          f"{ref} cambiaron de fecha requerida ({f.get('items')} al {f.get('fecha')}) y {cer} se cerraron")
+            print(f"\n⚠  {avisos[-1]}")
     datos["historia"], datos["previo"] = historial_cierre.registrar(
         "DESALADORA", hoy.strftime("%Y-%m-%d"), q.get("P1"), q.get("P2"),
         cp0["aprobadas"], cp0["total"], cp0["entregadas"])

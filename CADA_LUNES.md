@@ -49,6 +49,8 @@ reconoce cada uno por su contenido, no por cómo se llame.
 | **Protocolos** | el equipo del dashboard | el `.html` del dashboard actualizado | contiene `PROJECTS` y `NODE_HISTORY` |
 | Arqueros · P1 y P2 abiertos | José Muñoz | `Detalles_de_terminación_-_P1.xlsx` | hoja «Punch list»: **solo lo abierto**, más nuevo que el estatus general |
 
+> El libro de punch de Desaladora puede traer dos listados. Se lee la emisión más nueva y el script avisa cuál quedó fuera: conviene mirar ese aviso.
+
 **Desaladora y No Conformidades necesitan SUS DOS archivos.** Con uno solo el
 script no procesa ese módulo y lo dice.
 
