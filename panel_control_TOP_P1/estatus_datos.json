@@ -1,8 +1,9 @@
 {
  "meta": {
-  "corte": "2026-12-21",
-  "corte_texto": "21-12-2026",
-  "generado": "2026-12-24 15:11"
+  "corte": "2026-12-28",
+  "corte_texto": "28-12-2026",
+  "generado": "2026-12-28 14:39",
+  "corteGeneral": "23-12-2026"
  },
  "avisoDatos": "",
  "areas": [
@@ -65,13 +66,13 @@
  "ctop": {
   "global": {
    "total": 136,
-   "entregadas": 73,
+   "entregadas": 76,
    "conRespuesta": 29,
-   "rev": 44,
+   "rev": 47,
    "obs": 7,
    "rech": 20,
    "aprob": 2,
-   "pend": 63
+   "pend": 60
   },
   "byArea": {
    "2000": {
@@ -83,7 +84,7 @@
    },
    "3000": {
     "total": 77,
-    "rev": 11,
+    "rev": 14,
     "obs": 0,
     "rech": 6,
     "aprob": 0
@@ -166,7 +167,22 @@
    ],
    [
     "3000",
+    "3000-3613/3670-F03 Estructuras Metálicas",
+    "En revisión"
+   ],
+   [
+    "3000",
+    "3000-3630-F03 Estructuras Metálicas",
+    "En revisión"
+   ],
+   [
+    "3000",
     "3000-3661/3662-F03 Estructuras Metálicas",
+    "En revisión"
+   ],
+   [
+    "3000",
+    "3000-3663/3664-F03 Estructuras Metálicas",
     "En revisión"
    ],
    [
@@ -473,107 +489,147 @@
  },
  "dt": {
   "global": {
-   "total": 4586,
-   "cerrados": 4253,
+   "total": 4876,
+   "cerrados": 4292,
    "tramite": 0,
-   "esperandoCliente": 25,
-   "abiertos": 333,
+   "esperandoCliente": 156,
+   "abiertos": 584,
+   "porEjecutar": 428,
+   "noAceptados": 21,
    "vencidos": 41,
    "vencidosEnCliente": 5,
-   "enPlazoPorTrabajar": 272
+   "enPlazoPorTrabajar": 392,
+   "porVencer": 0,
+   "sinFecha": 543
   },
   "tipos": {
    "P1": {
-    "total": 2417,
+    "total": 2463,
     "cerrados": 2417,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 30,
+    "abiertos": 46,
+    "porEjecutar": 16,
+    "noAceptados": 1,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 16,
+    "porVencer": 0,
+    "sinFecha": 46
    },
    "P2": {
-    "total": 1853,
-    "cerrados": 1765,
+    "total": 2097,
+    "cerrados": 1803,
     "tramite": 0,
-    "esperandoCliente": 24,
-    "abiertos": 88,
+    "esperandoCliente": 126,
+    "abiertos": 294,
+    "porEjecutar": 168,
+    "noAceptados": 15,
     "vencidos": 15,
     "vencidosEnCliente": 5,
-    "enPlazoPorTrabajar": 54
+    "enPlazoPorTrabajar": 158,
+    "porVencer": 0,
+    "sinFecha": 279
    },
    "P3": {
     "total": 271,
-    "cerrados": 36,
+    "cerrados": 37,
     "tramite": 0,
-    "esperandoCliente": 1,
-    "abiertos": 235,
+    "esperandoCliente": 0,
+    "abiertos": 234,
+    "porEjecutar": 234,
+    "noAceptados": 5,
     "vencidos": 26,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 208
+    "enPlazoPorTrabajar": 208,
+    "porVencer": 0,
+    "sinFecha": 208
    }
   },
   "p1Esp": {
    "Piping": {
-    "total": 555,
+    "total": 567,
     "cerrados": 555,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 12,
+    "abiertos": 12,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 12
    },
    "Eléctrica": {
-    "total": 555,
+    "total": 569,
     "cerrados": 555,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 8,
+    "abiertos": 14,
+    "porEjecutar": 6,
+    "noAceptados": 1,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 6,
+    "porVencer": 0,
+    "sinFecha": 14
    },
    "Instrumentación y Control": {
-    "total": 486,
+    "total": 494,
     "cerrados": 486,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 4,
+    "abiertos": 8,
+    "porEjecutar": 4,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 4,
+    "porVencer": 0,
+    "sinFecha": 8
    },
    "Mecánica": {
-    "total": 577,
+    "total": 587,
     "cerrados": 577,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 5,
+    "abiertos": 10,
+    "porEjecutar": 5,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 5,
+    "porVencer": 0,
+    "sinFecha": 10
    },
    "Estructura": {
-    "total": 170,
+    "total": 171,
     "cerrados": 170,
     "tramite": 0,
     "esperandoCliente": 0,
-    "abiertos": 0,
+    "abiertos": 1,
+    "porEjecutar": 1,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 1,
+    "porVencer": 0,
+    "sinFecha": 1
    },
    "Obras Civiles": {
-    "total": 74,
+    "total": 75,
     "cerrados": 74,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 1,
+    "abiertos": 1,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 1
    }
   },
   "p1Area": {
@@ -583,19 +639,27 @@
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 0,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 0
    },
    "3000": {
-    "total": 1296,
+    "total": 1342,
     "cerrados": 1296,
     "tramite": 0,
-    "esperandoCliente": 0,
-    "abiertos": 0,
+    "esperandoCliente": 30,
+    "abiertos": 46,
+    "porEjecutar": 16,
+    "noAceptados": 1,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 16,
+    "porVencer": 0,
+    "sinFecha": 46
    },
    "4000": {
     "total": 452,
@@ -603,9 +667,13 @@
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 0,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 0
    },
    "8000": {
     "total": 12,
@@ -613,9 +681,13 @@
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 0,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 0
    }
   },
   "p2Area": {
@@ -625,29 +697,41 @@
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 0,
+    "porEjecutar": 0,
+    "noAceptados": 0,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 0
    },
    "3000": {
-    "total": 750,
-    "cerrados": 695,
+    "total": 994,
+    "cerrados": 720,
     "tramite": 0,
-    "esperandoCliente": 18,
-    "abiertos": 55,
+    "esperandoCliente": 122,
+    "abiertos": 274,
+    "porEjecutar": 152,
+    "noAceptados": 11,
     "vencidos": 9,
-    "vencidosEnCliente": 5,
-    "enPlazoPorTrabajar": 33
+    "vencidosEnCliente": 4,
+    "enPlazoPorTrabajar": 147,
+    "porVencer": 0,
+    "sinFecha": 265
    },
    "4000": {
     "total": 358,
-    "cerrados": 328,
+    "cerrados": 341,
     "tramite": 0,
-    "esperandoCliente": 6,
-    "abiertos": 30,
+    "esperandoCliente": 4,
+    "abiertos": 17,
+    "porEjecutar": 13,
+    "noAceptados": 1,
     "vencidos": 3,
-    "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 21
+    "vencidosEnCliente": 1,
+    "enPlazoPorTrabajar": 11,
+    "porVencer": 0,
+    "sinFecha": 14
    },
    "8000": {
     "total": 4,
@@ -655,71 +739,99 @@
     "tramite": 0,
     "esperandoCliente": 0,
     "abiertos": 3,
+    "porEjecutar": 3,
+    "noAceptados": 3,
     "vencidos": 3,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 0,
+    "porVencer": 0,
+    "sinFecha": 0
    }
   },
   "p2Esp": {
    "Piping": {
-    "total": 240,
-    "cerrados": 229,
+    "total": 281,
+    "cerrados": 233,
     "tramite": 0,
-    "esperandoCliente": 2,
-    "abiertos": 11,
+    "esperandoCliente": 25,
+    "abiertos": 48,
+    "porEjecutar": 23,
+    "noAceptados": 5,
     "vencidos": 3,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 6
+    "enPlazoPorTrabajar": 20,
+    "porVencer": 0,
+    "sinFecha": 45
    },
    "Eléctrica": {
-    "total": 493,
-    "cerrados": 462,
+    "total": 608,
+    "cerrados": 475,
     "tramite": 0,
-    "esperandoCliente": 4,
-    "abiertos": 31,
-    "vencidos": 4,
+    "esperandoCliente": 26,
+    "abiertos": 133,
+    "porEjecutar": 107,
+    "noAceptados": 6,
+    "vencidos": 5,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 23
+    "enPlazoPorTrabajar": 102,
+    "porVencer": 0,
+    "sinFecha": 128
    },
    "Instrumentación y Control": {
-    "total": 135,
-    "cerrados": 123,
+    "total": 153,
+    "cerrados": 125,
     "tramite": 0,
-    "esperandoCliente": 11,
-    "abiertos": 12,
-    "vencidos": 5,
-    "vencidosEnCliente": 5,
-    "enPlazoPorTrabajar": 1
+    "esperandoCliente": 15,
+    "abiertos": 28,
+    "porEjecutar": 13,
+    "noAceptados": 1,
+    "vencidos": 4,
+    "vencidosEnCliente": 4,
+    "enPlazoPorTrabajar": 13,
+    "porVencer": 0,
+    "sinFecha": 24
    },
    "Mecánica": {
-    "total": 400,
-    "cerrados": 371,
+    "total": 414,
+    "cerrados": 387,
     "tramite": 0,
-    "esperandoCliente": 5,
-    "abiertos": 29,
+    "esperandoCliente": 19,
+    "abiertos": 27,
+    "porEjecutar": 8,
+    "noAceptados": 2,
     "vencidos": 2,
-    "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 22
+    "vencidosEnCliente": 1,
+    "enPlazoPorTrabajar": 7,
+    "porVencer": 0,
+    "sinFecha": 25
    },
    "Estructura": {
-    "total": 244,
-    "cerrados": 240,
+    "total": 263,
+    "cerrados": 242,
     "tramite": 0,
-    "esperandoCliente": 1,
-    "abiertos": 4,
+    "esperandoCliente": 15,
+    "abiertos": 21,
+    "porEjecutar": 6,
+    "noAceptados": 0,
     "vencidos": 1,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 2
+    "enPlazoPorTrabajar": 5,
+    "porVencer": 0,
+    "sinFecha": 20
    },
    "Obras Civiles": {
-    "total": 341,
-    "cerrados": 340,
+    "total": 378,
+    "cerrados": 341,
     "tramite": 0,
-    "esperandoCliente": 1,
-    "abiertos": 1,
+    "esperandoCliente": 26,
+    "abiertos": 37,
+    "porEjecutar": 11,
+    "noAceptados": 1,
     "vencidos": 0,
     "vencidosEnCliente": 0,
-    "enPlazoPorTrabajar": 0
+    "enPlazoPorTrabajar": 11,
+    "porVencer": 0,
+    "sinFecha": 37
    }
   },
   "antiguedadPorPrioridad": {
@@ -728,8 +840,8 @@
     "mediana": 0
    },
    "P2": {
-    "max": 252,
-    "mediana": 144
+    "max": 259,
+    "mediana": 151
    }
   },
   "hm": {
@@ -750,25 +862,25 @@
     ],
     [
      0,
-     0,
-     0,
-     0
-    ],
-    [
-     0,
-     0,
+     6,
      0,
      0
     ],
     [
      0,
-     0,
+     4,
      0,
      0
     ],
     [
      0,
+     5,
      0,
+     0
+    ],
+    [
+     0,
+     1,
      0,
      0
     ],
@@ -782,43 +894,59 @@
    "valsP2": [
     [
      0,
-     7,
+     19,
      4,
      0
     ],
     [
      0,
-     9,
-     19,
+     97,
+     7,
      3
     ],
     [
      0,
-     8,
-     4,
-     0
-    ],
-    [
-     0,
-     26,
-     3,
-     0
-    ],
-    [
-     0,
-     4,
+     13,
      0,
      0
     ],
     [
      0,
-     1,
+     6,
+     2,
+     0
+    ],
+    [
+     0,
+     6,
+     0,
+     0
+    ],
+    [
+     0,
+     11,
      0,
      0
     ]
    ]
   },
-  "p1AbiertosPorOrigen": {}
+  "p1AbiertosPorOrigen": {
+   "Caminata Término Construcción": 46
+  }
+ },
+ "pendientes": {
+  "nuevos": {
+   "P2": 244,
+   "P1": 46
+  },
+  "cerrados": {
+   "P2": 19
+  },
+  "cambianEstatus": 8,
+  "abiertos": 341,
+  "origen": {
+   "Caminata Término Construcción": 290
+  }
  },
  "semaforo": {
   "2000": [
@@ -826,8 +954,8 @@
    "Al día"
   ],
   "3000": [
-   "good",
-   "Al día"
+   "warn",
+   "Atención"
   ],
   "4000": [
    "good",
@@ -1218,11 +1346,30 @@
    "terminadas": 2,
    "entregadas": 73,
    "carpetas": 136
+  },
+  {
+   "proyecto": "ARQUEROS",
+   "corte": "2026-12-28",
+   "P1": {
+    "total": 2463,
+    "cerrados": 2417,
+    "abiertos": 46,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 2097,
+    "cerrados": 1803,
+    "abiertos": 294,
+    "atrasados": 15
+   },
+   "terminadas": 2,
+   "entregadas": 76,
+   "carpetas": 136
   }
  ],
  "previoCierre": {
   "proyecto": "ARQUEROS",
-  "corte": "2026-12-14",
+  "corte": "2026-12-21",
   "P1": {
    "total": 2417,
    "cerrados": 2417,
@@ -1231,28 +1378,28 @@
   },
   "P2": {
    "total": 1853,
-   "cerrados": 1627,
-   "abiertos": 226,
-   "atrasados": 31
+   "cerrados": 1765,
+   "abiertos": 88,
+   "atrasados": 15
   },
-  "terminadas": 0,
-  "entregadas": 68,
+  "terminadas": 2,
+  "entregadas": 73,
   "carpetas": 136
  },
  "previo": {
-  "corte": "2026-12-14",
-  "corte_texto": "14-12-2026",
+  "corte": "2026-12-21",
+  "corte_texto": "21-12-2026",
   "cam80": 136,
   "cam100": 136,
   "subs": 136,
   "camProx": 0,
   "camProg": 0,
-  "topEntregadas": 68,
-  "topRev": 33,
-  "topObs": 6,
-  "topRech": 29,
-  "topAprob": 0,
-  "topConRespuesta": 35,
+  "topEntregadas": 73,
+  "topRev": 44,
+  "topObs": 7,
+  "topRech": 20,
+  "topAprob": 2,
+  "topConRespuesta": 29,
   "p1Total": 2417,
   "p1Cerrados": 2417,
   "p1Abiertos": 0,

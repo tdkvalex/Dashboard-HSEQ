@@ -277,7 +277,7 @@ function crear(p, opt) {
    *  item: {n, orden, t, d, donde, color}. Con n = 0 no entra: el informe no
    *  puede pedir trabajo sobre lo ya terminado. */
   function foco(s, items, y0, nota) {
-    const v = items.filter((f) => Number(f.n) > 0).sort((a, b) => a.orden - b.orden).slice(0, 5);
+    const v = items.filter((f) => Number(f.n) > 0).sort((a, b) => a.orden - b.orden).slice(0, 6);
     const y1 = nota ? 6.5 : 6.88;
     if (!v.length) {
       caja(s, X0, y0, ANCHO, 1.6, C.navy2);
@@ -318,7 +318,8 @@ function crear(p, opt) {
       T(s, pc(pv), { x: x + w - 1.1, y: yy, w: 0.85, h: 0.26, fontSize: pt, bold: true, color: chica ? C.blueL : C.white, align: "right", valign: "middle" });
       caja(s, x + 0.25, yy + 0.29, wi, chica ? 0.05 : 0.1, C.navy3, { radio: 0 });
       if (pv > 0) caja(s, x + 0.25, yy + 0.29, wi * pv / 100, chica ? 0.05 : 0.1, col, { radio: 0 });
-      if (!chica) T(s, f.v.abiertos ? `${plural(f.v.abiertos, "abierto", "abiertos")} · ${plural(f.v.atrasados, "atrasado", "atrasados")}` : "sin abiertos",
+      if (!chica) T(s, !f.v.abiertos ? "sin abiertos" : f.v.esperandoCliente ? `${nf(f.v.abiertos - f.v.esperandoCliente)} por ejecutar · ${nf(f.v.esperandoCliente)} en revisión del cliente`
+        : `${plural(f.v.abiertos, "abierto", "abiertos")} · ${plural(f.v.atrasados, "atrasado", "atrasados")}`,
         { x: x + 0.25, y: yy + 0.42, w: wi, h: 0.2, fontSize: 10, color: f.v.atrasados ? col : C.ice, valign: "middle" });
       yy += chica ? 0.4 : 0.74;
     };

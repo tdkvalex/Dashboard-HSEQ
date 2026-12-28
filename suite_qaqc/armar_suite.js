@@ -108,7 +108,9 @@ function leerProtocolos() {
 // abordan mientras el cliente no formalice su ejecución y P0 va aparte, así que
 // el % de cierre de la portada es el de P1+P2.
 const prio = (v) => { const q = v || {}; return { total: q.total || 0, cerrados: q.cerrados || 0,
-  abiertos: q.abiertos || 0, atrasados: q.atrasados ?? q.vencidos ?? 0 }; };
+  abiertos: q.abiertos || 0, atrasados: q.atrasados ?? q.vencidos ?? 0,
+  // Ya hechos y en revisión del cliente: parte de los abiertos (solo Arqueros).
+  enCliente: q.esperandoCliente || 0 }; };
 function leerCierre() {
   const lee = (f) => {
     const r = path.join(AQUI, "..", "panel_control_TOP_P1", f);
@@ -125,7 +127,7 @@ function leerCierre() {
       // sin él, `cerrados + abiertos` no da el total y quien lea este JSON resta
       // y le sobran ítems. Es el mismo error que apareció en la lámina 12.
       p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos,
-            tramite: p1.tramite || 0, atrasados: p1.vencidos },
+            tramite: p1.tramite || 0, atrasados: p1.vencidos, enCliente: p1.esperandoCliente || 0 },
       p2: prio(D.dt.tipos.P2),
       det: { total: D.dt.global.total, cerrados: D.dt.global.cerrados,
              abiertos: D.dt.global.abiertos, tramite: D.dt.global.tramite || 0,
@@ -225,7 +227,8 @@ const filas = PROYECTOS.map((p) => {
     cierre: b ? { ...b, cierrePct: pct1(b.p1.cerrados, b.p1.total),
                   p2Pct: pct1(b.p2.cerrados, b.p2.total),
                   gestion: { total: b.p1.total + b.p2.total, cerrados: b.p1.cerrados + b.p2.cerrados,
-                             abiertos: b.p1.abiertos + b.p2.abiertos, atrasados: b.p1.atrasados + b.p2.atrasados },
+                             abiertos: b.p1.abiertos + b.p2.abiertos, atrasados: b.p1.atrasados + b.p2.atrasados,
+                             enCliente: b.p1.enCliente + b.p2.enCliente },
                   sem: semCierre(b) } : null,
     noConformidades: (() => {
       const c = nc && nc.proyectos[p.id];
@@ -281,6 +284,8 @@ const datos = {
       p2Cerrados: sum((x) => x.cierre && x.cierre.p2.cerrados),
       p2Abiertos: sum((x) => x.cierre && x.cierre.p2.abiertos),
       p2Atrasados: sum((x) => x.cierre && x.cierre.p2.atrasados),
+      p1EnCliente: sum((x) => x.cierre && x.cierre.p1.enCliente),
+      p2EnCliente: sum((x) => x.cierre && x.cierre.p2.enCliente),
     } : { activo: false },
     noConformidades: nc ? {
       activo: true,

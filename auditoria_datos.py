@@ -214,14 +214,39 @@ if ARQ_F:
     else:
         det = [f for f in wsd.iter_rows(min_row=2, values_only=True)
                if not all(v is None for v in f)]
-        chk(arq["dt"]["global"]["total"] == len(det), "Arqueros · detalles de terminación",
-            f"Excel {len(det)} · JSON {arq['dt']['global']['total']}")
-        _p1 = [f for f in det if str(f[iT] or "").strip() == "P1"]
-        chk(arq["dt"]["tipos"]["P1"]["total"] == len(_p1), "Arqueros · detalles P1",
-            f"Excel {len(_p1)} · JSON {arq['dt']['tipos']['P1']['total']}")
-        _cerr = sum(1 for f in _p1 if " ".join(str(f[iE] or "").split()).lower() == "cerrado")
-        chk(arq["dt"]["tipos"]["P1"]["cerrados"] == _cerr, "Arqueros · P1 cerrados",
-            f"Excel {_cerr} · JSON {arq['dt']['tipos']['P1']['cerrados']}")
+        # P1 y P2 se recuentan con las dos fuentes: el estatus general y, si llegó,
+        # el listado de pendientes, que es más nuevo. Lo abierto es lo que trae el
+        # listado; lo demás que el general conocía está cerrado.
+        _id = lambda v: str(v).strip()
+        _pend = {}
+        if ARQ_P1:
+            _wp = load_workbook(ARQ_P1, data_only=True, read_only=True)["Punch list"]
+            _cp = _cols(_wp)
+            _pend = {_id(f[_cp["#"]]): (str(f[_cp["tipo"]]).strip(),
+                                        " ".join(str(f[_cp["atrasado"]] or "").split()).lower() in ("si", "sí"))
+                     for f in _wp.iter_rows(min_row=2, values_only=True) if not all(v is None for v in f)}
+        _gen = {_id(f[cd["item"]]): (str(f[iT] or "").strip(),
+                                     " ".join(str(f[iE] or "").split()).lower() == "cerrado") for f in det}
+        _nue = {k: v for k, v in _pend.items() if k not in _gen}
+        chk(arq["dt"]["global"]["total"] == len(det) + len(_nue), "Arqueros · detalles de terminación",
+            f"Excel {len(det)}+{len(_nue)} nuevos · JSON {arq['dt']['global']['total']}")
+        for _k in ("P1", "P2"):
+            _j = arq["dt"]["tipos"][_k]
+            _tot = sum(1 for t, _ in _gen.values() if t == _k) + sum(1 for t, _ in _nue.values() if t == _k)
+            _abi = (sum(1 for t, _ in _pend.values() if t == _k) if _pend
+                    else sum(1 for t, c in _gen.values() if t == _k and not c))
+            chk((_j["total"], _j["abiertos"], _j["cerrados"]) == (_tot, _abi, _tot - _abi),
+                f"Arqueros · {_k}: total, abiertos y cerrados contra los Excel",
+                f"Excel {_tot}/{_abi}/{_tot - _abi} · JSON {_j['total']}/{_j['abiertos']}/{_j['cerrados']}")
+            if _pend:
+                _rev = sum(1 for f in _wp.iter_rows(min_row=2, values_only=True)
+                           if str(f[_cp["tipo"]] or "").strip() == _k
+                           and str(f[_cp["estatus"]] or "").strip().lower().startswith("listo para"))
+                chk(_j["esperandoCliente"] == _rev, f"Arqueros · {_k} en revisión del cliente = «Listo para…» del listado",
+                    f"listado {_rev} · JSON {_j['esperandoCliente']}")
+                _atr = sum(1 for t, a in _pend.values() if t == _k and a)
+                chk(_j["vencidos"] == _atr, f"Arqueros · {_k} atrasados = los que marca el proyecto",
+                    f"listado {_atr} · JSON {_j['vencidos']}")
     wsc = wba["BD Caminatas-CTOP"]
     cc = _cols(wsc)
     iSub, iCtop = cc.get("subsistema"), cc.get("estatus ctop")
@@ -240,44 +265,6 @@ if ARQ_F:
         chk(arq["ctop"]["global"]["entregadas"] == _ent,
             "Arqueros · carpetas TOP entregadas",
             f"Excel {_ent} · JSON {arq['ctop']['global']['entregadas']}")
-
-# El proyecto manda, desde el corte 23-11-2026, un export aparte sólo de los P1
-# con dos columnas que su libro principal no trae: «Atrasado», declarado por él
-# mismo, y la fecha de «Listo Para Revisión». No es la fuente —el libro
-# principal lo sigue siendo— pero es la única manera de contrastar el atraso
-# contra lo que el propio proyecto considera atrasado. Al corte 23-11 cuadró
-# exacto: 64 abiertos y 25 atrasados por las dos vías, y disciplina por
-# disciplina. Si llega, se contrasta solo.
-if ARQ_P1:
-    wbp = load_workbook(ARQ_P1, data_only=True, read_only=True)
-    wsp = next((wbp[h] for h in wbp.sheetnames
-                if " ".join(h.split()).lower() == "punch list"), None)
-    cp1 = _cols(wsp) if wsp is not None else {}
-    iAt = cp1.get("atrasado")
-    iEs = cp1.get("estatus")
-    if wsp is None or iAt is None or iEs is None:
-        nota("Arqueros · el export de P1 no trae «Atrasado»/«Estatus» en la fila 1: "
-             "no se contrastaron los P1")
-    else:
-        fp = [f for f in wsp.iter_rows(min_row=2, values_only=True)
-              if not all(v is None for v in f)]
-        _ab = len(fp)
-        _at = sum(1 for f in fp
-                  if " ".join(str(f[iAt] or "").split()).lower() in ("si", "sí"))
-        chk(arq["dt"]["tipos"]["P1"]["abiertos"] == _ab,
-            "Arqueros · P1 abiertos cuadran con el export del proyecto",
-            f"export {_ab} · JSON {arq['dt']['tipos']['P1']['abiertos']}")
-        chk(arq["dt"]["tipos"]["P1"]["vencidos"] == _at,
-            "Arqueros · P1 atrasados cuadran con el «Atrasado» que declara el proyecto",
-            f"export {_at} · JSON {arq['dt']['tipos']['P1']['vencidos']}")
-        # Ningún estatus del export puede ser «Cerrado»: son los abiertos. Si
-        # aparece uno, el export dejó de ser sólo de pendientes y el contraste
-        # de arriba pasaría a comparar cosas distintas sin avisar.
-        _cerr = sum(1 for f in fp
-                    if " ".join(str(f[iEs] or "").split()).lower() == "cerrado")
-        chk(_cerr == 0,
-            "Arqueros · el export de P1 trae sólo pendientes",
-            f"{_cerr} fila(s) vienen «Cerrado»: el export cambió de alcance")
 
 if TAL_S:
     # Se leía con fila y columna fijas (fila 5, columna 2). Funcionó hasta que el
@@ -469,6 +456,14 @@ for _k in ("P1", "P2"):
     if "enPlazoPorTrabajar" in _v:
         _s = _v["vencidos"] + _v["enPlazoPorTrabajar"] + _v["esperandoCliente"] - _v["vencidosEnCliente"]
         chk(_s == _v["abiertos"], f"Arqueros · el desglose de {_k} abiertos cuadra", f'{_s} vs {_v["abiertos"]}')
+    if "porEjecutar" in _v:
+        chk(_v["porEjecutar"] + _v["esperandoCliente"] == _v["abiertos"],
+            f"Arqueros · {_k} por ejecutar + en revisión del cliente = abiertos",
+            f'{_v["porEjecutar"]}+{_v["esperandoCliente"]} vs {_v["abiertos"]}')
+        chk(sum(v["esperandoCliente"] for v in arq["dt"][_k.lower() + "Area"].values()) == _v["esperandoCliente"],
+            f"Arqueros · las áreas suman los {_k} en revisión del cliente")
+        chk(kp["modulos"]["cierre"].get(_k.lower() + "EnCliente") == _v["esperandoCliente"],
+            f"Portada · {_k} en revisión del cliente")
 
 # La caminata vigente por zona mide a cada subsistema con la suya: entre las dos
 # zonas tienen que estar todos, Facility incluidos.

@@ -169,10 +169,8 @@ def clasificar(ruta):
     if any(h.startswith("bd caminatas") for h in hn) and \
        any(h.startswith("bd detalles") for h in hn):
         return "arqueros", None
-    # Export de P1 de Arqueros: hoja «Punch list» con «Atrasado» y la fecha de
-    # «Listo Para Revisión», dos columnas que el libro principal no trae. No
-    # alimenta ningún módulo —el libro principal sigue siendo la fuente—: lo usa
-    # auditoria_datos.py para recontar los P1 por una vía independiente.
+    # Listado de P1 y P2 abiertos de Arqueros: hoja «Punch list». Se emite días
+    # después del estatus general y pone al día esas dos prioridades.
     if "punch list" in hn:
         cab, _ = encabezados(ruta, hn["punch list"], max_filas=2)
         if "atrasado" in cab and "estatus" in cab and "especialidad" in cab:
@@ -225,7 +223,7 @@ ROLES = {
 # por una vía independiente. Que no lleguen no cambia ninguna cifra, así que su
 # ausencia no se anuncia como «se conserva el corte anterior».
 ROLES_CONTRASTE = {
-    "arq_p1": "Arqueros · export de P1 (contraste de la auditoría)",
+    "arq_p1": "Arqueros · listado de P1 y P2 abiertos",
 }
 
 
@@ -545,7 +543,12 @@ def main():
                 cmd += ["--dt", g("tal_dt")]
             pasos.append((cmd, QAQC, "Talabre"))
         if g("arqueros"):
-            pasos.append((["python3", "actualizar.py", g("arqueros")], QAQC, "Arqueros"))
+            cmd = ["python3", "actualizar.py", g("arqueros")]
+            # El listado de P1 y P2 abiertos es más nuevo que el estatus general
+            # y manda en esas dos prioridades (28-12-2026).
+            if g("arq_p1"):
+                cmd += ["--pendientes", g("arq_p1"), "--hoy", hoy]
+            pasos.append((cmd, QAQC, "Arqueros"))
         # La PPT va DESPUÉS de los tres: los lee a los tres y se embebe en el panel.
         if any(p[2] in ("Desaladora", "Talabre", "Arqueros") for p in pasos):
             pasos.append((["node", "gen_ppt.js"], QAQC, "PPT de Cierre QAQC"))

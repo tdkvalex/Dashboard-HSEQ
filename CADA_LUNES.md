@@ -47,7 +47,7 @@ reconoce cada uno por su contenido, no por cómo se llame.
 | **P2342 · Arqueros** | José Muñoz | `Estatus_Resumen_General_QAQC.xlsx` | hojas «BD Caminatas-CTOP» + «BD Detalles Terminación» |
 | **No Conformidades** | — | `Data_NCR*.xlsx` **y** la planilla de NC externas del cliente MASA | hoja «Observaciones» · hoja «Disposición NC-Externas» |
 | **Protocolos** | el equipo del dashboard | el `.html` del dashboard actualizado | contiene `PROJECTS` y `NODE_HISTORY` |
-| *opcional* · Arqueros P1 | José Muñoz | `Detalles_de_terminación_-_P1.xlsx` | hoja «Punch list» con «Atrasado» y «Estatus» |
+| Arqueros · P1 y P2 abiertos | José Muñoz | `Detalles_de_terminación_-_P1.xlsx` | hoja «Punch list»: **solo lo abierto**, más nuevo que el estatus general |
 
 **Desaladora y No Conformidades necesitan SUS DOS archivos.** Con uno solo el
 script no procesa ese módulo y lo dice.
@@ -59,9 +59,14 @@ DT puede no venir: está congelado desde el 02-11 porque el proyecto no ha
 cerrado ningún DT, no porque falte el archivo. Ver
 [`panel_control_TOP_P1/CLAUDE.md`](panel_control_TOP_P1/CLAUDE.md) §3.1.
 
-**El export de P1 de Arqueros no es fuente, es contraste.** Si llega, la
-auditoría reconta los P1 por esa vía independiente y compara el atraso contra el
-«Atrasado» que declara el proyecto. Si no llega, no cambia ninguna cifra.
+**El listado de P1 y P2 abiertos de Arqueros manda en esas dos prioridades.**
+*Indicado por el usuario (28-12-2026); antes era solo contraste.* El estatus
+general sale días antes: el del 23-12 daba P1 en 100% y el listado del 28-12
+traía 46 P1 y 244 P2 de la caminata de término de construcción que el general no
+tenía. Se cruzan por número: lo que está en el listado toma su estatus, lo que
+el general daba abierto y ya no está se cuenta cerrado. Como el listado no trae
+lo cerrado, el total es un piso. **Si una semana llega el general sin el listado,
+pedirlo**: el script avisa si por eso se pierden detalles.
 
 **Lo que no llega no se toca.** Si Desaladora no mandó nada, su pestaña conserva
 el corte anterior y el resto se actualiza igual. No hay que hacer nada especial.

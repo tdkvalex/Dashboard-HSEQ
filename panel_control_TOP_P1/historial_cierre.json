@@ -1216,6 +1216,25 @@
 "carpetas": 218
 },
 {
+"proyecto": "ARQUEROS",
+"corte": "2026-12-28",
+"P1": {
+"total": 2463,
+"cerrados": 2417,
+"abiertos": 46,
+"atrasados": 0
+},
+"P2": {
+"total": 2097,
+"cerrados": 1803,
+"abiertos": 294,
+"atrasados": 15
+},
+"terminadas": 2,
+"entregadas": 76,
+"carpetas": 136
+},
+{
 "proyecto": "DESALADORA",
 "corte": "2026-12-28",
 "P1": {

@@ -4,6 +4,11 @@ Actualiza el panel de control y los datos del PPT desde el Excel de estatus QAQC
 
 Uso (cada lunes):
     python3 actualizar.py /ruta/al/Estatus_Resumen_General_QAQC.xlsx [--hoy AAAA-MM-DD]
+                          [--pendientes Detalles_de_terminación_-_P1.xlsx]
+
+`--pendientes` es el listado de P1 y P2 abiertos que el proyecto exporta aparte,
+más nuevo que el estatus general. Si viene, manda en P1 y P2 (ver
+`aplicar_pendientes`) y los atrasos se miden a `--hoy`.
 
 El corte lo declara el propio Excel («Fecha actualización», hoja Resumen). `--hoy`
 es solo el respaldo para cuando esa celda no viene: sin él se usaría la fecha del
@@ -92,6 +97,7 @@ COLS_CAMINATAS = {
     "ctop": ("estatus ctop",),
 }
 COLS_DETALLES = {
+    "item": ("item",),
     "area": ("area",),                  "tipo": ("tipo",),
     "especialidad": ("especialidad",),  "estatus": ("estatus",),
     "vence": ("fecha de vencimiento",), "caminata": ("n° caminata", "nº caminata",
@@ -211,6 +217,105 @@ def as_fecha(v):
     return None
 
 
+COLS_PENDIENTES = {
+    "item": ("#",),                     "area": ("ubicacion",),
+    "tipo": ("tipo",),                  "especialidad": ("especialidad",),
+    "estatus": ("estatus",),            "vence": ("fecha de vencimiento",),
+    "caminata": ("n° caminata", "nº caminata", "n caminata", "no caminata"),
+}
+
+
+def detalle(g, corte):
+    """Una fila de detalle —del estatus general o del listado de pendientes—."""
+    est = g("estatus")
+    if norm(est) in DT_MAP:
+        estado, grupo = DT_MAP[norm(est)]
+    else:
+        estado, grupo = str(est).strip(), "abierto"
+        avisos.append(f"Estatus detalle no reconocido «{est}» — "
+                      f"contabilizado como ABIERTO por precaución")
+    d = {
+        "item": str(g("item")).strip() if g("item") not in (None, "") else "",
+        # Vacío se guarda vacío, no como el texto «None»: así el aviso del
+        # desglose por área dice «(vacío)» y no un valor inventado.
+        "area": str(g("area")).strip() if g("area") not in (None, "") else "",
+        "tipo": (g("tipo") or "").strip(),
+        "especialidad": mapear(g("especialidad"), ESPECIALIDAD_MAP, "Especialidad"),
+        "vence": as_fecha(g("vence")),
+        "caminata": (g("caminata") or "").strip(),
+    }
+    return medir(d, estado, grupo, corte)
+
+
+def medir(d, estado, grupo, corte):
+    """Estado y plazos de un detalle a la fecha de corte."""
+    v, abierto = d["vence"], grupo == "abierto"
+    atraso = (corte - v).days if abierto and v and v < corte else 0
+    d.update(estado=estado, grupo=grupo, vencido=atraso > 0, dias=atraso,
+             sinFecha=abierto and v is None,
+             porVencer=bool(abierto and v and corte <= v and (v - corte).days < 7))
+    return d
+
+
+def aplicar_pendientes(ruta, detalles, corte):
+    """Pone P1 y P2 al día con el listado de pendientes que exporta el proyecto.
+
+    El estatus general sale días antes y no alcanza a registrar lo último: al
+    28-12-2026 daba P1 en 100% mientras el listado traía 46 P1 abiertos de la
+    caminata de término de construcción. *El usuario indicó ese día que el
+    listado es el estatus actualizado de P1 y P2.*
+
+    El listado trae SOLO lo abierto, así que para P1 y P2:
+      · lo que figura en él toma su estatus (y se agrega si el general no lo tenía);
+      · lo que el general daba abierto y ya no figura, se cerró.
+    Lo levantado y cerrado entre las dos fechas no aparece en ninguno de los dos:
+    el total y los cerrados son un piso, y se avisa.
+    """
+    wb = libro(ruta)
+    ws = hoja(wb, "Punch list", ruta)
+    cp = cols_por_encabezado(ws, COLS_PENDIENTES, "Punch list")
+    lista = {}
+    for fila in ws.iter_rows(min_row=2, values_only=True):
+        if all(v is None for v in fila):
+            continue
+        d = detalle(lambda k: fila[cp[k]] if cp[k] < len(fila) else None, corte)
+        # «3000 - Flotación» · «4000-4700-S - Sistema Eléctrico» → 3000 · 4000
+        d["area"] = d["area"][:4] if d["area"][:4] in AREAS else d["area"]
+        if d["grupo"] == "cerrado":
+            sys.exit("El listado de pendientes trae ítems «Cerrado»: cambió de alcance "
+                     "y no se puede usar para saber qué sigue abierto.")
+        lista[d["item"]] = d
+    tipos = {d["tipo"] for d in lista.values()}
+    if not {"P1", "P2"} & tipos or tipos - {"P1", "P2", "P2.1"}:
+        sys.exit(f"El listado de pendientes trae los tipos {sorted(tipos)} y se esperaban "
+                 f"solo P1 y P2: revisar antes de usarlo como fuente.")
+    previos, cerrados, movidos = {d["item"] for d in detalles}, Counter(), 0
+    for d in detalles:
+        n = lista.get(d["item"])
+        if n:
+            movidos += n["estado"] != d["estado"]
+            medir(d, n["estado"], n["grupo"], corte)
+        elif d["tipo"] in tipos and d["grupo"] == "abierto":
+            cerrados[d["tipo"]] += 1
+            medir(d, "Cerrado", "cerrado", corte)
+        else:
+            medir(d, d["estado"], d["grupo"], corte)
+    nuevos = [d for k, d in lista.items() if k not in previos]
+    detalles += nuevos
+    cn = Counter(d["tipo"] for d in nuevos)
+    txt = lambda c: " y ".join(f"{v} {k}" for k, v in sorted(c.items())) or "ninguno"
+    if nuevos:
+        avisos.append(f"El listado de pendientes agrega {len(nuevos)} detalles que el estatus "
+                      f"general no tiene: {txt(cn)}. Los que se hayan levantado y cerrado "
+                      f"entre las dos fechas no figuran en ninguno, así que el % de cierre es un piso")
+    if cerrados:
+        avisos.append(f"{txt(cerrados)} figuraban abiertos en el estatus general y ya no están "
+                      f"en el listado de pendientes: se cuentan como cerrados")
+    return {"nuevos": dict(cn), "cerrados": dict(cerrados), "cambianEstatus": movidos,
+            "abiertos": len(lista),
+            "origen": dict(Counter(d["caminata"] for d in nuevos))}
+
+
 def leer(ruta, respaldo=None):
     wb = libro(ruta)
 
@@ -264,28 +369,7 @@ def leer(ruta, respaldo=None):
         if all(v is None for v in fila):
             continue
         g = lambda k: fila[cd[k]] if cd[k] < len(fila) else None
-        est = g("estatus")
-        estado, grupo = mapear(est, DT_MAP, "Estatus detalle")\
-            if norm(est) in DT_MAP else (str(est).strip(), "abierto")
-        if norm(est) not in DT_MAP:
-            avisos.append(f"Estatus detalle no reconocido «{est}» — "
-                          f"contabilizado como ABIERTO por precaución")
-        vence = as_fecha(g("vence"))
-        detalles.append({
-            # Vacío se guarda vacío, no como el texto «None»: así el aviso del
-            # desglose por área dice «(vacío)» y no un valor inventado.
-            "area": str(g("area")).strip() if g("area") not in (None, "") else "",
-            "tipo": (g("tipo") or "").strip(),
-            "especialidad": mapear(g("especialidad"), ESPECIALIDAD_MAP, "Especialidad"),
-            "estado": estado,
-            "grupo": grupo,
-            "vencido": bool(grupo == "abierto" and vence and vence < corte),
-            "dias": ((corte - vence).days
-                     if grupo == "abierto" and vence and vence < corte else 0),
-            "porVencer": bool(grupo == "abierto" and vence and corte <= vence
-                              and (vence - corte).days < 7),
-            "caminata": (g("caminata") or "").strip(),
-        })
+        detalles.append(detalle(g, corte))
 
     return corte, caminatas, detalles
 
@@ -300,6 +384,12 @@ def resumir(filas):
         "tramite": sum(1 for d in filas if d["grupo"] == "tramite"),
         "esperandoCliente": sum(1 for d in filas if d["estado"] in DT_ESPERANDO_CLIENTE),
         "abiertos": sum(1 for d in filas if d["grupo"] == "abierto"),
+        # Abierto se parte en dos según de quién depende: lo que falta ejecutar y
+        # lo que ya está hecho y en revisión del cliente. *Pedido por el usuario
+        # (28-12-2026).* Los «no aceptados» son los que el cliente devolvió.
+        "porEjecutar": sum(1 for d in filas if d["grupo"] == "abierto"
+                           and d["estado"] not in DT_ESPERANDO_CLIENTE),
+        "noAceptados": sum(1 for d in filas if d["estado"] == "Trabajo no aceptado"),
         "vencidos": sum(1 for d in filas if d["vencido"]),
         # «Vencido» y «esperando al cliente» se pisan: al 21-12-2026, 5 de los 24
         # P2 que esperan revisión también están vencidos. Restar los dos de los
@@ -311,6 +401,8 @@ def resumir(filas):
         # En plazo y por trabajar, pero vencen antes del próximo corte semanal.
         "porVencer": sum(1 for d in filas if d["porVencer"]
                          and d["estado"] not in DT_ESPERANDO_CLIENTE),
+        # Sin fecha comprometida un detalle nunca se atrasa: hay que nombrarlos.
+        "sinFecha": sum(1 for d in filas if d["sinFecha"]),
     }
 
 
@@ -375,9 +467,11 @@ def construir(corte, caminatas, detalles):
                       f"no aparecen en el desglose por área ({len(fuera_p1)} son P1 abiertos)")
 
     # Abiertos por disciplina × área, P1 y P2 cada uno con el suyo.
+    # Solo lo que falta ejecutar: lo que revisa el cliente no se concentra aquí.
     def cruce(lista):
         return [[sum(1 for d in lista if d["especialidad"] == e
-                     and d["area"] == a and d["grupo"] == "abierto")
+                     and d["area"] == a and d["grupo"] == "abierto"
+                     and d["estado"] not in DT_ESPERANDO_CLIENTE)
                  for a in AREAS] for e in ESPECIALIDADES]
     heat, heat_p2 = cruce(p1), cruce(p2)
 
@@ -598,6 +692,13 @@ def main():
         except ValueError:
             sys.exit("--hoy debe ser AAAA-MM-DD")
         argv = argv[:i] + argv[i + 2:]
+    pendientes = None
+    if "--pendientes" in argv:
+        i = argv.index("--pendientes")
+        if i + 1 >= len(argv) or not Path(argv[i + 1]).expanduser().exists():
+            sys.exit("--pendientes necesita la ruta del listado de P1 y P2 abiertos")
+        pendientes = Path(argv[i + 1]).expanduser()
+        argv = argv[:i] + argv[i + 2:]
     if not argv:
         sys.exit(__doc__)
     ruta = Path(argv[0]).expanduser()
@@ -613,7 +714,23 @@ def main():
             anterior = None
 
     corte, caminatas, detalles = leer(ruta, respaldo)
+    general, pend = corte, None
+    if pendientes:
+        corte = respaldo or datetime.now()
+        if corte < general:
+            sys.exit(f"El listado de pendientes ({corte:%d-%m-%Y}) es anterior al estatus "
+                     f"general ({general:%d-%m-%Y}): no puede actualizarlo.")
+        pend = aplicar_pendientes(pendientes, detalles, corte)
     datos = construir(corte, caminatas, detalles)
+    # Dos fechas, como en Desaladora: carpetas y caminatas son del estatus
+    # general; P1 y P2, y los atrasos, del listado de pendientes.
+    datos["meta"]["corteGeneral"] = f"{general:%d-%m-%Y}"
+    datos["pendientes"] = pend
+    if not pend and anterior and anterior.get("pendientes") \
+            and datos["dt"]["global"]["total"] < anterior["dt"]["global"]["total"]:
+        avisos.append(f"El corte anterior incorporó el listado de pendientes y este trae menos "
+                      f"detalles ({anterior['dt']['global']['total']} → {datos['dt']['global']['total']}): "
+                      f"pedir el listado de P1 y P2 abiertos, o se pierden de vista")
     datos["semaforo"] = semaforo(datos)
 
     historia = actualizar_historial(datos)

@@ -152,6 +152,7 @@
   /* Las que faltan por cerrar, bajo las terminadas: «126 de 218» obliga a restar
      de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
   .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
+  .falta.cli2 { color:var(--teal); font-weight:700; }
   .falta.atr { color:var(--red); font-weight:700; }
   .chip { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
     padding:2px 8px; border-radius:4px; white-space:nowrap; }
@@ -433,7 +434,7 @@ document.querySelectorAll('.mtab').forEach(b =>
           `${nf(p.protocolos.enFalta)} en falta de ${nf(p.protocolos.base)}`, p.protocolos.sem) : celda(null,null,null)}</td>
       <td class="c">${p.cierre ? celda(
           `<span class="dos"><i>P1</i>${pc(p.cierre.cierrePct)}</span><span class="dos"><i>P2</i>${pc(p.cierre.p2Pct)}</span>`,
-          p.cierre.gestion.abiertos ? `${nf(p.cierre.gestion.abiertos)} abiertos · atrasados: ${nf(p.cierre.p1.atrasados)} P1 y ${nf(p.cierre.p2.atrasados)} P2`
+          p.cierre.gestion.abiertos ? `${nf(p.cierre.gestion.abiertos)} abiertos${p.cierre.gestion.enCliente ? `, ${nf(p.cierre.gestion.enCliente)} en revisión del cliente` : ''} · atrasados: ${nf(p.cierre.p1.atrasados)} P1 y ${nf(p.cierre.p2.atrasados)} P2`
             : 'sin P1 ni P2 abiertos', p.cierre.sem) : celda(null,null,null)}</td>
       <td class="c">${p.noConformidades ? celda(pc(p.noConformidades.pctCierre),
           `${nf(p.noConformidades.abiertas)} abiertos de ${nf(p.noConformidades.total)}`,
@@ -459,6 +460,9 @@ document.querySelectorAll('.mtab').forEach(b =>
       h += `<p><b>${w.nombre} es la ruta crítica del cierre.</b> Tiene ${nf(g.atrasados)} de los ${nf(C.atrasados)} atrasados
         (${pc(raz(g.atrasados, C.atrasados))}): ${nf(w.cierre.p1.atrasados)} P1 y ${nf(w.cierre.p2.atrasados)} P2.
         Cierra ${pc(w.cierre.cierrePct)} de sus P1 y ${pc(w.cierre.p2Pct)} de sus P2.</p>`; }
+    for (const w of conCie.filter(p => p.cierre.gestion.enCliente)) { const g = w.cierre.gestion;
+      h += `<p><b>En ${w.nombre}, ${nf(g.enCliente)} de los ${nf(g.abiertos)} abiertos ya están hechos y los revisa el cliente.</b>
+        Por ejecutar quedan ${nf(g.abiertos - g.enCliente)}: ${nf(w.cierre.p1.abiertos - w.cierre.p1.enCliente)} P1 y ${nf(w.cierre.p2.abiertos - w.cierre.p2.enCliente)} P2.</p>`; }
     if (faltan) { const o = conCie.filter(falta).sort((a,b) => falta(b) - falta(a));
       h += `<p><b>Faltan ${nf(faltan)} carpetas por cerrar.</b> ${o.map(p => `${p.nombre} ${nf(falta(p))} de ${nf(p.cierre.carpeta.total)}`).join(' · ')}.</p>`; }
     const conF = conProt.filter(p => p.protocolos.enFalta).sort((a,b) => b.protocolos.enFalta - a.protocolos.enFalta);
@@ -529,7 +533,7 @@ document.querySelectorAll('.mtab').forEach(b =>
     const sub = (t, rojo) => `<div class="${rojo ? 'falta atr' : 'falta'}">${t}</div>`;
     const dosPrio = (v, neg) => { const n = (x) => neg ? `<b>${x}</b>` : x;
       return `<td class="num">${n(pc(v.total ? raz(v.cerrados, v.total) : 100))}${sub(`${nf(v.cerrados)}/${nf(v.total)}`)}</td>
-        <td class="num">${n(nf(v.abiertos))}${v.abiertos ? sub(v.atrasados ? pl(v.atrasados, 'atrasado', 'atrasados') : 'en plazo', v.atrasados) : ''}</td>`; };
+        <td class="num">${n(nf(v.abiertos))}${v.abiertos ? sub(v.atrasados ? pl(v.atrasados, 'atrasado', 'atrasados') : 'ninguno atrasado', v.atrasados) : ''}${v.enCliente ? `<div class="falta cli2">${nf(v.enCliente)} en revisión</div>` : ''}</td>`; };
     const cam = (r, a, neg) => `<td class="num sep">${neg ? '<b>' : ''}${pc(raz(r, a))}${neg ? '</b>' : ''}${sub(`${nf(r)}/${nf(a)}`)}</td>`;
     for (const p of P) {
       const a = p.protocolos, b = p.cierre, c = p.noConformidades;
@@ -556,8 +560,8 @@ document.querySelectorAll('.mtab').forEach(b =>
       <td class="num pctq" title="${nf(M.protocolos.enFalta)} en falta de ${nf(M.protocolos.base)} que puntúan — el universo incluye ${nf(M.protocolos.remanente)} de remanente, que queda fuera del KPI"><b>${pc(M.protocolos.kpi)}</b></td>
       ${cam(K.caminatas, K.caminatasAplica, true)}
       <td class="num"><b>${nf(K.carpetasCompletas)}/${nf(K.carpetas)}</b><div class="falta">faltan ${nf(K.carpetas - K.carpetasCompletas)}</div></td>
-      ${dosPrio({ total:K.p1Total, cerrados:K.p1Cerrados, abiertos:K.p1Abiertos, atrasados:K.p1Atrasados }, true)}
-      ${dosPrio({ total:K.p2Total, cerrados:K.p2Cerrados, abiertos:K.p2Abiertos, atrasados:K.p2Atrasados }, true)}
+      ${dosPrio({ total:K.p1Total, cerrados:K.p1Cerrados, abiertos:K.p1Abiertos, atrasados:K.p1Atrasados, enCliente:K.p1EnCliente }, true)}
+      ${dosPrio({ total:K.p2Total, cerrados:K.p2Cerrados, abiertos:K.p2Abiertos, atrasados:K.p2Atrasados, enCliente:K.p2EnCliente }, true)}
       <td class="num sep"><b>${M.noConformidades.activo ? nf(M.noConformidades.total) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? nf(M.noConformidades.abiertas) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? pc(M.noConformidades.pctCierre) : '—'}</b></td></tr>`;
@@ -569,7 +573,8 @@ document.querySelectorAll('.mtab').forEach(b =>
     `<b>Protocolos:</b> KPI = (AP + P) / (AP + P + AE + C) = % pendiente, donde <b>menos es mejor</b> ` +
     `(0% cumple · 1–3% aceptable · 4–15% medianamente · 16–50% deficiente · >50% no cumple). ` +
     `<b>Cierre QAQC:</b> % de detalles P1 y P2 cerrados, donde <b>más es mejor</b>; atrasado = ítem abierto ` +
-    `con su fecha comprometida ya cumplida. El estado se puntúa sobre el peor de P1 y P2. P3 y P4 no se abordan ` +
+    `con su fecha comprometida ya cumplida; «en revisión» son los abiertos que ya están hechos y esperan el visto bueno del cliente ` +
+    `(hoy solo Arqueros los declara). El estado se puntúa sobre el peor de P1 y P2. P3 y P4 no se abordan ` +
     `mientras el cliente no formalice su ejecución y P0 va aparte: contando todas las prioridades hay ` +
     `${nf(K.detalles)} detalles, ${nf(K.cerrados)} cerrados (${pc(raz(K.cerrados, K.detalles))}) y ${nf(K.atrasados)} atrasados. <b>Carpetas terminadas</b> son las APROBADAS por el ` +
     `cliente en Desaladora y Arqueros, y las que están al <b>100% de avance (PEC)</b> en Talabre, ` +

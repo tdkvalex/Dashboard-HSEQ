@@ -224,6 +224,11 @@ def _desgloses(texto_frac, vecinos):
 _FALTAN = re.compile(r"faltan?\s+(\d[\d.]*)\s*:\s*(.*)$", re.I)
 
 
+# «294 abiertos: 168 por ejecutar y 126 en revisión del cliente»: las dos partes
+# suman los ABIERTOS, no el numerador de la tarjeta.
+_ABIERTOS = re.compile(r"(\d[\d.]*) abiertos?: (\d[\d.]*) por ejecutar y (\d[\d.]*) en revisión del cliente", re.I)
+
+
 def _partes_faltan(resto):
     """Suma de «N etiqueta» separados por «·»; el paréntesis y lo que sigue a un
     punto son comentario, no una parte."""
@@ -257,6 +262,11 @@ def revisar_desgloses(ruta):
             for v in vecinos:
                 # «▲ +79 abiertos vs. 14-12» es la variación semanal, no una parte.
                 v = re.split(r"[▲▼]", v)[0]
+                a = _ABIERTOS.search(v)
+                if a:
+                    if _n(a.group(2)) + _n(a.group(3)) != _n(a.group(1)):
+                        malos.append(f"lámina {i}: «{a.group(0)}» → las dos partes no suman los abiertos")
+                    v = v[:a.start()] + a.group(1) + " abiertos" + v[a.end():]
                 f = _FALTAN.search(v)
                 if f:
                     suma = _partes_faltan(f.group(2))

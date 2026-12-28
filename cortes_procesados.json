@@ -10,14 +10,14 @@
   "corte": "2026-11-23"
  },
  "arq_p1": {
-  "sha256": "45497699e7171910392143b5231ce41f3d27267594b64f4fd7beeb3395ce6cad",
-  "archivo": "Detalles_de_terminacion_P1.xlsx",
-  "corte": "2026-11-23"
+  "sha256": "41ea5c1d82253e2df7066593a0e244e7053d14885911c4a93ce7b935e317042d",
+  "archivo": "Detalles_de_terminacion_P1_P2.xlsx",
+  "corte": "2026-12-28"
  },
  "arqueros": {
-  "sha256": "edf512336f98ee1486534b4ecc0ef65fda4b9795ffccb742759d816f6ec16240",
+  "sha256": "734fee1c2827f680a4efba37a10acd9a7f656db95cf1a5cc354d32e806e6d780",
   "archivo": "Estatus_Resumen_General_QAQC.xlsx",
-  "corte": "2026-12-21"
+  "corte": "2026-12-28"
  },
  "des_punch": {
   "sha256": "c85e51857dbc4c99047e2600988467f5b279772e4bfa1c22b71e27530e211110",
