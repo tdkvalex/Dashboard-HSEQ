@@ -180,6 +180,9 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   pestaña de cada proyecto. *Pedido por Mauricio Rocha (31-07-2026), aprobado por el usuario.*
   La constante es `PRIO_GESTION` en `index.html` y se replica en `gen_ppt.js` y en `armar_suite.js`:
   desde el 24-12-2026 el titular de la portada también es P1+P2 (antes sumaba todas las prioridades).
+- **Los P0 de Desaladora van aparte.** Se muestran con sus abiertos y atrasados, pero no entran
+  al % de cierre, al estado ni a la lámina de foco. *Consultado y decidido por el usuario
+  (28-12-2026): no volver a preguntarlo.*
 - **El estado se puntúa sobre el PEOR de P1 y P2**, por área y por proyecto, en el panel, la PPT y la
   portada. *Pedido por el usuario (21-12-2026).*
 - **Una disciplina sin homologar se publica como «Otras»**, no se descarta: si no, el desglose suma
