@@ -97,7 +97,7 @@ if (Y) {
     cams: ["1", "2"].map((k) => ({ t: `Caminata ${k}`, r: Y.caminatas[k].realizada, n: Y.caminatas[k].exigible, extra: Y.caminatas[k].programada })),
     camArea: (a) => { const v = Y.caminatasPorArea[a]["2"]; return { r: v.realizada, n: v.exigible ?? v.total }; },
     subsArea: (a) => Y.caminatasPorArea[a].subs, nomArea: () => null,
-    carp: { modo: "avance", term: cp.en100, total: cp.total, promedio: cp.promedio, revCliente: cp.enRevisionCliente },
+    carp: { modo: "avance", term: cp.en100, total: cp.total, promedio: cp.promedio, revCliente: cp.enRevisionCliente, de: cp.porCerrarDe || null, deArea: cp.porCerrarDeArea || {} },
     estados: [["Al 100%", "terminada", C.goodD], ["95% a 99,9%", "avance", C.blue], ["80% a 95%", "avance", C.warnD], ["Bajo 80%", "avance", C.crit]],
     carpArea: (a) => tramos(cp.porArea[a]), carpTot: tramos(cp), pec: (a) => cp.porArea[a].promedio,
     P: { P1: hom(q.P1), P2: hom(q.P2), P3: hom(q.P3), P4: hom(q.P4) },
@@ -213,8 +213,10 @@ function lecturaCarpetas(q) {
   if (!f) return ["Todas las carpetas están terminadas.", `${nf(q.carp.total)} de ${nf(q.carp.total)}.`];
   if (q.carp.modo === "avance") {
     const cerca = q.carpTot["95% a 99,9%"], v = Object.fromEntries(q.areas.map((a) => [a, { n: q.carpArea(a)["95% a 99,9%"] }]));
-    return [cerca ? `Faltan ${nf(f)} carpetas y ${nf(cerca)} están a menos de 5 puntos del 100%.` : `Faltan ${nf(f)} carpetas por cerrar.`,
-      `${faltanTxt(q)}.` + (cerca ? ` Las más cercanas están en ${top(v, "n")}.` : "") +
+    const de = q.carp.de, todas = cerca === f;
+    return [cerca ? `Faltan ${nf(f)} carpetas y ${todas ? "todas" : nf(cerca)} están a menos de 5 puntos del 100%.` : `Faltan ${nf(f)} carpetas por cerrar.`,
+      (todas ? "" : `${faltanTxt(q)}. `) + (de ? `${nf(de.besalco)} dependen de Besalco y ${nf(de.cliente)} están en revisión del cliente.` : "") +
+      (cerca && !todas ? ` Las más cercanas están en ${top(v, "n")}.` : "") +
       (dT ? ` ${signo(dT)} terminadas en la semana.` : dT === 0 ? " Ninguna se terminó en la semana." : "")];
   }
   return lectura([
@@ -439,7 +441,7 @@ PROY.forEach((q) => {
     ye += re;
   });
   if (q.carp.revCliente) {
-    B.T(s, `El proyecto declara ${nf(q.carp.revCliente)} carpetas en revisión del cliente.`, { x: xp + 0.25, y: ye + 0.02, w: wp - 0.5, h: 0.4, fontSize: 10.5, italic: true, color: C.ink2, valign: "top" });
+    B.T(s, q.carp.de ? `De las ${nf(q.falta)} por cerrar, ${nf(q.carp.de.besalco)} dependen de Besalco y ${nf(q.carp.de.cliente)} están en revisión del cliente.` : `El proyecto declara ${nf(q.carp.revCliente)} carpetas en revisión del cliente.`, { x: xp + 0.25, y: ye + 0.02, w: wp - 0.5, h: 0.4, fontSize: 10.5, italic: true, color: C.ink2, valign: "top" });
     ye += 0.42;
   }
   B.raya(s, xp + 0.25, ye + 0.05, wp - 0.5, C.linea, 1);
@@ -503,7 +505,10 @@ PROY.forEach((q) => {
   // ---------------- foco ----------------
   s = p.addSlide(); B.lienzo(s, true);
   const yF = B.cabeza(s, `${q.nombre} · Foco de gestión`, "Dónde poner el esfuerzo esta semana", null, true);
-  const donde = (f) => q.areas.map((a) => [a, f(a)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([a, v]) => `${a}: ${nf(v)}`).join(" · ");
+  const donde = (f) => {   // si la lista se recorta, dice cuánto queda fuera: tiene que sumar la cifra de la fila
+    const o = q.areas.map((a) => [a, f(a)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), r = o.slice(5).reduce((x, [, v]) => x + v, 0);
+    return o.slice(0, 5).map(([a, v]) => `${a}: ${nf(v)}`).concat(r ? [`otras: ${nf(r)}`] : []).join(" · ");
+  };
   const pa = (k, c) => donde((a) => { const v = (q.porArea[k] || {})[a] || CERO; return c === "plazo" ? enPlazo(v) : v[c]; });
   const topF = (o, g) => Object.entries(o).map(([d, v]) => [d, g(v)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d, v]) => `${dcorta(d)}: ${nf(v)}`).join(" · ");
   const topE = (o) => Object.entries(o).map(([d, v]) => [d, enPlazo(v)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d, v]) => `${dcorta(d)}: ${nf(v)}`).join(" · ");
@@ -534,7 +539,15 @@ PROY.forEach((q) => {
     donde: donde((a) => ["P1", "P2"].reduce((x, k) => x + (((q.porArea[k] || {})[a] || CERO).esperandoCliente || 0), 0)) });
   it.push({ n: q.camFalta, orden: 2.5, color: C.copperL, t: q.camFalta === 1 ? "subsistema por caminar" : "subsistemas por caminar",
     d: "Sin caminata no se levanta el punch final ni se habilita la entrega de la carpeta.", donde: donde((a) => { const c = q.camArea(a); return c.n - c.r; }) });
-  if (av) {
+  if (av && q.carp.de) {
+    // El libro dice quién tiene cada carpeta: lo que revisa el cliente no se pide
+    // terminar otra vez, se le pide respuesta.
+    const de = q.carp.de, por = (k) => donde((a) => (q.carp.deArea[a] || {})[k] || 0);
+    const tramo = e["95% a 99,9%"] === q.falta ? "Todas están a menos de 5 puntos del 100%." : `Las ${nf(q.falta)} por cerrar: ${faltanTxt(q)}.`;
+    it.push({ n: de.besalco, orden: 3, color: C.goodL, t: "carpetas por terminar que dependen de Besalco", d: tramo, donde: por("besalco") });
+    it.push({ n: de.cliente, orden: 4, color: C.blueL, t: "carpetas en revisión del cliente: pedir respuesta", d: "Besalco ya las entregó a revisión; se cierran con la respuesta del cliente.", donde: por("cliente") });
+    it.push({ n: de.sinResponsable, orden: 5, color: C.warnL, t: "carpetas por cerrar sin responsable declarado", d: "El libro no indica quién las tiene: hay que asignarlas.", donde: por("sinResponsable") });
+  } else if (av) {
     it.push({ n: e["95% a 99,9%"], orden: 3, color: C.goodL, t: "carpetas a menos de 5 puntos del 100%", d: "Es el cierre más rápido disponible: falta solo el último tramo de avance.", donde: ca("95% a 99,9%") });
     it.push({ n: e["80% a 95%"], orden: 4, color: C.warnL, t: "carpetas entre 80% y 95% de avance", d: "El siguiente grupo por llevar al 100%, después de las que están más cerca.", donde: ca("80% a 95%") });
     it.push({ n: e["Bajo 80%"], orden: 5, color: C.critL, t: "carpetas bajo 80% de avance", d: "Las más lejanas del cierre: conviene revisar una a una qué las frena.", donde: ca("Bajo 80%") });

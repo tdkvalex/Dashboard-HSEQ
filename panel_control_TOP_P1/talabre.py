@@ -374,7 +374,8 @@ def leer_status(ruta, hoy):
     col = lambda *nombres: next((c[n] for n in nombres if n in c), None)
     iSub, iArea = c["subsistemas"], c["area"]
     iC1, iC2, iPec = c["caminata 1"], c["caminata 2"], c["% pec"]
-    iResp, iAlc = col("responsable"), col("alcance")
+    iResp = col("responsable revision", "responsable revisión", "responsable")
+    iAlc = col("alcance")
     # Recepción del listado de llaves: hito del traspaso, uno por subsistema.
     # Opcional —si el libro deja de traerlo, el panel lo omite en vez de
     # publicar ceros, que se leerían como un retroceso.
@@ -658,6 +659,19 @@ def construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
         "tramos": tramos,
         "enRevisionCliente": (declarado.get("total") or {}).get("enRevision"),
     }
+    # De quién depende cada carpeta que falta, según «Responsable Revisión» del
+    # detalle. Solo se publica si el libro lo trae para alguna: sin la columna,
+    # un cero se leería como «nada en manos del cliente».
+    porCerrar = [(s["area"], norm(s["resp"])) for s in subs
+                 if isinstance(s["pec"], (int, float)) and s["pec"] < 1 - 1e-9]
+    depende = lambda rs: {
+        "cliente": sum(1 for r in rs if r == "cliente"),
+        "besalco": sum(1 for r in rs if r == "besalco"),
+        "sinResponsable": sum(1 for r in rs if r not in ("cliente", "besalco"))}
+    if any(r in ("cliente", "besalco") for _, r in porCerrar):
+        carpetas["porCerrarDe"] = depende([r for _, r in porCerrar])
+        carpetas["porCerrarDeArea"] = {a: depende([r for x, r in porCerrar if x == a])
+                                       for a in areas}
     carpetas["porArea"] = {}
     for a in areas:
         pa = [s["pec"] for s in subs if s["area"] == a and isinstance(s["pec"], (int, float))]
@@ -871,6 +885,11 @@ def _armar(corte, subsistemas, areas, caminatas, camArea, pendientes, carpetas,
         if tot["en100"] != carpetas["en100"]:
             avisos.append(f"Carpetas al 100%: la hoja Resumen declara {tot['en100']} "
                           f"y el detalle da {carpetas['en100']} — revisar")
+    if tot.get("enRevision") is not None and carpetas.get("porCerrarDe"):
+        mio = carpetas["porCerrarDe"]["cliente"]
+        control["contraste"].append({
+            "que": "Carpetas en revisión del cliente", "declarado": str(tot["enRevision"]),
+            "calculado": str(mio), "ok": tot["enRevision"] == mio})
     if tot.get("sobre95") is not None:
         red = carpetas.get("sobre95Redondeado", carpetas["sobre95"])
         ok = tot["sobre95"] in (carpetas["sobre95"], red)
@@ -1176,6 +1195,10 @@ def main():
         print(f"    {k:12s} {v:4d}")
     if CP["enRevisionCliente"] is not None:
         print(f"  En revisión del cliente (según el archivo): {CP['enRevisionCliente']}")
+    if CP.get("porCerrarDe"):
+        d = CP["porCerrarDe"]
+        print(f"  Por cerrar: {d['cliente']} en revisión del cliente · {d['besalco']} en "
+              f"manos de Besalco · {d['sinResponsable']} sin responsable")
 
     g = T["global"]
     L = datos.get("llaves")

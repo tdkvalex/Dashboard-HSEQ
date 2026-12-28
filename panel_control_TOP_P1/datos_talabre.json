@@ -6,13 +6,13 @@
   "codigo": "P2407",
   "cliente": "CODELCO",
   "contrato": "4600029355",
-  "corte": "2026-12-21",
-  "corteTexto": "21-12-2026",
-  "hoy": "21-12-2026",
+  "corte": "2026-12-28",
+  "corteTexto": "28-12-2026",
+  "hoy": "28-12-2026",
   "ultimaAgenda": null,
   "corteStatus": null,
   "corteDT": "23-11-2026",
-  "generado": "2026-12-24 15:11"
+  "generado": "2026-12-28 14:47"
  },
  "subsistemas": {
   "total": 218,
@@ -282,64 +282,116 @@
   "tipo": "avance",
   "total": 218,
   "conDato": 218,
-  "promedio": 97.3,
-  "en100": 126,
-  "sobre95": 172,
-  "sobre95Redondeado": 197,
-  "sobre80": 215,
-  "bajo80": 3,
+  "promedio": 99.4,
+  "en100": 160,
+  "sobre95": 218,
+  "sobre95Redondeado": 218,
+  "sobre80": 218,
+  "bajo80": 0,
   "tramos": {
-   "95% o más": 172,
-   "80% a 95%": 43,
-   "Bajo 80%": 3
+   "95% o más": 218,
+   "80% a 95%": 0,
+   "Bajo 80%": 0
   },
-  "enRevisionCliente": 73,
+  "enRevisionCliente": 16,
+  "porCerrarDe": {
+   "cliente": 16,
+   "besalco": 42,
+   "sinResponsable": 0
+  },
+  "porCerrarDeArea": {
+   "CERRO VERDE/PS2": {
+    "cliente": 0,
+    "besalco": 3,
+    "sinResponsable": 0
+   },
+   "EBMP": {
+    "cliente": 0,
+    "besalco": 2,
+    "sinResponsable": 0
+   },
+   "EBMS": {
+    "cliente": 0,
+    "besalco": 11,
+    "sinResponsable": 0
+   },
+   "IMPULSIÓN ADUCCIÓN": {
+    "cliente": 2,
+    "besalco": 1,
+    "sinResponsable": 0
+   },
+   "LÍNEAS IMPULSIÓN": {
+    "cliente": 3,
+    "besalco": 11,
+    "sinResponsable": 0
+   },
+   "PISCINAS Y SEDIMENTADOR": {
+    "cliente": 0,
+    "besalco": 7,
+    "sinResponsable": 0
+   },
+   "POZOS": {
+    "cliente": 0,
+    "besalco": 0,
+    "sinResponsable": 0
+   },
+   "PQS": {
+    "cliente": 6,
+    "besalco": 6,
+    "sinResponsable": 0
+   },
+   "SALA GAR": {
+    "cliente": 5,
+    "besalco": 1,
+    "sinResponsable": 0
+   }
+  },
   "porArea": {
    "CERRO VERDE/PS2": {
     "subs": 3,
-    "promedio": 75.5,
+    "promedio": 96.3,
     "en100": 0,
-    "sobre95": 1,
-    "sobre80": 2,
-    "bajo80": 1
+    "sobre95": 3,
+    "sobre80": 3,
+    "bajo80": 0
    },
    "EBMP": {
     "subs": 20,
-    "promedio": 97.6,
-    "en100": 7,
-    "sobre95": 14,
+    "promedio": 99.9,
+    "en100": 18,
+    "sobre95": 20,
     "sobre80": 20,
     "bajo80": 0
    },
    "EBMS": {
     "subs": 25,
-    "promedio": 96.3,
-    "en100": 8,
-    "sobre95": 17,
+    "promedio": 99.2,
+    "en100": 14,
+    "sobre95": 25,
     "sobre80": 25,
     "bajo80": 0
    },
    "IMPULSIÓN ADUCCIÓN": {
     "subs": 3,
-    "promedio": 97.2,
+    "promedio": 97.7,
     "en100": 0,
-    "sobre95": 2,
+    "sobre95": 3,
     "sobre80": 3,
     "bajo80": 0
    },
    "LÍNEAS IMPULSIÓN": {
     "subs": 14,
-    "promedio": 93.9,
-    "en100": 1,
-    "sobre95": 8,
-    "sobre80": 13,
-    "bajo80": 1
+    "promedio": 97.2,
+    "en100": 0,
+    "sobre95": 14,
+    "sobre80": 14,
+    "bajo80": 0
    },
    "PISCINAS Y SEDIMENTADOR": {
     "subs": 22,
-    "promedio": 92.5,
-    "en100": 0,
-    "sobre95": 5,
+    "promedio": 99.3,
+    "en100": 15,
+    "sobre95": 22,
     "sobre80": 22,
     "bajo80": 0
    },
@@ -353,41 +405,22 @@
    },
    "PQS": {
     "subs": 13,
-    "promedio": 93.2,
-    "en100": 0,
-    "sobre95": 8,
-    "sobre80": 12,
-    "bajo80": 1
+    "promedio": 97.6,
+    "en100": 1,
+    "sobre95": 13,
+    "sobre80": 13,
+    "bajo80": 0
    },
    "SALA GAR": {
     "subs": 8,
-    "promedio": 97.9,
-    "en100": 0,
-    "sobre95": 7,
+    "promedio": 98.4,
+    "en100": 2,
+    "sobre95": 8,
     "sobre80": 8,
     "bajo80": 0
    }
   },
-  "rezagados": [
-   {
-    "id": "5900I-001",
-    "area": "CERRO VERDE/PS2",
-    "pec": 36.7,
-    "obs": ""
-   },
-   {
-    "id": "3716E-23-009",
-    "area": "PQS",
-    "pec": 52.5,
-    "obs": ""
-   },
-   {
-    "id": "3716E-24-002",
-    "area": "LÍNEAS IMPULSIÓN",
-    "pec": 71.0,
-    "obs": ""
-   }
-  ]
+  "rezagados": []
  },
  "dt": {
   "global": {
@@ -790,8 +823,8 @@
    }
   },
   "antiguedad": {
-   "mediana": 143,
-   "max": 178,
+   "mediana": 150,
+   "max": 185,
    "tramos": {},
    "base": {
     "mediana": 115,
@@ -953,8 +986,8 @@
  },
  "semaforo": {
   "CERRO VERDE/PS2": [
-   "warn",
-   "Atención",
+   "good",
+   "Al día",
    {
     "total": 0,
     "cerrados": 0,
@@ -1021,8 +1054,8 @@
    }
   ],
   "LÍNEAS IMPULSIÓN": [
-   "warn",
-   "Atención",
+   "good",
+   "Al día",
    {
     "total": 10,
     "cerrados": 10,
@@ -1072,8 +1105,8 @@
    }
   ],
   "PQS": [
-   "warn",
-   "Atención",
+   "good",
+   "Al día",
    {
     "total": 54,
     "cerrados": 54,
@@ -1128,16 +1161,22 @@
    },
    {
     "que": "Carpetas al 100%",
-    "declarado": "126",
-    "calculado": "126",
+    "declarado": "160",
+    "calculado": "160",
+    "ok": true
+   },
+   {
+    "que": "Carpetas en revisión del cliente",
+    "declarado": "16",
+    "calculado": "16",
     "ok": true
    },
    {
     "que": "Carpetas sobre 95%",
-    "declarado": "197",
-    "calculado": "197 redondeando como el proyecto · 172 estricto, que es el que publica el panel",
+    "declarado": "218",
+    "calculado": "218",
     "ok": true,
-    "nota": "el proyecto cuenta el tramo por el porcentaje redondeado; el panel usa el valor estricto para no adelantar avance"
+    "nota": null
    },
    {
     "que": "DT abiertos (hoja DT del archivo de STATUS)",
@@ -1626,11 +1665,30 @@
    "terminadas": 126,
    "entregadas": null,
    "carpetas": 218
+  },
+  {
+   "proyecto": "TALABRE",
+   "corte": "2026-12-28",
+   "P1": {
+    "total": 444,
+    "cerrados": 444,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "P2": {
+    "total": 1433,
+    "cerrados": 1433,
+    "abiertos": 0,
+    "atrasados": 0
+   },
+   "terminadas": 160,
+   "entregadas": null,
+   "carpetas": 218
   }
  ],
  "previo": {
   "proyecto": "TALABRE",
-  "corte": "2026-12-14",
+  "corte": "2026-12-21",
   "P1": {
    "total": 444,
    "cerrados": 444,

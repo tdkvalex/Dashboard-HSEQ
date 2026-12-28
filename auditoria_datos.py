@@ -594,6 +594,13 @@ if _cc is not None:
 chk(tal["carpetas"].get("en100") is not None,
     "Talabre · publica cuántas carpetas están al 100%",
     "falta `carpetas.en100`")
+_pd = tal["carpetas"].get("porCerrarDe")
+if _pd:
+    _f = tal["carpetas"]["total"] - tal["carpetas"]["en100"]
+    chk(sum(_pd.values()) == _f, "Talabre · carpetas por cerrar = Besalco + cliente + sin responsable",
+        f"{_pd} vs {_f}")
+    chk(all(sum(v[k] for v in tal["carpetas"]["porCerrarDeArea"].values()) == n
+            for k, n in _pd.items()), "Talabre · quién tiene cada carpeta suma por área", str(_pd))
 
 # Recepción del listado de llaves: hito de subsistema que el usuario pidió
 # publicar (21-12-2026). Es opcional —si el libro deja de traer la columna el

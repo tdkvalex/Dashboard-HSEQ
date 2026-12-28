@@ -35,9 +35,9 @@
   "corte": "2026-12-28"
  },
  "tal_status": {
-  "sha256": "700108a7bd8b0433b041b4e1863fb31d0491e8753180df0afcc9c4478bc0d194",
+  "sha256": "bf9fdbba962d052fa3d530f6f5fdac1724d3baf1985d314ef261878a2e3d68b3",
   "archivo": "STATUS_PROTOCOLIZACION.xlsx",
-  "corte": "2026-12-21"
+  "corte": "2026-12-28"
  },
  "protocolos": {
   "sha256": "4ba3028b0c01bb9bdf5c648334d60a2924f8707445afe95a5a4bed9da8f2996c",

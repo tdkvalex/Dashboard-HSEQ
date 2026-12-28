@@ -191,6 +191,10 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
 - **Los P0 de Desaladora van aparte.** Se muestran con sus abiertos y atrasados, pero no entran
   al % de cierre, al estado ni a la lámina de foco. *Consultado y decidido por el usuario
   (28-12-2026): no volver a preguntarlo.*
+- **Talabre: quién tiene cada carpeta que falta** sale de «Responsable Revisión» del libro
+  (`carpetas.porCerrarDe` y `porCerrarDeArea`): en revisión del cliente o en manos de Besalco.
+  Ojo: el libro trae además una columna «RESPONSABLE» que viene vacía; no es esa. La cifra del
+  cliente se contrasta con «Carpetas en Rev. Codelco» de la hoja Resumen. *(28-12-2026)*
 - **El estado se puntúa sobre el PEOR de P1 y P2**, por área y por proyecto, en el panel, la PPT y la
   portada. *Pedido por el usuario (21-12-2026).*
 - **Una disciplina sin homologar se publica como «Otras»**, no se descarta: si no, el desglose suma

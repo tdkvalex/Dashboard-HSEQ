@@ -1252,5 +1252,24 @@
 "terminadas": 73,
 "entregadas": 86,
 "carpetas": 95
+},
+{
+"proyecto": "TALABRE",
+"corte": "2026-12-28",
+"P1": {
+"total": 444,
+"cerrados": 444,
+"abiertos": 0,
+"atrasados": 0
+},
+"P2": {
+"total": 1433,
+"cerrados": 1433,
+"abiertos": 0,
+"atrasados": 0
+},
+"terminadas": 160,
+"entregadas": null,
+"carpetas": 218
 }
 ]
