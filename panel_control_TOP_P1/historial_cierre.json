@@ -1214,5 +1214,24 @@
 "terminadas": 126,
 "entregadas": null,
 "carpetas": 218
+},
+{
+"proyecto": "DESALADORA",
+"corte": "2026-12-28",
+"P1": {
+"total": 1977,
+"cerrados": 1697,
+"abiertos": 280,
+"atrasados": 117
+},
+"P2": {
+"total": 1343,
+"cerrados": 1128,
+"abiertos": 215,
+"atrasados": 90
+},
+"terminadas": 73,
+"entregadas": 86,
+"carpetas": 95
 }
 ]

@@ -63,7 +63,7 @@ import sys
 import unicodedata
 import warnings
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import historial_cierre
@@ -604,6 +604,9 @@ def leer_punch(ruta, hoy):
             "atrasado": atrasado,
             "sinFecha": estado == "Abierto" and freq is None,
             "diasAtraso": dias,
+            # Todavía en plazo, pero vence antes del próximo corte semanal.
+            "porVencer": bool(estado == "Abierto" and not atrasado and freq
+                              and freq < hoy + timedelta(days=7)),
             "resp": texto("resp"),
             "freq": freq.strftime("%Y-%m-%d") if freq else None,
         })
@@ -676,6 +679,7 @@ def resumir(items):
         "atrasados": len(atr),
         "enPlazo": len(ab) - len(atr) - sum(1 for i in ab if i["sinFecha"]),
         "sinFecha": sum(1 for i in ab if i["sinFecha"]),
+        "porVencer": sum(1 for i in ab if i["porVencer"]),
     }
 
 

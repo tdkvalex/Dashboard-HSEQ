@@ -282,6 +282,8 @@ def leer(ruta, respaldo=None):
             "vencido": bool(grupo == "abierto" and vence and vence < corte),
             "dias": ((corte - vence).days
                      if grupo == "abierto" and vence and vence < corte else 0),
+            "porVencer": bool(grupo == "abierto" and vence and corte <= vence
+                              and (vence - corte).days < 7),
             "caminata": (g("caminata") or "").strip(),
         })
 
@@ -306,6 +308,9 @@ def resumir(filas):
                                  and d["estado"] in DT_ESPERANDO_CLIENTE),
         "enPlazoPorTrabajar": sum(1 for d in filas if d["grupo"] == "abierto" and not d["vencido"]
                                   and d["estado"] not in DT_ESPERANDO_CLIENTE),
+        # En plazo y por trabajar, pero vencen antes del próximo corte semanal.
+        "porVencer": sum(1 for d in filas if d["porVencer"]
+                         and d["estado"] not in DT_ESPERANDO_CLIENTE),
     }
 
 

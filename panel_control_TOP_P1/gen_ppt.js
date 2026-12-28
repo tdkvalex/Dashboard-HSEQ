@@ -150,6 +150,9 @@ const mov = (q, k) => {
   const a = k === "g" ? suma(q.prev.P1, q.prev.P2) : hom(q.prev[k]), b = k === "g" ? q.g : q.P[k];
   return { lev: b.total - a.total, cer: b.cerrados - a.cerrados, ab: b.abiertos - a.abiertos, atr: b.atrasados - a.atrasados, antes: a.abiertos };
 };
+/** ¿El proyecto trae corte de ESTA semana? Los archivos llegan de a uno: sumar el
+ *  movimiento del que todavía conserva el corte anterior lo informaba dos veces. */
+const alDia = (q) => q.serie.length > 0 && lunes(q.serie[q.serie.length - 1].corte) === lunes(iso(CORTE));
 const desde = (q) => (q.prev ? `vs. ${ddmm(q.prev.corte)}` : "");
 /** Variación escrita, con el color de si es buena o mala. */
 const delta = (d, q, unidad, subirEsBueno) => d === null || d === undefined ? null : {
@@ -165,8 +168,13 @@ function lecturaDetalles(q) {
     `${nf(q.P.P1.total)} P1 y ${nf(q.P.P2.total)} P2 levantados, ninguno abierto.` +
     (["P3", "P4"].some((k) => q.P[k] && q.P[k].abiertos) ? ` Quedan ${lista(["P3", "P4"].filter((k) => q.P[k] && q.P[k].abiertos).map((k) => `${nf(q.P[k].abiertos)} ${k}`))}, fuera de gestión hasta que el cliente formalice su ejecución.` : "")];
   if (!m) return [`P1 va en ${pct(q.P.P1.cerrados, q.P.P1.total)} de cierre y P2 en ${pct(q.P.P2.cerrados, q.P.P2.total)}.`, `Quedan abiertos ${ab}.`];
+  // Siete cierres sobre 502 abiertos no son «se está cerrando trabajo»: bajo el
+  // 5% del pendiente, lo que hay que decir es que la semana casi no se movió.
+  const poco = Math.max(m.cer, 0) + Math.max(m.lev, 0) < m.antes * 0.05, dA = m.atr;
+  const atr = dA ? ` Los atrasados ${dA > 0 ? "suben" : "bajan"} de ${nf(q.g.atrasados - dA)} a ${nf(q.g.atrasados)}.` : "";
   const semana = `En la semana se cerraron ${nf(Math.max(m.cer, 0))} y se levantaron ${nf(Math.max(m.lev, 0))}`;
   return lectura([
+    { cuando: poco && (m.cer > 0 || m.lev > 0), h: "La semana casi no se movió.", d: `${semana}: los P1+P2 abiertos ${m.ab ? `pasan de ${nf(m.antes)} a ${nf(q.g.abiertos)}` : `siguen en ${nf(q.g.abiertos)}`} (${ab}).${atr}` },
     { cuando: m.ab > 0 && m.cer > 0, h: "Se cerró trabajo, pero entró más del que se cerró.", d: `${semana}: los P1+P2 abiertos suben de ${nf(m.antes)} a ${nf(q.g.abiertos)} (${ab}).` },
     { cuando: m.ab > 0, h: "El pendiente crece y no hubo cierres.", d: `Los P1+P2 abiertos suben de ${nf(m.antes)} a ${nf(q.g.abiertos)} (${ab}).` },
     { cuando: m.ab < 0 && m.cer > 0, h: "El pendiente baja porque se está cerrando trabajo.", d: `${semana}: los P1+P2 abiertos bajan de ${nf(m.antes)} a ${nf(q.g.abiertos)} (${ab}).` },
@@ -273,12 +281,12 @@ if (PROY.length > 1) {
   const sem = [...new Set(HIST.map((h) => lunes(h.corte)))].filter((d) => d <= lunes(iso(CORTE))).sort();
   if (sem.length > 2) {
     s = p.addSlide(); B.lienzo(s, false);
-    const m = PROY.map((q) => [q, mov(q, "P1"), mov(q, "P2")]);
+    const m = PROY.map((q) => alDia(q) ? [q, mov(q, "P1"), mov(q, "P2")] : [q, null, null]), falta = PROY.filter((q) => !alDia(q)).map((q) => q.nombre);
     const dAb = m.reduce((a, [, x, w]) => a + (x ? x.ab : 0) + (w ? w.ab : 0), 0);
     const y2 = B.cabeza(s, "Consolidado · Evolución",
       `P1+P2 abiertos: ${dAb < 0 ? `bajan ${nf(-dAb)}` : dAb > 0 ? `suben ${nf(dAb)}` : "sin cambio"} en la semana`,
-      m.map(([q, a, b]) => { const v = (a ? a.ab : 0) + (b ? b.ab : 0); return `${q.nombre} ${v > 0 ? `sube ${nf(v)}` : v < 0 ? `baja ${nf(-v)}` : "no se mueve"}`; }).join(" · ") +
-      `. La curva cubre ${sem.length} cortes, desde el ${ddmm(sem[0])}.`);
+      m.filter(([q]) => alDia(q)).map(([q, a, b]) => { const v = (a ? a.ab : 0) + (b ? b.ab : 0); return `${q.nombre} ${v > 0 ? `sube ${nf(v)}` : v < 0 ? `baja ${nf(-v)}` : "no se mueve"}`; }).join(" · ") +
+      (falta.length ? `. ${lista(falta)} todavía sin corte nuevo` : "") + `. La curva cubre ${sem.length} cortes, desde el ${ddmm(sem[0])}.`);
     // Un proyecto sin corte esa semana conserva su último valor.
     const val = (q, k) => { let u = null; return sem.map((d) => { const h = q.serie.filter((v) => lunes(v.corte) === d).pop(); if (h && h[k]) u = h[k].abiertos; return u; }); };
     ["P1", "P2"].forEach((k, i) => s.addChart(p.ChartType.line, PROY.map((q) => ({ name: q.nombre, labels: sem.map((d) => ddmm(d).replace("-", "/")), values: val(q, k) })), {
@@ -291,9 +299,9 @@ if (PROY.length > 1) {
     const d = (v) => ({ txt: v === 0 ? "=" : signo(v), color: v === 0 ? C.ink2 : v < 0 ? C.goodD : C.crit, bold: v !== 0 });
     const fila = (n, a, b) => [{ txt: n, bold: true }, ...[a, b].flatMap((w) => w ? [nf(Math.max(w.lev, 0)), nf(Math.max(w.cer, 0)), d(w.ab), d(w.atr)] : ["—", "—", "—", "—"])];
     const tt = (j) => m.reduce((o, r) => { if (r[j]) for (const c of ["lev", "cer", "ab", "atr"]) o[c] += r[j][c]; return o; }, { lev: 0, cer: 0, ab: 0, atr: 0 });
-    const ft = fila(`Los ${PROY.length} proyectos`, tt(1), tt(2)); ft.total = true;
+    const ft = fila(falta.length ? "Suma de los informados" : `Los ${PROY.length} proyectos`, tt(1), tt(2)); ft.total = true;
     B.tabla(s, [{ t: "MOVIMIENTO DE LA SEMANA", w: 2.5, al: "left" }, ...["P1", "P2"].flatMap((k) => [{ t: `${k} LEVANTADOS`, w: 1.2 }, { t: `${k} CERRADOS`, w: 1.2 }, { t: `${k} ABIERTOS`, w: 1.2 }, { t: `${k} ATRASADOS`, w: 1.2 }])],
-      m.map(([q, a, b]) => fila(`${q.nombre} · ${desde(q)}`, a, b)).concat([ft]), y2 + 2.88, { rh: 0.38, pt: 12, y1: 6.86 });
+      m.map(([q, a, b]) => fila(`${q.nombre} · ${alDia(q) ? desde(q) : "sin corte nuevo"}`, a, b)).concat([ft]), y2 + 2.88, { rh: 0.38, pt: 12, y1: 6.86 });
     B.footer(s, false, CAP3, "consolidado");
   }
 }
@@ -472,6 +480,7 @@ PROY.forEach((q) => {
     const v = q.P[k], a = (q.ant || {})[k], plazo = enPlazo(v);
     it.push({ n: v.atrasados, orden: 1 + i, color: k === "P1" ? C.critL : C.warnL, t: `${k} atrasados por recuperar`,
       d: `${pct(v.atrasados, v.abiertos)} de los ${nf(v.abiertos)} ${k} abiertos ya venció su fecha` + (a && a.max ? `; la mitad lleva ${nf(a.mediana)} días o más.` : ".") +
+        (v.porVencer ? ` Otros ${nf(v.porVencer)} vencen en los próximos 7 días.` : "") +
         (v.vencidosEnCliente ? ` ${nf(v.vencidosEnCliente)} ya ${v.vencidosEnCliente === 1 ? "está hecho y espera" : "están hechos y esperan"} al cliente.` : ""),
       donde: `${pa(k, "atrasados")}\n${top(q.disc[k], "atrasados")}` });
     it.push({ n: plazo, orden: 6 + i, color: C.blueL, t: `${k} en plazo por cerrar antes de que venzan`,

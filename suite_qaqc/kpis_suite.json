@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-28 13:03",
+ "generado": "2026-12-28 14:03",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -37,23 +37,24 @@
     },
     "p1": {
      "total": 1977,
-     "cerrados": 1694,
-     "abiertos": 283,
-     "atrasados": 120
+     "cerrados": 1697,
+     "abiertos": 280,
+     "atrasados": 117
     },
     "p2": {
      "total": 1343,
-     "cerrados": 1124,
-     "abiertos": 219,
-     "atrasados": 80
+     "cerrados": 1128,
+     "abiertos": 215,
+     "atrasados": 90
     },
     "det": {
      "total": 3598,
-     "cerrados": 2927,
-     "abiertos": 671,
-     "atrasados": 274,
-     "enPlazo": 397,
-     "sinFecha": 0
+     "cerrados": 2939,
+     "abiertos": 659,
+     "atrasados": 299,
+     "enPlazo": 360,
+     "sinFecha": 0,
+     "porVencer": 119
     },
     "carpeta": {
      "tipo": "estado",
@@ -61,13 +62,13 @@
      "total": 95,
      "completas": 73
     },
-    "cierrePct": 85.7,
-    "p2Pct": 83.7,
+    "cierrePct": 85.8,
+    "p2Pct": 84,
     "gestion": {
      "total": 3320,
-     "cerrados": 2818,
-     "abiertos": 502,
-     "atrasados": 200
+     "cerrados": 2825,
+     "abiertos": 495,
+     "atrasados": 207
     },
     "sem": [
      "warn",
@@ -322,19 +323,19 @@
    "caminatas": 443,
    "caminatasAplica": 449,
    "detalles": 10365,
-   "cerrados": 9142,
-   "abiertos": 1223,
+   "cerrados": 9154,
+   "abiertos": 1211,
    "tramite": 0,
-   "atrasados": 324,
+   "atrasados": 349,
    "p1Total": 4838,
-   "p1Cerrados": 4555,
+   "p1Cerrados": 4558,
    "p1Tramite": 0,
-   "p1Atrasados": 120,
-   "p1Abiertos": 283,
+   "p1Atrasados": 117,
+   "p1Abiertos": 280,
    "p2Total": 4629,
-   "p2Cerrados": 4322,
-   "p2Abiertos": 307,
-   "p2Atrasados": 95
+   "p2Cerrados": 4326,
+   "p2Abiertos": 303,
+   "p2Atrasados": 105
   },
   "noConformidades": {
    "activo": true,
