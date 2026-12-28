@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-28 14:47",
+ "generado": "2026-12-28 14:50",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -8,20 +8,20 @@
    "cliente": "ANTOFAGASTA MINERALS",
    "protocolos": {
     "kpi": 0.1,
-    "universo": 19662,
+    "universo": 19620,
     "enFalta": 14,
-    "avance": 16658,
-    "remanente": 2990,
-    "base": 16672,
+    "avance": 16909,
+    "remanente": 2697,
+    "base": 16923,
     "estados": {
-     "S": 2990,
-     "C": 15848,
+     "S": 2697,
+     "C": 16086,
      "P": 0,
      "AP": 14,
-     "AE": 810,
+     "AE": 823,
      "rv": 0
     },
-    "actualizado": "21-dic-2026",
+    "actualizado": "28-dic-2026",
     "sem": [
      "good",
      "Aceptable"
@@ -110,24 +110,24 @@
    "nombre": "Talabre",
    "cliente": "CODELCO",
    "protocolos": {
-    "kpi": 1.1,
-    "universo": 14596,
-    "enFalta": 157,
-    "avance": 14397,
-    "remanente": 31,
-    "base": 14554,
+    "kpi": 0,
+    "universo": 14595,
+    "enFalta": 0,
+    "avance": 14595,
+    "remanente": 0,
+    "base": 14595,
     "estados": {
-     "S": 31,
-     "C": 14395,
-     "P": 3,
-     "AP": 154,
-     "AE": 2,
-     "rv": 11
+     "S": 0,
+     "C": 14595,
+     "P": 0,
+     "AP": 0,
+     "AE": 0,
+     "rv": 0
     },
-    "actualizado": "21-dic-2026",
+    "actualizado": "28-dic-2026",
     "sem": [
      "good",
-     "Aceptable"
+     "Cumple"
     ]
    },
    "qaqc": "TAL",
@@ -214,20 +214,20 @@
    "cliente": "MASA",
    "protocolos": {
     "kpi": 0,
-    "universo": 30472,
-    "enFalta": 4,
-    "avance": 29831,
-    "remanente": 637,
-    "base": 29835,
+    "universo": 30501,
+    "enFalta": 3,
+    "avance": 29941,
+    "remanente": 557,
+    "base": 29944,
     "estados": {
-     "S": 637,
-     "C": 28878,
-     "P": 1,
+     "S": 557,
+     "C": 29138,
+     "P": 0,
      "AP": 3,
-     "AE": 953,
+     "AE": 803,
      "rv": 0
     },
-    "actualizado": "21-dic-2026",
+    "actualizado": "28-dic-2026",
     "sem": [
      "good",
      "Cumple"
@@ -314,14 +314,14 @@
   "protocolos": {
    "activo": true,
    "proyectos": 3,
-   "universo": 64730,
-   "enFalta": 175,
-   "avance": 60886,
-   "remanente": 3658,
-   "rv": 11,
-   "base": 61061,
-   "actualizado": "21-dic-2026",
-   "kpi": 0.3
+   "universo": 64716,
+   "enFalta": 17,
+   "avance": 61445,
+   "remanente": 3254,
+   "rv": 0,
+   "base": 61462,
+   "actualizado": "28-dic-2026",
+   "kpi": 0
   },
   "cierre": {
    "activo": true,

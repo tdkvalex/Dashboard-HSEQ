@@ -232,14 +232,18 @@ y = B.tarjetas(s, [
   { t: "En ejecución (AE)", p: nf(TOT.AE), v: `${pct(TOT.AE, TOT.universo)} del universo`, color: C.blue, d: "Protocolo en proceso con la actividad en curso" },
   { t: "Por ejecutar (S)", p: nf(TOT.S), v: `${pct(TOT.S, TOT.universo)} del universo`, color: C.neutral, d: "Aplica, pero todavía no se exige: no entra al KPI" },
 ]);
-const cumple = PROY.filter((x) => x.kpi === 0), conResto = cumple.filter((x) => x.enFalta > 0);
+// Cerrado del todo es más que «sin nada en falta»: tampoco queda nada en
+// ejecución, en revisión ni por ejecutar.
+const listo = (x) => x.universo > 0 && x.C === x.universo;
+const cumple = PROY.filter((x) => x.kpi === 0), conResto = cumple.filter((x) => x.enFalta > 0), listos = PROY.filter(listo);
 B.lecturas(s, "Lectura del corte", [
   dC !== null ? [`El pendiente corporativo ${mueve(dC)} en la semana.`, `Queda en ${pc(val(ULT, "CORP"))}; hace ${HIST.length > 4 ? "cuatro cortes" : "unos cortes"} era ${pc(val(MES4, "CORP"))}. ` + PIDS.map((id, i) => `${PROY[i].nombre} ${mueve(dKpi(id))}`).join(" · ") + "."]
     : [`El KPI corporativo es ${pc(TOT.kpi)}.`, est[1] + "."],
+  listos.length ? [`${lista(listos.map((x) => x.nombre))} ${listos.length > 1 ? "tienen" : "tiene"} todos sus protocolos cerrados.`, listos.map((x) => `${nf(x.C)} de ${nf(x.universo)}${listos.length > 1 ? ` en ${x.nombre}` : ""}`).join(" · ") + ": no queda nada en falta, en ejecución ni por ejecutar."] : null,
   TOT.enFalta ? [`${mayor.nombre} concentra ${pct(mayor.enFalta, TOT.enFalta)} de lo que falta.`, `${nf(mayor.enFalta)} de ${nf(TOT.enFalta)} protocolos. ` + (() => { const d = mayor.disc.filter((q) => q.enFalta).sort((a, b) => b.enFalta - a.enFalta).slice(0, 3); return `Sus mayores pendientes: ${d.map((q) => `${q.nombre} ${nf(q.enFalta)}`).join(" · ")}.`; })()]
     : ["Ningún protocolo exigible está en falta.", ""],
   conResto.length ? [`${lista(conResto.map((x) => x.nombre))} ${conResto.length > 1 ? "cumplen" : "cumple"} por redondeo.`, conResto.map((x) => `${x.nombre} tiene ${plural(x.enFalta, "protocolo", "protocolos")} en falta sobre ${nf(x.base)}`).join(" · ") + ": el KPI da 0%, pero no está en cero."]
-    : cumple.length ? [`${lista(cumple.map((x) => x.nombre))} ${cumple.length > 1 ? "están" : "está"} en cero pendientes.`, ""] : null,
+    : cumple.length > listos.length ? [`${lista(cumple.map((x) => x.nombre))} ${cumple.length > 1 ? "están" : "está"} en cero pendientes.`, ""] : null,
   TOT.S ? [`Quedan ${nf(TOT.S)} protocolos por ejecutar.`, `${PROY.filter((x) => x.S).sort((a, b) => b.S - a.S).map((x) => `${x.nombre} ${nf(x.S)}`).join(" · ")}. Cuando se ejecuten entrarán al KPI.`] : null,
 ].filter(Boolean), y + 0.2, 6.88);
 B.footer(s, false, CAP, "consolidado");
@@ -307,14 +311,14 @@ PROY.forEach((x, n) => {
   const e = SEM(x.kpi), ds = x.disc.slice().sort((a, b) => b.universo - a.universo), fal = ds.filter((d) => d.enFalta).sort((a, b) => b.enFalta - a.enFalta);
   s = p.addSlide();
   B.portada(s, `PROYECTO ${String(n + 1).padStart(2, "0")} · ${x.id}`, x.nombre, `${x.cliente || "Control de protocolos"} · Control de protocolos`,
-    `Universo de ${nf(x.universo)} protocolos en ${plural(ds.length, "disciplina", "disciplinas")}.\n` + (x.enFalta ? `${nf(x.enFalta)} en falta de ${nf(x.base)} exigibles; ${nf(x.S)} todavía por ejecutar.` : `Ninguno en falta; ${nf(x.S)} todavía por ejecutar.`),
+    `Universo de ${nf(x.universo)} protocolos en ${plural(ds.length, "disciplina", "disciplinas")}.\n` + (listo(x) ? "Todos cerrados: no queda nada en falta ni por ejecutar." : x.enFalta ? `${nf(x.enFalta)} en falta de ${nf(x.base)} exigibles; ${nf(x.S)} todavía por ejecutar.` : `Ninguno en falta; ${nf(x.S)} todavía por ejecutar.`),
     [[pc(x.kpi), `KPI pendiente · ${e[1]}`], [nf(x.enFalta), "En falta · (P) + (AP)"], [nf(x.C), `Cerrados · ${pct(x.C, x.universo)} del universo`], [nf(x.S), "Por ejecutar · (S)"]], x.corte ? `Corte: ${x.corte}` : "");
 
   // Réplica de la banda del tablero anterior —matriz ESTATUS × DISCIPLINA, dona
   // de avance y una pastilla con su dona por disciplina—: es el corte que la
   // gente ya sabe leer.
   s = p.addSlide(); B.lienzo(s, false);
-  y = B.cabeza(s, `${x.nombre} · ${x.cliente} · Indicadores`, !fal.length ? "Sin protocolos en falta" : fal.length === 1 ? (x.enFalta === 1 ? `El único en falta es de ${fal[0].nombre}` : `Los ${nf(x.enFalta)} en falta son de ${fal[0].nombre}`) : `${fal[0].nombre} es lo que más falta: ${nf(fal[0].enFalta)} de ${nf(x.enFalta)}`,
+  y = B.cabeza(s, `${x.nombre} · ${x.cliente} · Indicadores`, listo(x) ? `Los ${nf(x.universo)} protocolos están cerrados` : !fal.length ? "Sin protocolos en falta" : fal.length === 1 ? (x.enFalta === 1 ? `El único en falta es de ${fal[0].nombre}` : `Los ${nf(x.enFalta)} en falta son de ${fal[0].nombre}`) : `${fal[0].nombre} es lo que más falta: ${nf(fal[0].enFalta)} de ${nf(x.enFalta)}`,
     fal.length > 1 ? `En falta por disciplina: ${fal.slice(0, 6).map((d) => `${d.nombre} ${nf(d.enFalta)}`).join(" · ")}.` : FORMULA);
   const FIL = [["(AE) Abierto en ejecución", "AE"], ["(AP) Abierto pendiente", "AP"], ["(C) Cerrado", "C"], ["(P) Pendiente", "P"], ["(S) Sí aplica", "S"]].concat(x.rv ? [["(RV) En revisión", "rv"]] : []);
   const fm = FIL.map(([t, k]) => [{ txt: t, size: 10.5 }, ...ds.map((d) => ({ txt: nf(d[k]), color: (k === "AP" || k === "P") && d[k] ? C.crit : d[k] ? C.ink : C.steel, bold: (k === "AP" || k === "P") && !!d[k] })), { txt: nf(x[k]), bold: true }]);

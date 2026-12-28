@@ -453,7 +453,7 @@ document.querySelectorAll('.mtab').forEach(b =>
     // Cada párrafo se escribe solo si el dato lo sostiene: con cero atrasados no
     // hay ruta crítica que nombrar.
     if (conProt.length && conCie.length && M.protocolos.kpi <= 3 && (C.atrasados || faltan))
-      h += `<p><b>Lo que falta ya no es documentación.</b> Protocolos está en ${pc(M.protocolos.kpi)} de pendiente;
+      h += `<p><b>Los protocolos ya no son el freno.</b> Protocolos está en ${pc(M.protocolos.kpi)} de pendiente;
         en Cierre QAQC quedan <b>${pl(C.atrasados, 'detalle P1 o P2 atrasado', 'detalles P1 y P2 atrasados')}</b>
         y <b>${pl(faltan, 'carpeta', 'carpetas')} por cerrar</b> de ${nf(K.carpetas)}.</p>`;
     if (conAtr.length) { const w = conAtr[0], g = w.cierre.gestion;
