@@ -153,7 +153,8 @@
      de cabeza para saber qué queda. *Pedido del usuario (21-12-2026).* */
   .falta { font-size:10px; font-weight:400; color:var(--t3); white-space:nowrap; }
   .falta.cli2 { color:var(--teal); font-weight:700; }
-  .falta.bsmt2 { color:var(--amber); font-weight:700; }
+  #tiene .g { font-size:15px; } #tiene .fte { font-weight:700; }
+  .cli3 { color:var(--teal); } .bsmt3 { color:var(--amber); } .atr3 { color:var(--red); font-weight:700; } .cero3 { color:var(--t3); font-weight:400; }
   .falta.atr { color:var(--red); font-weight:700; }
   .chip { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
     padding:2px 8px; border-radius:4px; white-space:nowrap; }
@@ -249,6 +250,12 @@
       <h2>Estado por proyecto y módulo</h2>
       <p class="sub" id="subMatriz"></p>
       <div class="inner"><table id="matriz"></table></div>
+    </section>
+
+    <section class="blk">
+      <h2>P1 y P2 abiertos: quién los tiene</h2>
+      <p class="sub">En revisión del cliente están los ya ejecutados y enviados. Lo que está en poder de BSMT se separa en lo que sigue en plazo, lo atrasado y lo que no tiene fecha comprometida. El reparto por área está dentro del módulo Cierre QAQC.</p>
+      <div class="inner"><table id="tiene"></table></div>
     </section>
 
     <!-- El detalle va antes de la lectura: primero las cifras, después lo que
@@ -513,13 +520,14 @@ document.querySelectorAll('.mtab').forEach(b =>
     let r = `<tr>
       <th class="grp g-none" colspan="2"></th>
       <th class="grp g-prot sep" colspan="3">Protocolos<span>Registros constructivos · menos es mejor</span></th>
-      <th class="grp g-cier sep" colspan="6">Cierre QAQC<span>Carpetas · caminatas · detalles · más es mejor</span></th>
+      <th class="grp g-cier sep" colspan="2">Cierre QAQC · Caminatas y CRP<span>más es mejor</span></th>
+      <th class="grp g-cier sep" colspan="4">Cierre QAQC · DT P1 y P2<span>cierre: más es mejor</span></th>
       <th class="grp g-nc sep" colspan="3">No Conformidades<span>Hallazgos y su corrección · más es mejor</span></th></tr>`;
     r += `<tr><th>Proyecto</th><th class="num">Subsistemas</th>
       <th class="num sep">Protocolos<br>en universo</th><th class="num">Protocolos<br>en falta</th>
       <th class="num">%<br>pendiente</th>
       <th class="num sep">Caminata<br>vigente</th><th class="num">Carpetas<br>terminadas</th>
-      <th class="num">P1<br>cierre</th><th class="num">P1<br>abiertos</th>
+      <th class="num sep">P1<br>cierre</th><th class="num">P1<br>abiertos</th>
       <th class="num">P2<br>cierre</th><th class="num">P2<br>abiertos</th>
       <th class="num sep">Hallazgos<br>levantados</th><th class="num">Hallazgos<br>abiertos</th>
       <th class="num">% hallazgos<br>cerrados</th></tr>`;
@@ -538,9 +546,9 @@ document.querySelectorAll('.mtab').forEach(b =>
       : `carpetas APROBADAS por el cliente, de ${nf(b.carpeta.entregadas)} entregadas`);
     // P1 y P2 con el mismo peso: cierre con su fracción; abiertos, con quién los tiene.
     const sub = (t, rojo) => `<div class="${rojo ? 'falta atr' : 'falta'}">${t}</div>`;
-    const dosPrio = (v, neg) => { const n = (x) => neg ? `<b>${x}</b>` : x;
-      return `<td class="num">${n(pc(v.total ? raz(v.cerrados, v.total) : 100))}${sub(`${nf(v.cerrados)}/${nf(v.total)}`)}</td>
-        <td class="num">${n(nf(v.abiertos))}${v.enCliente ? `<div class="falta cli2">${nf(v.enCliente)} en revisión</div>` : ''}${v.abiertos ? `<div class="falta bsmt2">${nf(v.abiertos - v.enCliente)} en BSMT</div>` : ''}</td>`; };
+    const dosPrio = (v, neg, sep) => { const n = (x) => neg ? `<b>${x}</b>` : x;
+      return `<td class="num${sep ? ' sep' : ''}">${n(pc(v.total ? raz(v.cerrados, v.total) : 100))}${sub(`${nf(v.cerrados)}/${nf(v.total)}`)}</td>
+        <td class="num">${n(nf(v.abiertos))}</td>`; };
     const cam = (r, a, neg) => `<td class="num sep">${neg ? '<b>' : ''}${pc(raz(r, a))}${neg ? '</b>' : ''}${sub(`${nf(r)}/${nf(a)}`)}</td>`;
     for (const p of P) {
       const a = p.protocolos, b = p.cierre, c = p.noConformidades;
@@ -554,7 +562,7 @@ document.querySelectorAll('.mtab').forEach(b =>
           b && b.carpeta && b.carpeta.completas !== undefined
             ? `${nf(b.carpeta.completas)}/${nf(b.carpeta.total)}`
               + `<div class="falta">faltan ${nf(b.carpeta.total - b.carpeta.completas)}</div>` : '—'}</td>
-        ${b ? dosPrio(b.p1) + dosPrio(b.p2) : '<td class="num">—</td>'.repeat(4)}
+        ${b ? dosPrio(b.p1, false, true) + dosPrio(b.p2) : '<td class="num">—</td>'.repeat(4)}
         <td class="num sep">${c ? nf(c.total) : '—'}</td>
         <td class="num">${c ? nf(c.abiertas) : '—'}</td>
         <td class="num">${c ? pc(c.pctCierre) : '—'}</td></tr>`;
@@ -567,12 +575,26 @@ document.querySelectorAll('.mtab').forEach(b =>
       <td class="num pctq" title="${nf(M.protocolos.enFalta)} en falta de ${nf(M.protocolos.base)} que puntúan — el universo incluye ${nf(M.protocolos.remanente)} de remanente, que queda fuera del KPI"><b>${pc(M.protocolos.kpi)}</b></td>
       ${cam(K.caminatas, K.caminatasAplica, true)}
       <td class="num"><b>${nf(K.carpetasCompletas)}/${nf(K.carpetas)}</b><div class="falta">faltan ${nf(K.carpetas - K.carpetasCompletas)}</div></td>
-      ${dosPrio({ total:K.p1Total, cerrados:K.p1Cerrados, abiertos:K.p1Abiertos, atrasados:K.p1Atrasados, enCliente:K.p1EnCliente }, true)}
+      ${dosPrio({ total:K.p1Total, cerrados:K.p1Cerrados, abiertos:K.p1Abiertos, atrasados:K.p1Atrasados, enCliente:K.p1EnCliente }, true, true)}
       ${dosPrio({ total:K.p2Total, cerrados:K.p2Cerrados, abiertos:K.p2Abiertos, atrasados:K.p2Atrasados, enCliente:K.p2EnCliente }, true)}
       <td class="num sep"><b>${M.noConformidades.activo ? nf(M.noConformidades.total) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? nf(M.noConformidades.abiertas) : '—'}</b></td>
       <td class="num"><b>${M.noConformidades.activo ? pc(M.noConformidades.pctCierre) : '—'}</b></td></tr>`;
     $('detalle').innerHTML = r;
+  })();
+
+  /* P1 y P2 abiertos: quién los tiene. Va en su propia tabla: metido en las celdas
+     del detalle eran tres cifras apretadas una sobre otra. */
+  (function(){
+    const conC = P.filter(p => p.cierre), CS = ['abiertos', 'enCliente', 'bsmtEnPlazo', 'bsmtAtrasados', 'bsmtSinFecha'];
+    if (!conC.length) return;
+    const col = { enCliente:'cli3', bsmtEnPlazo:'bsmt3', bsmtAtrasados:'atr3' };
+    const celdas = (v, neg) => CS.map((c, i) => `<td class="num${i ? '' : ' sep'}"><span class="g ${v[c] ? col[c] || '' : 'cero3'}${i && !neg ? '' : ' fte'}">${nf(v[c] || 0)}</span></td>`).join('');
+    const sum = (k) => Object.fromEntries(CS.map(c => [c, conC.reduce((a, p) => a + (p.cierre[k][c] || 0), 0)]));
+    $('tiene').innerHTML = `<tr><th class="grp g-none"></th>${['P1', 'P2'].map((k, i) => `<th class="grp ${i ? 'g-nc' : 'g-cier'} sep" colspan="5" style="font-size:12px">${k} abiertos</th>`).join('')}</tr>
+      <tr><th>Proyecto</th>${'<th class="num sep">Total</th><th class="num">En revisión<br>del cliente</th><th class="num">BSMT<br>en plazo</th><th class="num">BSMT<br>atrasados</th><th class="num">BSMT<br>sin fecha</th>'.repeat(2)}</tr>`
+      + conC.map(p => `<tr><td><div class="pj">${p.codigo ? p.codigo + " · " + p.nombre : p.nombre}</div><div class="cli">${p.cliente}</div></td>${celdas(p.cierre.p1)}${celdas(p.cierre.p2)}</tr>`).join('')
+      + `<tr><td><b>Consolidado</b><div class="cli">los ${conC.length} proyectos</div></td>${celdas(sum('p1'), true)}${celdas(sum('p2'), true)}</tr>`;
   })();
 
   $('notas').innerHTML =

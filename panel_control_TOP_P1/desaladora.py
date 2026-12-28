@@ -730,6 +730,7 @@ def resumir(items):
         "esperandoCliente": len(rev),
         "porEjecutar": len(ab) - len(rev),
         "vencidosEnCliente": sum(1 for i in rev if i["atrasado"]),
+        "sinFechaPorEjecutar": sum(1 for i in ab if i["sinFecha"] and not i.get("enRevision")),
     }
 
 

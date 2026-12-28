@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-28 15:08",
+ "generado": "2026-12-28 15:17",
  "proyectos": [
   {
    "id": "DESALADORA",
@@ -40,14 +40,20 @@
      "cerrados": 1692,
      "abiertos": 277,
      "atrasados": 0,
-     "enCliente": 0
+     "enCliente": 0,
+     "bsmtAtrasados": 0,
+     "bsmtSinFecha": 0,
+     "bsmtEnPlazo": 277
     },
     "p2": {
      "total": 1436,
      "cerrados": 1145,
      "abiertos": 291,
      "atrasados": 12,
-     "enCliente": 0
+     "enCliente": 0,
+     "bsmtAtrasados": 12,
+     "bsmtSinFecha": 0,
+     "bsmtEnPlazo": 279
     },
     "det": {
      "total": 3704,
@@ -59,7 +65,8 @@
      "porVencer": 120,
      "esperandoCliente": 0,
      "porEjecutar": 752,
-     "vencidosEnCliente": 0
+     "vencidosEnCliente": 0,
+     "sinFechaPorEjecutar": 0
     },
     "movimiento": {
      "desde": "2026-12-21",
@@ -175,14 +182,20 @@
      "cerrados": 444,
      "abiertos": 0,
      "atrasados": 0,
-     "enCliente": 0
+     "enCliente": 0,
+     "bsmtAtrasados": 0,
+     "bsmtSinFecha": 0,
+     "bsmtEnPlazo": 0
     },
     "p2": {
      "total": 1433,
      "cerrados": 1433,
      "abiertos": 0,
      "atrasados": 0,
-     "enCliente": 0
+     "enCliente": 0,
+     "bsmtAtrasados": 0,
+     "bsmtSinFecha": 0,
+     "bsmtEnPlazo": 0
     },
     "det": {
      "total": 2181,
@@ -279,14 +292,20 @@
      "abiertos": 46,
      "tramite": 0,
      "atrasados": 0,
-     "enCliente": 30
+     "enCliente": 30,
+     "bsmtAtrasados": 0,
+     "bsmtSinFecha": 16,
+     "bsmtEnPlazo": 0
     },
     "p2": {
      "total": 2097,
      "cerrados": 1803,
      "abiertos": 294,
      "atrasados": 15,
-     "enCliente": 126
+     "enCliente": 126,
+     "bsmtAtrasados": 10,
+     "bsmtSinFecha": 158,
+     "bsmtEnPlazo": 0
     },
     "det": {
      "total": 4876,

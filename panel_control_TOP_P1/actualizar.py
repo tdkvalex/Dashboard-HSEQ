@@ -403,6 +403,10 @@ def resumir(filas):
                          and d["estado"] not in DT_ESPERANDO_CLIENTE),
         # Sin fecha comprometida un detalle nunca se atrasa: hay que nombrarlos.
         "sinFecha": sum(1 for d in filas if d["sinFecha"]),
+        # Lo que está en poder de BSMT se parte en atrasado, en plazo y sin fecha:
+        # sin fecha comprometida no se puede afirmar que esté en plazo.
+        "sinFechaPorEjecutar": sum(1 for d in filas if d["sinFecha"]
+                                   and d["estado"] not in DT_ESPERANDO_CLIENTE),
     }
 
 

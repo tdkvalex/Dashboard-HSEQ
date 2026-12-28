@@ -239,11 +239,23 @@ function crear(p, opt) {
   /** Tabla con celdas de una o dos líneas.
    *  cols: [{t, w, al, t2}] — el ancho es RELATIVO y se reparte en `o.ancho`, así
    *  que ninguna columna puede quedar fuera de la tabla.
-   *  celda: "txt" | {txt, sub, color, bold, size, subColor} | {pastilla, color}. */
+   *  celda: "txt" | {txt, sub, color, bold, size, subColor} | {pastilla, color}.
+   *  o.grupos: [{n, t, color}] reparte las columnas en bloques: un título mayor
+   *  sobre cada bloque y una línea vertical donde empieza el siguiente. */
   function tabla(s, cols, filas, y0, o = {}) {
     const x0 = o.x || X0, W = o.ancho || ANCHO, tot = cols.reduce((a, c) => a + c.w, 0);
     const pad = 0.08; let x = x0;
     const cs = cols.map((c) => { const w = c.w / tot * W, r = { ...c, x: x + pad, w: w - 2 * pad }; x += w; return r; });
+    const yG = y0, gr = o.grupos || []; let jg = 0;
+    if (gr.length) {
+      gr.forEach((g) => {
+        const a = cs[jg], b = cs[jg + g.n - 1]; g.x = a.x - pad; const gw = b.x + b.w + pad - g.x; jg += g.n;
+        if (!g.t) return;
+        T(s, g.t, { x: g.x + 0.06, y: y0, w: gw - 0.12, h: 0.28, fontSize: cuerpo([{ t: g.t, b: true }], gw - 0.14, 0.29, o.ptGrupo || 13, 8.5), bold: true, color: g.color || C.ink, align: "center", valign: "middle" });
+        caja(s, g.x + 0.08, y0 + 0.31, gw - 0.16, 0.04, g.color || C.ink, { radio: 0 });
+      });
+      y0 += 0.42;
+    }
     const ptE = o.ptEnc || 9.5, hE = Math.max(...cs.map((c) => alto([{ t: c.t, b: true }], ptE, c.w, { esp: 0.4 })));
     cs.forEach((c) => T(s, c.t, { x: c.x, y: y0, w: c.w, h: hE + 0.02, fontSize: ptE, bold: true, color: C.ink2,
       align: c.al || "right", valign: "bottom", charSpacing: 0.4 }));
@@ -251,9 +263,9 @@ function crear(p, opt) {
     const pt = o.pt || 11.5, ptS = o.ptSub || 9.5;
     const haySub = filas.some((f) => f.some((c) => c && c.sub));
     const natural = Math.max(0.28, (pt * 1.22 + (haySub ? ptS * 1.25 : 0)) / 72 + 0.05);
-    const rh = Math.max(natural, Math.min(o.rh || 0.4, ((o.y1 || 6.9) - y) / Math.max(filas.length, 1)));
+    const fijas = filas.filter((f) => f.rh), rhC = Math.max(o.rhMin || natural, Math.min(o.rh || 0.4, ((o.y1 || 6.9) - y - fijas.reduce((a, f) => a + f.rh, 0)) / Math.max(filas.length - fijas.length, 1)));
     filas.forEach((f, i) => {
-      const total = f.total;
+      const total = f.total, rh = f.rh || rhC;
       if (total) caja(s, x0, y, W, rh, "E6ECF3", { radio: 0 });
       else if (i % 2 === 1) caja(s, x0, y, W, rh, C.white, { radio: 0 });
       f.forEach((cel, j) => {
@@ -267,13 +279,14 @@ function crear(p, opt) {
             fontSize: cuerpo([{ t: String(c.txt), b }], kk.w, hz + 0.01, pz, 7.5) }); }
         const p1 = c.size || pt, h1 = p1 * 1.22 / 72, h2 = c.sub ? ptS * 1.25 / 72 : 0, y1 = y + (rh - h1 - h2) / 2;
         if (c.multi) return T(s, String(c.txt), { x: k.x, y, w: k.w, h: rh, fontSize: cuerpo(String(c.txt), k.w, rh - 0.04, p1, 8.5), color: c.color || C.ink, bold: !!b, align: al, valign: "middle" });
-        T(s, String(c.txt), { x: k.x, y: y1, w: k.w, h: h1, bold: !!b, color: c.color || C.ink, align: al, valign: "middle",
-          fontSize: cuerpo([{ t: String(c.txt), b }], k.w, h1 + 0.01, p1, 7.5) });
+        T(s, String(c.txt), { x: k.x, y: y1, w: k.w, h: h1, bold: !!b, color: c.color || C.ink, align: al, valign: "middle", ...(c.fuente ? { fontFace: c.fuente } : {}),
+          fontSize: cuerpo([{ t: String(c.txt), b }], k.w, h1 + 0.01, p1, 7.5, c.fuente ? { fuente: c.fuente } : undefined) });
         if (c.sub) T(s, String(c.sub), { x: k.x, y: y1 + h1, w: k.w, h: h2, color: c.subColor || C.ink2, align: al, valign: "middle",
           fontSize: cuerpo(String(c.sub), k.w, h2 + 0.01, ptS, 7.5) });
       });
       y += rh; raya(s, x0, y, W);
     });
+    gr.forEach((g, i) => i && s.addShape(p.ShapeType.line, { x: g.x, y: yG, w: 0, h: y - yG, line: { color: "A9B6C4", width: 1.5 } }));
     return y;
   }
 
@@ -352,10 +365,14 @@ function crear(p, opt) {
     }
   }
 
-  /** «Quién lo tiene»: una tarjeta por prioridad con el total abierto, lo que
-   *  revisa el cliente, lo que está en poder de BSMT y el reparto por área.
-   *  grupos: [{t, v:{abiertos, cli, atr, atrCli}, extra, unidad, col, cero, filas:[{n, sub, nivel, abiertos, cli, atr}], pie}]
-   *  Con una sola prioridad abierta la tarjeta ocupa todo el ancho. */
+  /** «Quién lo tiene»: una tabla por prioridad con sus columnas en tres bloques
+   *  —abiertos, cliente y BSMT— y el total en grande como primera fila. Lo que está
+   *  en poder de BSMT se abre en plazo, atrasado y, si los hay, sin fecha.
+   *  grupos: [{t, v:{abiertos, cli, plazo, atr, sf}, unidad, conPlazo, conSf, cero, filas:[{n, nivel, ...v}], pie}] */
+  const CAB_TEN = 1.42;
+  const altoTen = (g) => CAB_TEN + g.filas.length * 0.3 + (g.pie ? 0.3 : 0.06);
+  /** ¿Caben estas prioridades en una sola lámina, o va una en cada una? */
+  const cabenJuntas = (grupos, y0, y1 = 6.88) => grupos.filter((g) => g.v.abiertos).reduce((a, g) => a + altoTen(g) + 0.16, -0.16) + grupos.filter((g) => !g.v.abiertos).length * 0.76 <= y1 - y0;
   function tenencia(s, grupos, y0, y1 = 6.88) {
     let y = y0;
     const con = grupos.filter((g) => g.v.abiertos);
@@ -365,35 +382,25 @@ function crear(p, opt) {
         { text: `   ${g.cero || ""}`, options: { fontSize: 11.5, color: C.ink2 } }], { x: X0 + 0.25, y, w: ANCHO - 0.5, h: 0.62, valign: "middle" });
       y += 0.76;
     });
-    const gp = 0.2, w = (ANCHO - gp * (con.length - 1)) / Math.max(con.length, 1), h = y1 - y;
-    con.forEach((g, i) => {
-      const x = X0 + i * (w + gp), v = g.v, b = v.abiertos - v.cli, wi = w - 0.5, atrB = v.atr - (v.atrCli || 0);
-      caja(s, x, y, w, h, C.white, { linea: "E1E7EE" });
-      T(s, nf(v.abiertos), { x: x + 0.25, y: y + 0.12, w: 1.5, h: 0.62, fontFace: FH, fontSize: 36, bold: true, color: C.ink, valign: "middle" });
-      T(s, g.t, { x: x + 0.25, y: y + 0.76, w: 1.5, h: 0.24, fontSize: cuerpo([{ t: g.t, b: true }], 1.5, 0.24, 12.5, 9), bold: true, color: C.ink, valign: "middle" });
-      const x2 = x + 0.25 + wi * 0.29, x3 = x + 0.25 + wi * 0.645, wt = wi * 0.345 - 0.12;
-      [[x2, v.cli, "En revisión del cliente", v.cli ? ["Ya enviados", v.atrCli ? plural(v.atrCli, "atrasado", "atrasados") : ""].filter(Boolean).join(" · ") : g.sinCli || "Ninguno enviado al corte", C.blue],
-       [x3, b, "En poder de BSMT", b ? [g.sinAtraso ? "" : atrB ? plural(atrB, "atrasado", "atrasados") : "Ninguno atrasado", g.extra].filter(Boolean).join(" · ") : "Nada por trabajar", C.copperT]].forEach(([xx, n, l, d, col]) => {
-        caja(s, xx, y + 0.18, 0.055, 0.82, col, { radio: 0 });
-        T(s, nf(n), { x: xx + 0.15, y: y + 0.13, w: wt, h: 0.42, fontFace: FH, fontSize: 25, bold: true, color: col, valign: "middle" });
-        T(s, l, { x: xx + 0.15, y: y + 0.55, w: wt, h: 0.22, fontSize: cuerpo([{ t: l, b: true }], wt, 0.22, 11.5, 9), bold: true, color: C.ink, valign: "middle" });
-        if (d) T(s, d, { x: xx + 0.15, y: y + 0.78, w: wt, h: 0.22, fontSize: cuerpo(d, wt, 0.22, 10, 7.5), color: C.ink2, valign: "middle" });
-      });
-      const wb = (wi - (v.cli && b ? 0.04 : 0)) / v.abiertos;
-      if (v.cli) caja(s, x + 0.25, y + 1.14, v.cli * wb, 0.12, C.blue, { radio: 0 });
-      if (b) caja(s, x + 0.25 + (v.cli ? v.cli * wb + 0.04 : 0), y + 1.14, b * wb, 0.12, C.copperT, { radio: 0 });
-      // Con pocas áreas las filas crecen; con muchas se aprietan hasta donde se lee.
-      const mas = con.reduce((a, q) => Math.max(a, q.filas.length), 0), gr = mas <= 4 ? 1.25 : 1;
-      const hP = g.pie ? alto(g.pie, 10, wi) + 0.06 : 0, cero = (n, color) => ({ txt: nf(n), color: n ? color : "9AA5B1", bold: !!n });
-      tabla(s, [{ t: g.unidad.toUpperCase(), w: 3.0, al: "left" }, { t: g.col || "ABIERTOS", w: 0.9 }, { t: "EN REVISIÓN", w: 0.95 }, { t: "EN PODER DE BSMT", w: 0.95 }, ...(g.sinAtraso ? [] : [{ t: "ATRASADOS", w: 1.0 }])],
-        g.filas.map((f) => [{ txt: f.n, ind: f.nivel ? 0.18 : 0, bold: !f.nivel, size: f.nivel ? 11 : 12.5, color: f.nivel ? C.ink2 : C.ink },
-          ...[[f.abiertos, C.ink], [f.cli, C.blue], [f.abiertos - f.cli, C.copperT], ...(g.sinAtraso ? [] : [[f.atr, C.crit]])].map(([n, col], j) => ({ ...cero(n, col), bold: j ? !!n : !f.nivel, size: (f.nivel ? 11.5 : 13) * gr }))]),
-        y + 1.42, { x: x + 0.25, ancho: wi, rh: mas <= 4 ? 0.62 : 0.4, pt: 11, ptEnc: 8.5, y1: y + h - 0.1 - hP });
-      if (g.pie) T(s, g.pie, { x: x + 0.25, y: y + h - hP - 0.06, w: wi, h: hP, fontSize: 10, italic: true, color: C.ink2, valign: "middle" });
+    // El alto que sobra se reparte entre las filas, hasta donde siguen viéndose juntas.
+    const nF = con.reduce((a, g) => a + g.filas.length, 0), libre = y1 - y - 0.16 * (con.length - 1) - con.reduce((a, g) => a + altoTen(g), 0);
+    const rh = Math.min(0.5, 0.3 + Math.max(0, libre) / Math.max(nF, 1));
+    con.forEach((g) => {
+      const h = altoTen(g) + g.filas.length * (rh - 0.3), num = (n, col, f, grande) => ({ txt: nf(n), color: n ? col : "9AA5B1", bold: grande || (!!n && !f.nivel), size: grande ? 25 : f.nivel ? 12.5 : 14, ...(grande ? { fuente: FH } : {}) });
+      const celdas = (f, grande) => [num(f.abiertos, C.ink, f, grande), num(f.cli, C.blue, f, grande), num(f.abiertos - f.cli, C.copperT, f, grande),
+        ...(g.conPlazo ? [num(f.plazo, C.ink, f, grande), num(f.atr, C.crit, f, grande)] : []), ...(g.conSf ? [num(f.sf, C.ink2, f, grande)] : [])];
+      caja(s, X0, y, ANCHO, h, C.white, { linea: "E1E7EE" });
+      const tot = [{ txt: g.t, bold: true, size: 18 }, ...celdas(g.v, true)]; tot.rh = 0.56; tot.total = true;
+      const nB = 1 + (g.conPlazo ? 2 : 0) + (g.conSf ? 1 : 0);
+      tabla(s, [{ t: g.unidad.toUpperCase(), w: 4.7, al: "left" }, { t: "TOTAL", w: 1.25 }, { t: "EN REVISIÓN", w: 1.55 }, { t: "TOTAL", w: 1.15 }, ...(g.conPlazo ? [{ t: "EN PLAZO", w: 1.15 }, { t: "ATRASADOS", w: 1.15 }] : []), ...(g.conSf ? [{ t: "SIN FECHA", w: 1.15 }] : [])],
+        [tot, ...g.filas.map((f) => [{ txt: f.n, ind: f.nivel ? 0.22 : 0.001, bold: !f.nivel, size: f.nivel ? 11.5 : 13, color: f.nivel ? C.ink2 : C.ink }, ...celdas(f)])],
+        y + 0.1, { x: X0 + 0.15, ancho: ANCHO - 0.3, rh, rhMin: 0.24, y1: y + h, grupos: [{ n: 1 }, { n: 1, t: g.titulo || "ABIERTOS", color: C.ink }, { n: 1, t: "CLIENTE", color: C.blue }, { n: nB, t: nB > 1 ? "EN PODER DE BSMT" : "BSMT", color: C.copperT }] });
+      if (g.pie) T(s, g.pie, { x: X0 + 0.25, y: y + h - 0.28, w: ANCHO - 0.5, h: 0.24, fontSize: cuerpo(g.pie, ANCHO - 0.5, 0.24, 10.5, 8), italic: true, color: C.ink2, valign: "middle" });
+      y += h + 0.16;
     });
   }
 
-  return { T, caja, dot, raya, tenencia, lienzo, footer, cabeza, portada, tarjetas, lecturas, pastilla, tabla,
+  return { T, caja, dot, raya, tenencia, cabenJuntas, lienzo, footer, cabeza, portada, tarjetas, lecturas, pastilla, tabla,
            foco, prioridades, laminas: () => n - 1 };
 }
 

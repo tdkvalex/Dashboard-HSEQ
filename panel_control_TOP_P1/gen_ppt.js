@@ -39,7 +39,7 @@ const hom = (v) => (v ? { ...v, atrasados: v.atrasados ?? v.vencidos ?? 0 } : { 
 /** Abiertos dentro de su fecha que requieren trabajo de Besalco. */
 const enPlazo = (v) => v.enPlazoPorTrabajar ?? Math.max(v.abiertos - v.atrasados, 0);
 const mapa = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, hom(v)]));
-const suma = (...vs) => vs.reduce((o, v) => { for (const k of ["total", "cerrados", "abiertos", "atrasados", "esperandoCliente", "vencidosEnCliente", "noAceptados"]) o[k] = (o[k] || 0) + (v[k] || 0); return o; }, { ...CERO });
+const suma = (...vs) => vs.reduce((o, v) => { for (const k of ["total", "cerrados", "abiertos", "atrasados", "esperandoCliente", "vencidosEnCliente", "noAceptados", "sinFechaPorEjecutar"]) o[k] = (o[k] || 0) + (v[k] || 0); return o; }, { ...CERO });
 // Lo abierto se separa según de quién depende: por ejecutar (Besalco) y ya hecho,
 // en revisión del cliente. Hoy solo Arqueros lo declara; en los otros da cero.
 const enCli = (v) => v.esperandoCliente || 0, porEj = (v) => v.abiertos - enCli(v), atrEj = (v) => v.atrasados - (v.vencidosEnCliente || 0);
@@ -53,23 +53,36 @@ const top = (o, campo, n = 3) => Object.entries(o || {}).filter(([, v]) => v[cam
 /** «283 P1 y 219 P2», sin nombrar la que está en cero. */
 const p12 = (q, campo) => ["P1", "P2"].filter((k) => q.P[k][campo]).map((k) => `${nf(q.P[k][campo])} ${k}`).join(" y ");
 
-/** Nombre de área que cabe en una fila: hasta la primera coma o paréntesis. */
-const nomCorto = (t) => String(t || "").split(/[,(]/)[0].replace(/^Sistema de /i, "").replace(/ estación /i, " ").trim().replace(/^./, (c) => c.toUpperCase());
+/** Un grupo de abiertos partido por quién lo tiene; lo de BSMT, por su plazo. */
+function vT(v) { const sf = v.sinFechaPorEjecutar || 0, atr = atrEj(v); return { abiertos: v.abiertos, cli: enCli(v), atr, sf, plazo: porEj(v) - atr - sf }; }
+/** «16 en poder de BSMT: 10 atrasados y 158 sin fecha», sin nombrar lo que está en cero. */
+const bsmtTxt = (v) => { const x = vT(v); return `En poder de BSMT: ${lista([x.plazo ? `${nf(x.plazo)} en plazo` : "", x.atr ? plural(x.atr, "atrasado", "atrasados") : "", x.sf ? `${nf(x.sf)} sin fecha comprometida` : ""].filter(Boolean))}.`; };
+const titTen = (k, v) => `${nf(v.abiertos)} ${k} ${v.abiertos === 1 ? "abierto" : "abiertos"}: ` + (enCli(v) && porEj(v) ? `${nf(enCli(v))} en revisión y ${nf(porEj(v))} en poder de BSMT` : enCli(v) ? "todos en revisión del cliente" : "todos en poder de BSMT");
+/** Una lámina con las dos prioridades si caben; si no, una por prioridad. */
+function laminasTen(nombre, P, grupos, bajada, pie, seccion) {
+  const juntas = B.cabenJuntas(Object.values(grupos), 1.92), ks = Object.keys(grupos);
+  (juntas ? [ks] : ks.map((k) => [k])).forEach((sel) => {
+    const v = sel.length > 1 ? suma(P.P1, P.P2) : P[sel[0]];
+    s = p.addSlide(); B.lienzo(s, false);
+    const y = B.cabeza(s, `${nombre} · ${sel.join(" y ")} abiertos: quién los tiene`, titTen(sel.length > 1 ? "P1 y P2" : sel[0], v), `${v.abiertos ? bsmtTxt(v) : ""} ${bajada(sel, v)}`.trim());
+    B.tenencia(s, sel.map((k) => grupos[k]), y);
+    B.footer(s, false, pie, seccion);
+  });
+}
 /** Filas de una prioridad para «quién lo tiene»: áreas, y en Desaladora las
  *  áreas del punch dentro de cada zona, con el resto sumado en una fila. */
-const filaT = (n, v, nivel) => ({ n, nivel, abiertos: v.abiertos, cli: enCli(v), atr: v.atrasados });
+const filaT = (n, v, nivel) => ({ n, nivel, ...vT(v) });
 function filasTen(q, k, max) {
   return q.areas.flatMap((a) => {
     const v = (q.porArea[k] || {})[a]; if (!v || !v.abiertos) return [];
     const nom = q.nomArea(a), hijos = q.subAreas ? Object.entries(q.subAreas(a, k)).filter(([, w]) => w.abiertos).sort((x, w) => w[1].abiertos - x[1].abiertos) : [];
     if (hijos.length === max + 1) max += 1;   // «Otras 1 áreas» ocupa lo mismo que nombrarla
     const r = hijos.slice(max);
-    return [filaT(q.subAreas ? `Zona ${a}` : `${a}${nom ? ` · ${nomCorto(nom)}` : ""}`, v, 0),
-      ...hijos.slice(0, max).map(([c, w]) => filaT(`${c} · ${nomCorto(q.nomSub[c])}`, w, 1)),
+    return [filaT(q.subAreas ? `Zona ${a}` : `${a}${nom ? ` · ${nom}` : ""}`, v, 0),
+      ...hijos.slice(0, max).map(([c, w]) => filaT(`${c} · ${q.nomSub[c] || ""}`.replace(/ · $/, ""), w, 1)),
       ...(r.length ? [filaT(`Otras ${r.length} áreas`, suma(...r.map(([, w]) => w)), 1)] : [])];
   });
 }
-const vT = (v) => ({ abiertos: v.abiertos, cli: enCli(v), atr: v.atrasados, atrCli: v.vencidosEnCliente || 0 });
 /** Por qué cambió el atraso cuando no fue por cierres (Desaladora, 28-12-2026). */
 function porQueAtraso(q) {
   const m = q.movItem; if (!m) return null;
@@ -300,8 +313,9 @@ if (PROY.length > 1) {
     { txt: `${nf(T3.term)}/${nf(T3.carp)}`, sub: pct(T3.term, T3.carp) }, { txt: nf(T3.carp - T3.term), color: C.copperT },
     celdasP(T3.P1)[0], celdasP(T3.P2)[0]];
   tot.total = true; filas3.push(tot);
-  const y1 = B.tabla(s, [{ t: "PROYECTO", w: 2.3, al: "left" }, { t: "SUBSIST.", w: 0.8 }, { t: "CAMINATA VIGENTE", w: 1.05 },
-    { t: "CARPETAS TERMINADAS", w: 1.25 }, { t: "FALTAN", w: 0.8 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }], filas3, y0, { rh: 0.62, pt: 13, ptSub: 10, y1: 4.95 });
+  const y1 = B.tabla(s, [{ t: "PROYECTO", w: 2.3, al: "left" }, { t: "SUBSISTEMAS", w: 1.0 }, { t: "VIGENTE", w: 1.0 },
+    { t: "TERMINADAS", w: 1.1 }, { t: "FALTAN", w: 0.9 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }], filas3, y0, { rh: 0.6, pt: 13, ptSub: 10, y1: 5.0,
+    grupos: [{ n: 1 }, { n: 2, t: "CAMINATAS", color: C.goodD }, { n: 2, t: "CARPETAS · CRP", color: C.copperT }, { n: 2, t: "DETALLES · DT", color: C.blue }] });
   const peor = PROY.slice().sort((a, b) => b.g.atrasados - a.g.atrasados)[0];
   const masF = PROY.slice().sort((a, b) => b.falta - a.falta)[0];
   const sinAb = PROY.filter((q) => !q.g.abiertos);
@@ -321,13 +335,11 @@ if (PROY.length > 1) {
   B.footer(s, false, CAP3, "consolidado");
 
   // ---------------- P1 y P2 abiertos: quién los tiene ----------------
-  s = p.addSlide(); B.lienzo(s, false);
-  const yT = B.cabeza(s, "Consolidado · P1 y P2 abiertos: quién los tiene", `${nf(T3.g.abiertos)} abiertos: ${nf(enCli(T3.g))} en revisión y ${nf(porEj(T3.g))} en poder de BSMT`,
-    "En revisión del cliente: ya ejecutados y enviados. En poder de BSMT: todavía por trabajar.");
-  B.tenencia(s, ["P1", "P2"].map((k) => { const sin = PROY.filter((q) => !q.P[k].abiertos).map((q) => q.nombre); return { t: `${k} abiertos`, v: vT(T3[k]), unidad: "Proyecto y área", cero: `Los ${nf(T3[k].total)} ${k} levantados están cerrados.`,
+  laminasTen("Consolidado", T3, Object.fromEntries(["P1", "P2"].map((k) => { const sin = PROY.filter((q) => !q.P[k].abiertos).map((q) => q.nombre); return [k, { t: `${k} abiertos`, v: vT(T3[k]), unidad: "Proyecto y área", conPlazo: true, conSf: !!(T3.P1.sinFechaPorEjecutar || T3.P2.sinFechaPorEjecutar),
+    cero: `Los ${nf(T3[k].total)} ${k} levantados están cerrados.`,
     filas: PROY.filter((q) => q.P[k].abiertos).flatMap((q) => [filaT(q.nombre, q.P[k], 0), ...filasTen(q, k, 0).filter((f) => !f.nivel).sort((a, b) => b.abiertos - a.abiertos).map((f) => ({ ...f, nivel: 1, n: q.area === "área" ? `Área ${f.n}` : f.n }))]),
-    pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }; }), yT);
-  B.footer(s, false, CAP3, "consolidado");
+    pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }]; })),
+    () => "En revisión del cliente están los ya ejecutados y enviados.", CAP3, "consolidado");
 
   // ---------------- evolución ----------------
   // Los cortes de los tres no caen el mismo día (Arqueros declaró el 04-12 en la
@@ -345,7 +357,7 @@ if (PROY.length > 1) {
     // Un proyecto sin corte esa semana conserva su último valor.
     const val = (q, k) => { let u = null; return sem.map((d) => { const h = q.serie.filter((v) => lunes(v.corte) === d).pop(); if (h && h[k]) u = h[k].abiertos; return u; }); };
     ["P1", "P2"].forEach((k, i) => s.addChart(p.ChartType.line, PROY.map((q) => ({ name: q.nombre, labels: sem.map((d) => ddmm(d).replace("-", "/")), values: val(q, k) })), {
-      x: X0 + i * 6.235, y: y2, w: 6.095, h: 2.75, chartColors: [C.crit, C.blue, C.warnD], lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
+      x: X0 + i * 6.235, y: y2, w: 6.095, h: 2.5, chartColors: [C.crit, C.blue, C.warnD], lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
       showTitle: true, title: `${k} abiertos por corte`, titleFontFace: K.FT, titleFontSize: 13, titleColor: C.ink,
       showLegend: true, legendPos: "b", legendFontFace: K.FT, legendFontSize: 11, legendColor: C.ink2,
       catAxisLabelFontFace: K.FT, catAxisLabelFontSize: 9, catAxisLabelColor: C.ink2, catAxisLabelFrequency: Math.ceil(sem.length / 8),
@@ -357,8 +369,8 @@ if (PROY.length > 1) {
     const fila = (n, a, b, mv) => [{ txt: n, bold: true }, ...[a, b].flatMap((w) => w ? [nf(Math.max(w.lev, 0)), nf(Math.max(w.cer, 0)), d(w.ab), neutro(d(w.atr), mv)] : ["—", "—", "—", "—"])];
     const tt = (j) => m.reduce((o, r) => { if (r[j]) for (const c of ["lev", "cer", "ab", "atr"]) o[c] += r[j][c]; return o; }, { lev: 0, cer: 0, ab: 0, atr: 0 });
     const ft = fila(falta.length ? "Suma de los informados" : `Los ${PROY.length} proyectos`, tt(1), tt(2), PROY.some(porQueAtraso)); ft.total = true;
-    B.tabla(s, [{ t: "MOVIMIENTO DE LA SEMANA", w: 2.5, al: "left" }, ...["P1", "P2"].flatMap((k) => [{ t: `${k} LEVANTADOS`, w: 1.2 }, { t: `${k} CERRADOS`, w: 1.2 }, { t: `${k} ABIERTOS`, w: 1.2 }, { t: `${k} ATRASADOS`, w: 1.2 }])],
-      m.map(([q, a, b]) => fila(`${q.nombre} · ${alDia(q) ? desde(q) : "sin corte nuevo"}`, a, b, !!porQueAtraso(q))).concat([ft]), y2 + 2.88, { rh: 0.38, pt: 12, y1: 6.86 });
+    B.tabla(s, [{ t: "MOVIMIENTO DE LA SEMANA", w: 2.5, al: "left" }, ...["P1", "P2"].flatMap((k) => [{ t: "LEVANTADOS", w: 1.2 }, { t: "CERRADOS", w: 1.2 }, { t: "ABIERTOS", w: 1.2 }, { t: "ATRASADOS", w: 1.2 }])],
+      m.map(([q, a, b]) => fila(`${q.nombre} · ${alDia(q) ? desde(q) : "sin corte nuevo"}`, a, b, !!porQueAtraso(q))).concat([ft]), y2 + 2.62, { rh: 0.36, pt: 12, y1: 6.9, grupos: [{ n: 1 }, { n: 4, t: "P1", color: C.blue }, { n: 4, t: "P2", color: C.copperT }] });
     B.footer(s, false, CAP3, "consolidado");
   }
 }
@@ -400,22 +412,20 @@ PROY.forEach((q) => {
 
   // ---------------- P1 y P2 abiertos: quién los tiene ----------------
   const de = q.carp.de;
-  if (q.g.abiertos || de) {
+  if (q.g.abiertos) {
+    const sf = q.g0("sinFechaPorEjecutar") > 0, deCli = (ks) => ks.reduce((x, k) => x + (q.P[k].vencidosEnCliente || 0), 0), dev = (ks) => ks.reduce((x, k) => x + (q.P[k].noAceptados || 0), 0);
+    laminasTen(q.nombre, q.P, Object.fromEntries(["P1", "P2"].map((k) => { const v = q.P[k], sin = q.areas.filter((a) => !(((q.porArea[k] || {})[a] || CERO).abiertos));
+      return [k, { t: `${k} abiertos`, v: vT(v), unidad: q.subAreas ? "Zona y área" : "Área", conPlazo: true, conSf: sf, cero: `Los ${nf(v.total)} ${k} levantados están cerrados.`, filas: filasTen(q, k, 5),
+        pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }]; })),
+      (ks) => [!enCli(q.g) ? (q.declaraRevision ? "Ninguno tiene «Fecha Cierre Contratista»: no hay nada enviado que espere al cliente." : "El listado no declara cuáles ya se enviaron a revisión.") : "",
+        dev(ks) ? `El cliente devolvió ${nf(dev(ks))} de los que tiene BSMT.` : "", deCli(ks) ? `De los que revisa el cliente, ${nf(deCli(ks))} ya tienen la fecha cumplida.` : ""].filter(Boolean).join(" "), q.cap, q.nombre);
+  } else if (de) {
     s = p.addSlide(); B.lienzo(s, false);
-    const yT = q.g.abiertos
-      ? B.cabeza(s, `${q.nombre} · P1 y P2 abiertos: quién los tiene`, `${nf(q.g.abiertos)} abiertos: ${enCli(q.g) ? `${nf(enCli(q.g))} en revisión y ${nf(porEj(q.g))}` : "todos"} en poder de BSMT`,
-          enCli(q.g) ? `En revisión del cliente: ya ejecutados y enviados. En poder de BSMT: por ejecutar, incluidos los devueltos.` + (q.g0("sinFecha") ? ` ${nf(q.g0("sinFecha"))} no tienen fecha comprometida y no pueden figurar como atrasados.` : "")
-            : q.declaraRevision ? "Ningún P1 ni P2 abierto tiene «Fecha Cierre Contratista»: al corte no hay nada enviado que espere la validación del cliente."
-            : "El listado de este corte no declara cuáles ya se enviaron a revisión.")
-      : B.cabeza(s, `${q.nombre} · Lo que falta`, `${nf(q.falta)} carpetas por cerrar: ${nf(de.cliente)} en revisión y ${nf(q.falta - de.cliente)} en poder de BSMT`, "P1 y P2 no tienen nada abierto. Las carpetas se separan según el «Responsable Revisión» del libro del corte.");
-    const G = q.g.abiertos ? ["P1", "P2"].map((k) => { const v = q.P[k], sin = q.areas.filter((a) => !(((q.porArea[k] || {})[a] || CERO).abiertos));
-        return { t: `${k} abiertos`, v: vT(v), unidad: q.subAreas ? "Zona y área" : "Área", cero: `Los ${nf(v.total)} ${k} levantados están cerrados.`, filas: filasTen(q, k, 3),
-          extra: v.noAceptados ? plural(v.noAceptados, "devuelto", "devueltos") : "", sinCli: q.declaraRevision === false ? "El archivo no lo declara" : "", pie: sin.length ? `Sin ${k} abiertos: ${sin.join(" · ")}.` : "" }; })
-      : [{ t: "P1 y P2 abiertos", v: vT(CERO), cero: `Los ${nf(P1.total)} P1 y los ${nf(P2.total)} P2 levantados están cerrados.` },
-         { t: "Por cerrar", col: "POR CERRAR", v: { abiertos: q.falta, cli: de.cliente, atr: 0 }, unidad: "Área", sinAtraso: true, sinCli: "Ninguna en revisión",
-           filas: q.areas.map((a) => ({ n: a, nivel: 0, abiertos: nCarp(q.carpArea(a)) - term(q.carpArea(a)), cli: (q.carp.deArea[a] || {}).cliente || 0, atr: 0 })).filter((f) => f.abiertos).sort((a, b) => b.abiertos - a.abiertos),
-           pie: ((x) => x.length ? `Con todas sus carpetas al 100%: ${x.join(" · ")}.` : "")(q.areas.filter((a) => nCarp(q.carpArea(a)) === term(q.carpArea(a)))) }];
-    B.tenencia(s, G, yT);
+    const yT = B.cabeza(s, `${q.nombre} · Carpetas por cerrar: quién las tiene`, `${nf(q.falta)} carpetas por cerrar: ${nf(de.cliente)} en revisión y ${nf(q.falta - de.cliente)} en poder de BSMT`, "P1 y P2 no tienen nada abierto. Las carpetas se separan según el «Responsable Revisión» del libro, que no declara plazos.");
+    B.tenencia(s, [{ t: "P1 y P2 abiertos", v: vT(CERO), cero: `Los ${nf(P1.total)} P1 y los ${nf(P2.total)} P2 levantados están cerrados.` },
+      { t: "Carpetas (CRP)", titulo: "POR CERRAR", v: { abiertos: q.falta, cli: de.cliente }, unidad: "Área",
+        filas: q.areas.map((a) => ({ n: a, nivel: 0, abiertos: nCarp(q.carpArea(a)) - term(q.carpArea(a)), cli: (q.carp.deArea[a] || {}).cliente || 0 })).filter((f) => f.abiertos).sort((a, b) => b.abiertos - a.abiertos),
+        pie: ((x) => x.length ? `Con todas sus carpetas al 100%: ${x.join(" · ")}.` : "")(q.areas.filter((a) => nCarp(q.carpArea(a)) === term(q.carpArea(a)))) }], yT);
     B.footer(s, false, q.cap, q.nombre);
   }
 
@@ -444,9 +454,10 @@ PROY.forEach((q) => {
     av ? pc(q.carp.promedio) : { txt: `${nf(entT)}/${nf(q.carp.total)}`, sub: pct(entT, q.carp.total) }, celdasP(P1)[0], celdasP(P2)[0],
     ...(q.abiertosArea ? [{ txt: nf((q.P.P3 || CERO).abiertos + (q.P.P4 || CERO).abiertos), color: C.ink2 }] : [])];
   tA.total = true; filasA.push(tA);
-  const yf = B.tabla(s, [{ t: q.area.toUpperCase(), w: 2.6, al: "left" }, { t: "SUBSISTEMAS", w: 1.0 }, { t: "CAMINATA", w: 1.0 }, { t: "CARPETAS TERMINADAS", w: 1.2 },
-    { t: "FALTAN", w: 0.8 }, { t: av ? "AVANCE PEC PROMEDIO" : "ENTREGADAS", w: 1.1 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }, ...(q.abiertosArea ? [{ t: "P3+P4 ABIERTOS", w: 1.05 }] : [])],
-    filasA, yA, { rh: 0.8, pt: av ? 12 : 14, ptSub: av ? 9.5 : 11, y1: 6.85 });
+  const yf = B.tabla(s, [{ t: q.area.toUpperCase(), w: 2.6, al: "left" }, { t: "SUBSISTEMAS", w: 1.0 }, { t: "REALIZADA", w: 1.0 }, { t: "TERMINADAS", w: 1.1 },
+    { t: "FALTAN", w: 0.8 }, { t: av ? "AVANCE PEC" : "ENTREGADAS", w: 1.1 }, { t: "CIERRE DE P1", w: 1.1 }, { t: "CIERRE DE P2", w: 1.1 }, ...(q.abiertosArea ? [{ t: "P3+P4 ABIERTOS", w: 1.05 }] : [])],
+    filasA, yA, { rh: 0.8, pt: av ? 12 : 14, ptSub: av ? 9.5 : 11, y1: 6.85,
+      grupos: [{ n: 1 }, { n: 2, t: "CAMINATAS", color: C.goodD }, { n: 3, t: "CARPETAS · CRP", color: C.copperT }, { n: q.abiertosArea ? 3 : 2, t: "DETALLES · DT", color: C.blue }] });
   // Con pocas áreas sobra lámina: se usa para decir qué pesa en cada una.
   if (6.85 - yf > 1.3) {
     const abA = (a, k) => ((q.porArea[k] || {})[a] || CERO);

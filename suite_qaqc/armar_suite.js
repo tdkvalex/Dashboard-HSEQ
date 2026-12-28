@@ -107,10 +107,15 @@ function leerProtocolos() {
 // Las dos prioridades que se gestionan van por separado y sumadas. P3 y P4 no se
 // abordan mientras el cliente no formalice su ejecución y P0 va aparte, así que
 // el % de cierre de la portada es el de P1+P2.
+/** Lo que está en poder de BSMT, por su plazo. Suma abiertos − en revisión. */
+function plazos(q) {
+  const atr = (q.atrasados ?? q.vencidos ?? 0) - (q.vencidosEnCliente || 0), sf = q.sinFechaPorEjecutar || 0;
+  return { bsmtAtrasados: atr, bsmtSinFecha: sf, bsmtEnPlazo: (q.abiertos || 0) - (q.esperandoCliente || 0) - atr - sf };
+}
 const prio = (v) => { const q = v || {}; return { total: q.total || 0, cerrados: q.cerrados || 0,
   abiertos: q.abiertos || 0, atrasados: q.atrasados ?? q.vencidos ?? 0,
   // Ya hechos y en revisión del cliente: parte de los abiertos (solo Arqueros).
-  enCliente: q.esperandoCliente || 0 }; };
+  enCliente: q.esperandoCliente || 0, ...plazos(q) }; };
 function leerCierre() {
   const lee = (f) => {
     const r = path.join(AQUI, "..", "panel_control_TOP_P1", f);
@@ -127,7 +132,7 @@ function leerCierre() {
       // sin él, `cerrados + abiertos` no da el total y quien lea este JSON resta
       // y le sobran ítems. Es el mismo error que apareció en la lámina 12.
       p1: { total: p1.total, cerrados: p1.cerrados, abiertos: p1.abiertos,
-            tramite: p1.tramite || 0, atrasados: p1.vencidos, enCliente: p1.esperandoCliente || 0 },
+            tramite: p1.tramite || 0, atrasados: p1.vencidos, enCliente: p1.esperandoCliente || 0, ...plazos(p1) },
       p2: prio(D.dt.tipos.P2),
       det: { total: D.dt.global.total, cerrados: D.dt.global.cerrados,
              abiertos: D.dt.global.abiertos, tramite: D.dt.global.tramite || 0,

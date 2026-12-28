@@ -189,6 +189,12 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   es `tenencia()` y en la PPT `B.tenencia()` (`ppt_comun.js`). Las tablas de avance no repiten esos
   abiertos y **no llevan columna ESTADO** (la quitó el usuario el mismo día); el estado del proyecto
   solo se ve en la portada de la suite.
+- **Lo que está en poder de BSMT se abre en plazo, atrasado y sin fecha** *(pedido del usuario,
+  28-12-2026)*. «Sin fecha» va aparte porque sin fecha comprometida no se puede afirmar que esté en
+  plazo: al 28-12 son 174 de los 184 de Arqueros. Cliente + los tres suman los abiertos, y la auditoría lo comprueba.
+- **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
+  una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
+  `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.
 - **Desaladora, en revisión del cliente** = abierto con «Fecha Cierre Contratista» y sin validación. Al
   28-12 no hay ninguno. Si el listado no trae la columna, `declaraRevision` queda en falso y se dice.
 - **El libro de punch puede traer VARIOS listados.** Se lee el de «Fecha de Emisión» más nueva y, a

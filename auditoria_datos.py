@@ -413,6 +413,16 @@ if DES_P:
             chk((_j["total"], _j["abiertos"], _j["esperandoCliente"]) == (len(_x), len(_ab), _rv),
                 f"Desaladora · {_k}: total, abiertos y en revisión contra el Excel",
                 f"Excel {len(_x)}/{len(_ab)}/{_rv} · JSON {_j['total']}/{_j['abiertos']}/{_j['esperandoCliente']}")
+# Lo que la portada declara en poder de BSMT, en plazo + atrasado + sin fecha, más
+# lo que revisa el cliente, tiene que ser el abierto. Proyecto a proyecto.
+for _p in kp["proyectos"]:
+    for _k in ("p1", "p2"):
+        _q = (_p.get("cierre") or {}).get(_k)
+        if _q and "bsmtEnPlazo" in _q:
+            _partes = [_q["enCliente"], _q["bsmtEnPlazo"], _q["bsmtAtrasados"], _q["bsmtSinFecha"]]
+            chk(sum(_partes) == _q["abiertos"] and min(_partes) >= 0,
+                f"Portada · {_p['nombre']} {_k.upper()}: cliente + BSMT en plazo, atrasado y sin fecha = abiertos",
+                f"{_partes} vs {_q['abiertos']}")
 _mv = des["punch"].get("movimiento")
 if _mv:
     for _k in ("P1", "P2"):
