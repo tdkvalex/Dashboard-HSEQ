@@ -194,7 +194,7 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   plazo: al 28-12 son 174 de los 184 de Arqueros. Cliente + los tres suman los abiertos, y la auditoría lo comprueba.
 - **La PPT de Cierre QAQC trae solo P1 y P2** *(pedido del usuario, 28-12-2026)*: ni P0, ni P3, ni P4,
   tampoco dentro de un total («2.181 detalles» los sumaba). Un proyecto sin P1 ni P2 abiertos no lleva
-  lámina de Frente 3. El panel sí las sigue mostrando, aparte. `verificar_suite.py` falla si reaparecen.
+  lámina de Frente 3. El panel sí las sigue mostrando, aparte: lo confirmó el usuario, no volver a preguntarlo. `verificar_suite.py` falla si reaparecen.
 - **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
   una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.
