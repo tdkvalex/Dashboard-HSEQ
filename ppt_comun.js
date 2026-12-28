@@ -101,24 +101,6 @@ const lectura = (variantes) => {
   return [v.h, v.d];
 };
 
-// Etiquetas de los gráficos: número blanco sobre segmentos de ≥4,5:1.
-const ETIQ = { showValue: true, dataLabelPosition: "ctr", dataLabelFontFace: FT,
-  dataLabelFontSize: 11, dataLabelColor: "FFFFFF", dataLabelFontBold: true };
-const BARRAS = {
-  barDir: "bar", barGrouping: "stacked", ...ETIQ,
-  titleFontFace: FT, titleFontSize: 13, titleColor: C.ink, showTitle: true,
-  showLegend: true, legendPos: "b", legendFontFace: FT, legendFontSize: 11, legendColor: C.ink2,
-  catAxisLabelFontFace: FT, catAxisLabelColor: C.ink, catAxisLabelFontBold: true,
-  catAxisLineShow: false, catAxisOrientation: "maxMin",
-  valAxisHidden: true, valAxisLineShow: false,
-  valGridLine: { style: "none" }, catGridLine: { style: "none" },
-  chartArea: { fill: { color: C.white } },
-};
-/** Un segmento más angosto que su número lo dibuja encima del vecino («1» sobre
- *  «130»). Bajo este umbral el número no se imprime en la barra: el total y el
- *  detalle chico van escritos en la etiqueta de la fila. */
-const soloSi = (minimo) => `[<${minimo}]"";#,##0`;
-const minimoVisible = (maximo, anchoBarra) => Math.ceil(maximo * 0.20 / Math.max(anchoBarra, 0.5));
 
 // =====================================================================
 function crear(p, opt) {
@@ -261,7 +243,7 @@ function crear(p, opt) {
       align: c.al || "right", valign: "bottom", charSpacing: 0.4 }));
     let y = y0 + hE + 0.07; raya(s, x0, y, W, C.steel, 1); y += 0.02;
     const pt = o.pt || 11.5, ptS = o.ptSub || 9.5;
-    const haySub = filas.some((f) => f.some((c) => c && c.sub));
+    const haySub = filas.some((f) => f.some((c) => c && typeof c === "object" && c.sub));
     const natural = Math.max(0.28, (pt * 1.22 + (haySub ? ptS * 1.25 : 0)) / 72 + 0.05);
     const fijas = filas.filter((f) => f.rh), rhC = Math.max(o.rhMin || natural, Math.min(o.rh || 0.4, ((o.y1 || 6.9) - y - fijas.reduce((a, f) => a + f.rh, 0)) / Math.max(filas.length - fijas.length, 1)));
     filas.forEach((f, i) => {
@@ -400,9 +382,67 @@ function crear(p, opt) {
     });
   }
 
-  return { T, caja, dot, raya, tenencia, cabenJuntas, lienzo, footer, cabeza, portada, tarjetas, lecturas, pastilla, tabla,
+  /** Barras con los números FUERA de la barra, en columnas alineadas a su derecha.
+   *  Dentro de un segmento angosto el número no cabía: se montaba en el vecino o
+   *  había que esconderlo. Aquí se lee siempre, y la cabecera de cada columna, con
+   *  su color, hace de leyenda. *Pedido por el usuario (28-12-2026).*
+   *  o: {x, y, w, h, titulo, unidad, filas:[{t, sub, v:[[…] por bloque]}],
+   *      bloques:[{t, color, series:[{t, color}]}], cien, total, pie}
+   *  `cien`: cada barra es el 100% de su fila. Sin él, los bloques comparten escala,
+   *  para que 101 no se vea igual de largo que 114; si uno es más de tres veces el
+   *  otro, cada uno usa la suya —si no, el chico quedaba en un hilo— y se dice al pie. */
+  function barras(s, o) {
+    const { x, y, w, h, filas } = o, pad = 0.18, sum = (v) => v.reduce((a, b) => a + (b || 0), 0);
+    caja(s, x, y, w, h, C.white, { linea: "E1E7EE" });
+    let yy = y + 0.1;
+    if (o.titulo) { T(s, o.titulo, { x: x + pad, y: yy, w: w - 2 * pad, h: 0.3, fontSize: cuerpo([{ t: o.titulo, b: true }], w - 2 * pad, 0.3, 12.5, 9), bold: true, color: C.ink, valign: "middle" }); yy += 0.36; }
+    // Una serie que está en cero en toda la tabla no ocupa columna.
+    const bl = o.bloques.map((b, i) => { const vis = b.series.map((q, k) => k).filter((k) => filas.some((f) => f.v[i][k])); return { ...b, i, vis, col: vis.length > 1 ? vis.length + 1 : 1 }; });
+    const pt = filas.length > 8 ? 10.5 : 11.5, wl = Math.min(w * 0.34, Math.max(0.9, ...filas.map((f) => ancho(f.t, pt, { bold: true }) + 0.12), ...filas.map((f) => (f.sub ? ancho(f.sub, 8.5) + 0.12 : 0))));
+    const wb = (w - 2 * pad - wl) / bl.length, yB = yy;
+    // La columna mide lo que su palabra más larga: «RECHAZADA» no se parte en dos.
+    const pal = bl.flatMap((b) => b.vis.map((k) => b.series[k].t)).concat("TOTAL").flatMap((t) => t.toUpperCase().split(/\s+/)), larga = (q) => Math.max(...pal.map((t) => ancho(t, q, { bold: true })));
+    const wc = Math.min(Math.max(o.wCol || 0.6, larga(8.5) + 0.12), (wb * 0.72) / Math.max(...bl.map((b) => b.col))); let pC = 8.5; while (pC > 6 && larga(pC) > wc - 0.09) pC -= 0.25;
+    if (bl.length > 1) {
+      bl.forEach((b, n) => { const bx = x + pad + wl + n * wb; T(s, b.t, { x: bx + 0.1, y: yy, w: wb - 0.2, h: 0.26, fontSize: 13, bold: true, color: b.color, align: "center", valign: "middle" }); caja(s, bx + 0.12, yy + 0.29, wb - 0.24, 0.04, b.color, { radio: 0 }); });
+      yy += 0.4;
+    }
+    const topes = bl.map((b) => Math.max(1, ...filas.map((f) => sum(f.v[b.i])))), propia = !o.cien && Math.max(...topes) > 3 * Math.min(...topes);
+    const pie = [o.pie, propia ? `${bl.map((b) => b.t.split(" ")[0]).join(" y ")} usan escalas distintas en las barras.` : ""].filter(Boolean).join(" ");
+    const cab = 0.42, tot = o.total !== false && filas.length > 1, rh = Math.min(0.92, (y + h - 0.1 - (pie ? 0.26 : 0) - yy - cab) / (filas.length + (tot ? 1 : 0))), gr = rh > 0.7 ? 1.25 : 1;
+    T(s, (o.unidad || "").toUpperCase(), { x: x + pad, y: yy, w: wl, h: cab - 0.06, fontSize: 8.5, bold: true, color: C.ink2, valign: "bottom" });
+    const colX = (b, n, k) => x + pad + wl + (n + 1) * wb - (b.col - k) * wc - 0.04;
+    bl.forEach((b, n) => {
+      const cs = b.vis.map((k) => b.series[k]).concat(b.vis.length > 1 ? [{ t: "Total", color: C.ink }] : []);
+      cs.forEach((q, k) => { const cx = colX(b, n, k);
+        T(s, q.t.toUpperCase(), { x: cx + 0.02, y: yy, w: wc - 0.04, h: cab - 0.1, fontSize: pC, bold: true, color: q.color, align: "right", valign: "bottom" });
+        caja(s, cx + 0.08, yy + cab - 0.08, wc - 0.1, 0.05, q.color, { radio: 0 }); });
+    });
+    yy += cab; raya(s, x + pad, yy, w - 2 * pad, C.steel, 1);
+    const pinta = (f, i, esTot) => {
+      if (esTot) caja(s, x + pad, yy, w - 2 * pad, rh, "E6ECF3", { radio: 0 }); else if (i) raya(s, x + pad, yy, w - 2 * pad);
+      const pl = pt * (esTot ? 1.08 : gr), hs = f.sub ? 0.16 * gr : 0, ht = pl * 1.25 / 72;
+      T(s, f.t, { x: x + pad + 0.04, y: yy + (rh - ht - hs) / 2, w: wl - 0.06, h: ht, fontSize: cuerpo([{ t: f.t, b: true }], wl - 0.06, ht + 0.01, pl, 7.5), bold: true, color: C.ink, valign: "middle" });
+      if (f.sub) T(s, f.sub, { x: x + pad + 0.04, y: yy + (rh - ht - hs) / 2 + ht, w: wl - 0.06, h: hs, fontSize: cuerpo(f.sub, wl - 0.06, hs + 0.01, 8.5 * gr, 7), color: C.ink2, valign: "middle" });
+      bl.forEach((b, n) => {
+        const v = f.v[b.i], t = sum(v), bx = x + pad + wl + n * wb + 0.1, bw = wb - b.col * wc - 0.22, hb = Math.min(0.42, rh * 0.52);
+        if (!esTot) {
+          if (o.cien || t) { let px = bx; const esc = bw / (o.cien ? Math.max(t, 1) : propia ? topes[n] : Math.max(...topes));
+            b.vis.forEach((k) => { if (!v[k]) return; const an = Math.max(0.035, v[k] * esc); caja(s, px, yy + (rh - hb) / 2, Math.min(an, bx + bw - px), hb, b.series[k].color, { radio: 0 }); px += an; }); }
+        }
+        b.vis.map((k) => [v[k] || 0, b.series[k].color]).concat(b.vis.length > 1 ? [[t, C.ink]] : []).forEach(([val, col], k) => T(s, nf(val), { x: colX(b, n, k), y: yy, w: wc - 0.02, h: rh, fontSize: (esTot ? 13.5 : 12.5) * gr, bold: !!val, color: val ? col : "9AA5B1", align: "right", valign: "middle" }));
+      });
+      yy += rh;
+    };
+    filas.forEach((f, i) => pinta(f, i));
+    if (tot) pinta({ t: "Total", v: o.bloques.map((b, i) => b.series.map((q, k) => filas.reduce((a, f) => a + (f.v[i][k] || 0), 0))) }, filas.length, true);
+    if (bl.length > 1) bl.forEach((b, n) => s.addShape(p.ShapeType.line, { x: x + pad + wl + n * wb, y: yB, w: 0, h: yy - yB, line: { color: "A9B6C4", width: 1.5 } }));
+    if (pie) T(s, pie, { x: x + pad, y: y + h - 0.28, w: w - 2 * pad, h: 0.22, fontSize: 9.5, italic: true, color: C.ink2, valign: "middle" });
+  }
+
+  return { T, caja, dot, raya, barras, tenencia, cabenJuntas, lienzo, footer, cabeza, portada, tarjetas, lecturas, pastilla, tabla,
            foco, prioridades, laminas: () => n - 1 };
 }
 
 module.exports = { C, FT, FH, X0, X1, ANCHO, nf, pctN, pct, pc, plural, corta, signo, lista, z, ancho, lineas, alto, cuerpo,
-  colorAvance, COLOR_EST, lectura, ETIQ, BARRAS, soloSi, minimoVisible, crear };
+  colorAvance, COLOR_EST, lectura, crear };

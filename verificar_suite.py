@@ -322,6 +322,9 @@ def revisar_foco(ruta):
         for sh in s.shapes:      # los gráficos también nombran prioridades
             if sh.has_chart:
                 g = sh.chart
+                if "BAR" in str(g.chart_type):
+                    malos.append(f"Lámina {n} trae un gráfico de barras nativo: en los segmentos angostos "
+                                 f"el número se pierde. Usar `B.barras`, que los pone en columnas")
                 txt += "\n" + (g.chart_title.text_frame.text if g.has_title else "") + "\n" + "\n".join(x.name or "" for x in g.series)
         accion = "esfuerzo" in txt.lower()
         for linea in (l.strip() for l in txt.split("\n") if l.strip()):

@@ -195,6 +195,9 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
 - **La PPT de Cierre QAQC trae solo P1 y P2** *(pedido del usuario, 28-12-2026)*: ni P0, ni P3, ni P4,
   tampoco dentro de un total («2.181 detalles» los sumaba). Un proyecto sin P1 ni P2 abiertos no lleva
   lámina de Frente 3. El panel sí las sigue mostrando, aparte: lo confirmó el usuario, no volver a preguntarlo. `verificar_suite.py` falla si reaparecen.
+- **En las PPT los números van FUERA de las barras** *(pedido del usuario, 28-12-2026)*: `B.barras()` dibuja
+  la barra y pone cada cifra en una columna alineada, con el color de su segmento. Dentro de un segmento
+  angosto el número no cabía. Vale para las tres PPT; el verificador falla si vuelve un gráfico de barras nativo.
 - **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
   una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.

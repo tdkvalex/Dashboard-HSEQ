@@ -13,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pctN, pct, plural, corta, lista, z, BARRAS, soloSi, minimoVisible, X0, ANCHO, COLOR_EST } = K;
+const { C, nf, pctN, pct, plural, corta, lista, X0, ANCHO, COLOR_EST } = K;
 
 const AQUI = __dirname;
 const D = JSON.parse(fs.readFileSync(path.join(AQUI, "datos_nc.json"), "utf8"));
@@ -128,8 +128,8 @@ s = p.addSlide(); B.lienzo(s, false);
 y = B.cabeza(s, "Novedades del período", SEM.total ? `${plural(SEM.total, "hallazgo nuevo", "hallazgos nuevos")} y ${sinCierres(CIE.length)} en la semana` : CIE.length ? `Sin hallazgos nuevos y ${plural(CIE.length, "cierre", "cierres")} en la semana` : "Una semana sin movimiento",
   `Semana informada: lunes ${SEM.desde} a domingo ${SEM.hasta}.` + (SEM.total ? ` ${desg(SEM)}; ${SEM.abiertas === SEM.total ? "siguen abiertos" : `${nf(SEM.abiertas)} siguen abiertos`}.` : ""));
 const TD = SEM.tendencia, lblT = TD.map((w) => `${w.acumulada ? `${w.semanas} sem. previas` : `${w.desde} al ${w.hasta}`}  (${nf(w.total)})`);
-s.addChart(p.ChartType.bar, [{ name: "Ya cerrados", labels: lblT, values: TD.map((w) => z(w.total - w.abiertas)) }, { name: "Aún abiertos", labels: lblT, values: TD.map((w) => z(w.abiertas)) }],
-  { ...BARRAS, x: X0, y, w: 6.6, h: 2.45, chartColors: [C.blue, C.crit], title: "Hallazgos levantados por semana", catAxisLabelFontSize: 10, barGapWidthPct: 35 });
+B.barras(s, { x: X0, y, w: 6.6, h: 2.45, total: false, unidad: "Semana", titulo: "Hallazgos levantados por semana", bloques: [{ series: [{ t: "Ya cerrados", color: C.blue }, { t: "Aún abiertos", color: C.crit }] }],
+  filas: TD.map((w) => ({ t: w.acumulada ? `${w.semanas} sem. previas` : `${w.desde} al ${w.hasta}`, v: [[w.total - w.abiertas, w.abiertas]] })) });
 [["LEVANTADOS", SEM.total, SEM.total ? Object.entries(SEM.porProyecto).map(([e, v]) => `${e}: ${nf(v.total)}`).join("\n") : "Ninguno en la semana", SEM.total ? C.crit : C.goodD],
  ["CERRADOS", CIE.length, CIE.length ? agrupa(CIE, (x) => x.proy).replace(/ · /g, "\n") : "Ninguno en la semana", CIE.length ? C.goodD : C.ink2],
  ["EMITIDOS DESPUÉS", POS.length, POS.length ? `${agrupa(POS, (x) => x.proy)}. Se informan el próximo corte` : `Ninguno entre el ${SEM.hasta} y el corte`, POS.length ? C.warnD : C.ink2]].forEach(([t, n, d, c], i) => {
@@ -146,7 +146,7 @@ const MAXM = 6;
 if (movs.length) {
   B.T(s, "UNO A UNO" + (movs.length > MAXM ? ` · SE LISTAN ${MAXM} DE ${nf(movs.length)}; EL RESTO ESTÁ EN EL PANEL` : ""), { x: X0, y, w: 11, h: 0.24, fontSize: 10.5, bold: true, color: C.copperT, charSpacing: 1 });
   B.tabla(s, [{ t: "MOVIMIENTO", w: 1.35, al: "left" }, { t: "FECHA", w: 0.95, al: "left" }, { t: "FRENTE", w: 1.0, al: "left" }, { t: "N°", w: 1.25, al: "left" }, { t: "ORIGEN", w: 1.5, al: "left" }, { t: "DISCIPLINA", w: 1.2, al: "left" }, { t: "TÍTULO", w: 5.0, al: "left" }],
-    movs.slice(0, MAXM).map(([t, f, x, c]) => [{ txt: t, bold: true, color: c }, f, x.proy, x.n || "—", emi(x.emision), corta(x.especialidad, 18), { txt: corta(x.titulo, 105), multi: true, size: 10 }]), y + 0.28, { rh: 0.42, pt: 10.5, y1: 6.88 });
+    movs.slice(0, MAXM).map(([t, f, x, c]) => [{ txt: t, bold: true, color: c }, f, x.proy, x.n || "—", emi(x.emision), corta(x.especialidad, 18), { txt: corta(x.titulo, 220), multi: true, size: 10 }]), y + 0.28, { rh: 0.42, pt: 10.5, y1: 6.88 });
 }
 B.footer(s, false, CAP, "consolidado");
 
@@ -158,12 +158,10 @@ const viaCl = G.porEmision["Externa Cliente"] || { total: 0 };
 y = B.cabeza(s, "Origen del hallazgo", viaCl.total > R.internas ? `El cliente levanta ${pct(viaCl.total, R.total)} de los hallazgos` : `Besalco detecta ${pc1(G.autodeteccion)} de los hallazgos`,
   "Interna es autodetección: la levanta Besalco antes que nadie. La externa la levanta el cliente, y compromete el contrato, o un subcontrato.");
 const vias = EMISIONES.filter((k) => (G.porEmision[k] || {}).total > 0), hG = 2.5;
-const lblP = PROY.map((x) => `${x.nombre}  (${nf(x.resumen.total)})`);
-s.addChart(p.ChartType.bar, vias.map((k) => ({ name: emi(k), labels: lblP, values: PROY.map((x) => z((x.porEmision[k] || {}).total || 0)) })),
-  { ...BARRAS, barGrouping: "percentStacked", x: X0, y, w: 7.0, h: hG, chartColors: vias.map((k) => COL_EMI[k]), title: "Por frente y vía de emisión · cada barra es el 100% del frente", catAxisLabelFontSize: 11, barGapWidthPct: 45, legendFontSize: 10 });
-const tipos = Object.entries(G.porTipo).sort((a, b) => b[1].total - a[1].total), lblTp = tipos.map(([t, v]) => `${corta(t, 22)}  ${nf(v.total)}`);
-s.addChart(p.ChartType.bar, [{ name: "Cerrados", labels: lblTp, values: tipos.map(([, v]) => z(v.cerradas)) }, { name: "Abiertos", labels: lblTp, values: tipos.map(([, v]) => z(v.abiertas)) }],
-  { ...BARRAS, x: 7.65, y, w: 5.18, h: hG, chartColors: [C.blue, C.crit], title: "Por tipo", catAxisLabelFontSize: 10, barGapWidthPct: 45, legendFontSize: 10, dataLabelFormatCode: soloSi(minimoVisible(tipos[0][1].total, 3)) });
+B.barras(s, { x: X0, y, w: 7.0, h: hG, cien: true, total: false, unidad: "Frente", titulo: "Por frente y vía de emisión: cada barra es el 100% del frente", wCol: 0.78,
+  bloques: [{ series: vias.map((k) => ({ t: emi(k).replace("Externa · ", "").replace(/ \(Besalco\)/, ""), color: COL_EMI[k] })) }], filas: PROY.map((x) => ({ t: x.nombre, v: [vias.map((k) => (x.porEmision[k] || {}).total || 0)] })) });
+const tipos = Object.entries(G.porTipo).sort((a, b) => b[1].total - a[1].total);
+B.barras(s, { x: 7.65, y, w: 5.18, h: hG, total: false, unidad: "Tipo", titulo: "Por tipo", bloques: [{ series: [{ t: "Cerrados", color: C.blue }, { t: "Abiertos", color: C.crit }] }], filas: tipos.map(([t, v]) => ({ t, v: [[v.cerradas, v.abiertas]] })) });
 y += hG + 0.2;
 const filV = vias.map((k) => { const v = G.porEmision[k]; return [{ txt: emi(k), bold: true, color: COL_EMI[k] }, nf(v.total), nf(v.cerradas), pct(v.cerradas, v.total), { txt: v.abiertas ? nf(v.abiertas) : "—", color: v.abiertas ? C.crit : C.ink2 }, { txt: v.atrasadas ? nf(v.atrasadas) : "—", color: v.atrasadas ? C.crit : C.ink2 }, v.promedioCierre == null ? "—" : `${nf(v.promedioCierre)} días`]; });
 const fT = ["Todas las vías", nf(R.total), nf(R.cerradas), pct(R.cerradas, R.total), nf(R.abiertas), nf(R.atrasadas), R.promedioCierre == null ? "—" : `${nf(R.promedioCierre)} días`]; fT.total = true; filV.push(fT);
@@ -187,9 +185,8 @@ y = B.cabeza(s, "Lo que sigue abierto", R.abiertas ? `${nf(R.atrasadas)} de ${nf
 const COL_ANT = { "1-30 días": C.goodD, "31-90 días": C.blue, "91-180 días": C.warnD, "181-365 días": C.copperD, "Más de un año": C.crit };
 const tr = Object.entries(ANT).filter(([, v]) => v > 0), conAb = PROY.filter((x) => x.resumen.abiertas).sort((a, b) => b.resumen.abiertas - a.resumen.abiertas);
 if (tr.length) {
-  const lb = conAb.map((x) => `${x.nombre}  (${nf(x.resumen.abiertas)})`);
-  s.addChart(p.ChartType.bar, tr.map(([t]) => ({ name: t, labels: lb, values: conAb.map((x) => z((x.antiguedad || {})[t] || 0)) })),
-    { ...BARRAS, x: X0, y, w: 7.0, h: 2.55, chartColors: tr.map(([t]) => COL_ANT[t]), title: `Antigüedad de los ${nf(R.abiertas)} abiertos, por frente`, catAxisLabelFontSize: 12, barGapWidthPct: 45 });
+  B.barras(s, { x: X0, y, w: 7.0, h: 2.55, unidad: "Frente", titulo: `Antigüedad de los ${nf(R.abiertas)} abiertos, por frente`, bloques: [{ series: tr.map(([t]) => ({ t, color: COL_ANT[t] })) }],
+    filas: conAb.map((x) => ({ t: x.nombre, v: [tr.map(([t]) => (x.antiguedad || {})[t] || 0)] })) });
   const resp = agrupa(D.abiertas, quien, 3), est = agrupa(D.abiertas, (a) => a.estatus, 4);
   B.caja(s, 7.65, y, 5.18, 2.55, C.navy);
   B.T(s, "QUIÉN LOS TIENE Y EN QUÉ ESTÁN", { x: 7.95, y: y + 0.18, w: 4.6, h: 0.24, fontSize: 11, bold: true, color: C.copperL, charSpacing: 1.2 });
@@ -315,10 +312,9 @@ OBRAS.forEach((X, idx) => {
     { t: "Velocidad de cierre", p: v.medianaCierre == null ? "—" : nf(v.medianaCierre), v: "días de mediana", color: C.copperT, d: v.maxCierre == null ? "" : `El más lento tomó ${nf(v.maxCierre)} días` },
     { t: "La semana", p: `${nf(W.total)} / ${nf(cie.length)}`, v: "nuevos / cerrados", color: W.total > cie.length ? C.crit : cie.length ? C.goodD : C.neutral, d: `Del ${W.desde.slice(0, 5)} al ${W.hasta.slice(0, 5)}` + (pos.length ? ` · ${nf(pos.length)} más después` : "") },
   ]) + 0.2;
-  const esp = Object.entries(X.porEspecialidad).sort((a, b) => b[1].total - a[1].total).slice(0, 8), mx = esp[0][1].total, hG2 = 6.88 - yy;
-  const lE = esp.map(([e, w]) => `${corta(e, 18)}  ${nf(w.total)}`);
-  s.addChart(p.ChartType.bar, [{ name: "Cerrados", labels: lE, values: esp.map(([, w]) => z(w.cerradas)) }, { name: "Abiertos", labels: lE, values: esp.map(([, w]) => z(w.abiertas)) }],
-    { ...BARRAS, x: X0, y: yy, w: 7.9, h: hG2, chartColors: [C.blue, C.crit], title: nEsp > 8 ? `Las 8 especialidades con más hallazgos, de ${nf(nEsp)}` : "Hallazgos por especialidad", catAxisLabelFontSize: 10.5, barGapWidthPct: 35, dataLabelFormatCode: soloSi(minimoVisible(mx, 5.6)) });
+  const esp = Object.entries(X.porEspecialidad).sort((a, b) => b[1].total - a[1].total).slice(0, 8), hG2 = 6.88 - yy;
+  B.barras(s, { x: X0, y: yy, w: 7.9, h: hG2, total: false, unidad: "Especialidad", titulo: nEsp > 8 ? `Las 8 especialidades con más hallazgos, de ${nf(nEsp)}` : "Hallazgos por especialidad",
+    bloques: [{ series: [{ t: "Cerrados", color: C.blue }, { t: "Abiertos", color: C.crit }] }], filas: esp.map(([e, w]) => ({ t: e, v: [[w.cerradas, w.abiertas]] })) });
   B.caja(s, 8.6, yy, 4.23, hG2, C.navy);
   B.T(s, "QUIÉN LOS LEVANTA", { x: 8.85, y: yy + 0.16, w: 3.7, h: 0.24, fontSize: 11, bold: true, color: C.copperL, charSpacing: 1.2 });
   const eV = EMISIONES.filter((k) => (X.porEmision[k] || {}).total > 0), rE = Math.min(0.56, (hG2 - 1.05) / eV.length);
@@ -341,14 +337,14 @@ OBRAS.forEach((X, idx) => {
     const cabe = Math.max(3, Math.floor((yCorte - yy - 0.6) / 0.36)), l = abX.slice(0, cabe);
     yy = B.tabla(s, [{ t: "N°", w: 0.95, al: "left" }, { t: "ORIGEN", w: 1.4, al: "left" }, { t: "DISCIPLINA", w: 1.15, al: "left" }, { t: "RESPONSABLE", w: 1.75, al: "left" }, { t: "ESTATUS", w: 1.4, al: "left" }, { t: "DÍAS ABIERTO", w: 0.75 }, { t: "TÍTULO", w: 4.9, al: "left" }],
       l.map((a) => [{ txt: a.n || "—", bold: true }, { txt: emi(a.emision), color: a.origen === "Interna" ? C.blue : C.copperT }, corta(a.especialidad, 18), { txt: corta(String(a.responsable).replace(/\s*\n\s*/g, " "), 44), multi: true }, a.estatus,
-        { txt: nf(a.dias), bold: true, color: a.dias > 180 ? C.crit : a.atrasada ? C.warnD : C.ink }, { txt: corta(a.titulo, 110), multi: true, size: 10 }]), yy, { rh: 0.5, pt: 10.5, y1: abX.length > cabe ? yCorte - 0.3 : yCorte - 0.05 });
+        { txt: nf(a.dias), bold: true, color: a.dias > 180 ? C.crit : a.atrasada ? C.warnD : C.ink }, { txt: corta(a.titulo, 220), multi: true, size: 10 }]), yy, { rh: 0.5, pt: 10.5, y1: yCorte - 0.32 });
     B.T(s, (abX.length > cabe ? `Se listan los ${nf(cabe)} más antiguos de ${nf(abX.length)}; el resto está en el panel. ` : "") + "Días en rojo: más de 180. En ámbar: fuera de plazo.", { x: X0, y: yy + 0.04, w: 11, h: 0.24, fontSize: 9.5, italic: true, color: C.ink2, valign: "middle" });
     yy += 0.38;
   }
   if (mv.length) {
     B.T(s, "LO QUE SE MOVIÓ EN LA SEMANA" + (mv.length > 3 ? ` · 3 DE ${nf(mv.length)}` : ""), { x: X0, y: yy, w: 9, h: 0.24, fontSize: 10.5, bold: true, color: C.copperT, charSpacing: 1 });
     B.tabla(s, [{ t: "", w: 0.95, al: "left" }, { t: "FECHA", w: 1.0, al: "left" }, { t: "N°", w: 1.3, al: "left" }, { t: "DISCIPLINA", w: 1.3, al: "left" }, { t: "TARDÓ", w: 0.9 }, { t: "TÍTULO", w: 6.9, al: "left" }],
-      mv.slice(0, 3).map(([t, f, x, c]) => [{ txt: t, bold: true, color: c }, f, x.n || "—", corta(x.especialidad, 18), x.dias == null || t === "Nuevo" ? "—" : `${nf(x.dias)} días`, { txt: corta(x.titulo, 120), multi: true, size: 10 }]), yy + 0.22, { rh: 0.4, pt: 10.5, y1: 6.9 });
+      mv.slice(0, 3).map(([t, f, x, c]) => [{ txt: t, bold: true, color: c }, f, x.n || "—", corta(x.especialidad, 18), x.dias == null || t === "Nuevo" ? "—" : `${nf(x.dias)} días`, { txt: corta(x.titulo, 220), multi: true, size: 10 }]), yy + 0.22, { rh: 0.4, pt: 10.5, y1: 6.9 });
   }
   B.footer(s, false, CAP, X.nombre);
 });

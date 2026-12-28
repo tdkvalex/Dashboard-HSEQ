@@ -20,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pctN, pct, pc, plural, signo, lista, z, lectura, BARRAS, soloSi, minimoVisible, X0, ANCHO, colorAvance } = K;
+const { C, nf, pctN, pct, pc, plural, signo, lista, lectura, X0, ANCHO, colorAvance } = K;
 
 const AQUI = __dirname;
 const leer = (f) => { const r = path.join(AQUI, f); return fs.existsSync(r) ? JSON.parse(fs.readFileSync(r, "utf8")) : null; };
@@ -354,9 +354,9 @@ if (PROY.length > 1) {
       PROY.map((q) => { const x = porQueAtraso(q); return x ? ` En ${q.nombre} los atrasados bajan porque ${nf(x.ref)} cambiaron de fecha, no porque se cerraran.` : ""; }).join(""));
     // Un proyecto sin corte esa semana conserva su último valor.
     const val = (q, k) => { let u = null; return sem.map((d) => { const h = q.serie.filter((v) => lunes(v.corte) === d).pop(); if (h && h[k]) u = h[k].abiertos; return u; }); };
-    ["P1", "P2"].forEach((k, i) => s.addChart(p.ChartType.line, PROY.map((q) => ({ name: q.nombre, labels: sem.map((d) => ddmm(d).replace("-", "/")), values: val(q, k) })), {
+    ["P1", "P2"].forEach((k, i) => s.addChart(p.ChartType.line, PROY.map((q) => ({ name: `${q.nombre}: ${nf(q.P[k].abiertos)}`, labels: sem.map((d) => ddmm(d).replace("-", "/")), values: val(q, k) })), {
       x: X0 + i * 6.235, y: y2, w: 6.095, h: 2.5, chartColors: [C.crit, C.blue, C.warnD], lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
-      showTitle: true, title: `${k} abiertos por corte`, titleFontFace: K.FT, titleFontSize: 13, titleColor: C.ink,
+      showTitle: true, title: `${k} abiertos por corte (en la leyenda, el último)`, titleFontFace: K.FT, titleFontSize: 13, titleColor: C.ink,
       showLegend: true, legendPos: "b", legendFontFace: K.FT, legendFontSize: 11, legendColor: C.ink2,
       catAxisLabelFontFace: K.FT, catAxisLabelFontSize: 9, catAxisLabelColor: C.ink2, catAxisLabelFrequency: Math.ceil(sem.length / 8),
       valAxisLabelFontFace: K.FT, valAxisLabelFontSize: 9, valAxisLabelColor: C.ink2, valAxisLabelFormatCode: "#,##0", valAxisMinVal: 0,
@@ -476,10 +476,8 @@ PROY.forEach((q) => {
        : `Terminada es la carpeta aprobada por el cliente. ${nf(entT)} de ${nf(q.carp.total)} ya fueron entregadas (${pct(entT, q.carp.total)}).`);
   const areasC = q.areas.slice().sort((a, b) => { const f = (k) => nCarp(q.carpArea(k)) - term(q.carpArea(k)); return f(b) - f(a); });
   const vivos = q.estados.filter(([e]) => q.carpTot[e] > 0);
-  s.addChart(p.ChartType.bar, vivos.map(([e]) => ({ name: e, labels: areasC.map((a) => `${a}  (${nf(nCarp(q.carpArea(a)))})`), values: areasC.map((a) => z(q.carpArea(a)[e] || 0)) })), {
-    ...BARRAS, barGrouping: "percentStacked", x: X0, y: yC, w: 8.0, h: 6.88 - yC, chartColors: vivos.map(([, , c]) => c),
-    title: `Carpetas por ${q.area} y ${av ? "tramo de avance" : "estado"} · cada barra es el 100% de su ${q.area}`,
-    catAxisLabelFontSize: av ? 10.5 : 13, barGapWidthPct: q.areas.length > 5 ? 35 : 60 });
+  B.barras(s, { x: X0, y: yC, w: 8.0, h: 6.88 - yC, cien: true, unidad: q.area, titulo: `Carpetas por ${q.area} y ${av ? "tramo de avance" : "estado"}: cada barra es el 100% de su ${q.area}`,
+    bloques: [{ series: vivos.map(([e, , c]) => ({ t: e, color: c })) }], filas: areasC.map((a) => ({ t: a, sub: av ? "" : q.nomArea(a) || "", v: [vivos.map(([e]) => q.carpArea(a)[e] || 0)] })) });
   const xp = 8.7, wp = 12.83 - xp, hp = 6.88 - yC;
   B.caja(s, xp, yC, wp, hp, C.white, { linea: "E1E7EE" });
   B.T(s, av ? "AVANCE DE LAS CARPETAS" : "ESTADO Y DE QUIÉN DEPENDE", { x: xp + 0.25, y: yC + 0.16, w: wp - 0.5, h: 0.24, fontSize: 11, bold: true, color: C.copperT, charSpacing: 1 });
@@ -522,28 +520,12 @@ PROY.forEach((q) => {
     `Atrasado es el abierto con su fecha comprometida ya cumplida al ${q.hoy}.` +
     (enCli(q.g) ? ` En revisión del cliente van los ya hechos: son ${lista(["P1", "P2"].filter((k) => enCli(q.P[k])).map((k) => `${nf(enCli(q.P[k]))} ${k}`))}${q.g.vencidosEnCliente ? `, ${nf(q.g.vencidosEnCliente)} de ellos con la fecha cumplida` : ""}.` : "") +
     (q.g0("sinFecha") ? ` ${nf(q.g0("sinFecha"))} no tienen fecha comprometida.` : ""));
-  const hD = 6.88 - yD, wG = 4.0;
-  const barra = (tit, o, x, w, tope) => {
-    const f = Object.entries(o).filter(([, v]) => v.abiertos > 0).sort((a, b) => b[1].abiertos - a[1].abiertos), mx = tope || Math.max(...f.map(([, v]) => v.abiertos));
-    const lbl = f.map(([d, v]) => `${dcorta(d)}  ${nf(v.abiertos)}`), min = minimoVisible(mx, w - 1.75);
-    if (enCli(q.g)) {
-      // «En revisión» lleva el mismo azul que en las carpetas: manos del cliente.
-      s.addChart(p.ChartType.bar, [["En BSMT, atrasados", atrEj], ["En BSMT, sin atraso", (v) => porEj(v) - atrEj(v)], ["En revisión del cliente", enCli]].map(([n, g]) => ({ name: n, labels: lbl, values: f.map(([, v]) => z(g(v))) })),
-        { ...BARRAS, x, y: yD, w, h: hD, chartColors: [C.crit, C.warnD, C.blue], title: tit, titleFontSize: 12.5, catAxisLabelFontSize: 10.5, legendFontSize: 9.5, barGapWidthPct: 45, valAxisMaxVal: mx, valAxisMinVal: 0, dataLabelFormatCode: soloSi(min) });
-      return;
-    }
-    s.addChart(p.ChartType.bar, [{ name: "Atrasados", labels: lbl, values: f.map(([, v]) => z(v.atrasados)) }, { name: q.g0("sinFecha") ? "En plazo o sin fecha" : "En plazo", labels: lbl, values: f.map(([, v]) => z(v.abiertos - v.atrasados)) }],
-      { ...BARRAS, x, y: yD, w, h: hD, chartColors: [C.crit, C.blue], title: tit, titleFontSize: 12.5, catAxisLabelFontSize: 10.5, barGapWidthPct: 45, valAxisMaxVal: mx, valAxisMinVal: 0, dataLabelFormatCode: soloSi(min) });
-  };
-  if (P1.abiertos && P2.abiertos) {
-    // Misma escala en los dos: si cada uno usara la suya, 101 P2 se verían igual
-    // de largos que 114 P1.
-    const mx = Math.max(...["P1", "P2"].flatMap((k) => Object.values(q.disc[k]).map((v) => v.abiertos)));
-    barra("P1 abiertos por disciplina", q.disc.P1, X0, wG, mx); barra("P2 abiertos por disciplina", q.disc.P2, X0 + wG + 0.15, wG, mx);
-  } else {
-    const k = P1.abiertos ? "P1" : "P2";
-    barra(`${k} abiertos por disciplina`, q.disc[k], X0, wG); barra(`${k} abiertos por ${q.area}`, q.porArea[k], X0 + wG + 0.15, wG);
-  }
+  const hD = 6.88 - yD, ds = [...new Set(["P1", "P2"].flatMap((k) => Object.keys(q.disc[k])))], deD = (k, d) => q.disc[k][d] || CERO;
+  const SER = [["En plazo", "plazo", C.copperT], ["Atrasados", "atr", C.crit], ["Sin fecha", "sf", C.neutral], ["En revisión", "cli", C.blue]];
+  const bloqD = (k, color) => ({ t: `${k} ABIERTOS`, color, series: SER.map(([t, , c]) => ({ t, color: c })) });
+  B.barras(s, { x: X0, y: yD, w: 8.2, h: hD, unidad: "Disciplina", wCol: 0.6, bloques: [bloqD("P1", C.ink), bloqD("P2", C.ink)],
+    filas: ds.map((d) => ({ t: dcorta(d), n: deD("P1", d).abiertos + deD("P2", d).abiertos, v: ["P1", "P2"].map((k) => { const x = vT(deD(k, d)); return SER.map(([, c]) => x[c]); }) })).filter((f) => f.n).sort((a, b) => b.n - a.n),
+    pie: enCli(q.g) ? "En revisión: enviados al cliente. Las demás columnas son lo que está en poder de BSMT." : "Todo lo abierto está en poder de BSMT." });
   const antg = (k) => { const a = (q.ant || {})[k]; return a && a.max ? `${k}: mediana de ${plural(a.mediana, "día", "días")}; el más antiguo, ${nf(a.max)}.` : ""; };
   B.prioridades(s, 8.83, yD, 4.0, hD, Object.entries(q.P).map(([k, v]) => ({ k, v, gestion: true })), [["Antigüedad del atraso",
     q.g.atrasados ? [antg("P1"), antg("P2")].filter(Boolean).join(" ")

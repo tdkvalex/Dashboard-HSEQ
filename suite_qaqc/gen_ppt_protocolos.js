@@ -26,7 +26,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const K = require("../ppt_comun.js");
-const { C, nf, pc, pct, plural, signo, corta, lista, z, BARRAS, X0, ANCHO } = K;
+const { C, nf, pc, pct, plural, signo, corta, lista, X0, ANCHO } = K;
 
 const AQUI = __dirname;
 const MOD = path.join(AQUI, "modulos", "protocolos.html");
@@ -271,10 +271,10 @@ s = p.addSlide(); B.lienzo(s, false);
 y = B.cabeza(s, "Dónde está lo que falta", conF.length ? `${conF[0].nombre} tiene ${nf(conF[0].enFalta)} de los ${nf(TOT.enFalta)} en falta` : "Ninguna disciplina tiene protocolos en falta",
   conF.length ? `${nf(TOT.enFalta)} protocolos en (P) o (AP) repartidos en ${plural(conF.length, "disciplina", "disciplinas")}. El color dice de qué proyecto son.` : `Las ${DISC.length} disciplinas están al día.`);
 if (conF.length) {
-  const cp = [C.blue, C.copperD, C.goodD], lb = conF.map((d) => `${d.nombre}  ${nf(d.enFalta)}`), de = (x, n) => (x.disc.find((q) => q.nombre === n) || { enFalta: 0 }).enFalta;
+  const cp = [C.blue, C.copperD, C.goodD], de = (x, n) => (x.disc.find((q) => q.nombre === n) || { enFalta: 0 }).enFalta;
   const ser = PROY.map((x, i) => ({ x, c: cp[i % 3] })).filter(({ x }) => x.enFalta);
-  s.addChart(p.ChartType.bar, ser.map(({ x }) => ({ name: x.nombre, labels: lb, values: conF.map((d) => z(de(x, d.nombre))) })),
-    { ...BARRAS, x: X0, y, w: 6.7, h: 6.55 - y, chartColors: ser.map((q) => q.c), title: "En falta por disciplina y proyecto", catAxisLabelFontSize: 11, barGapWidthPct: 45, dataLabelFormatCode: K.soloSi(K.minimoVisible(conF[0].enFalta, 4.2)) });
+  B.barras(s, { x: X0, y, w: 6.7, h: Math.min(6.55 - y, 1.3 + conF.length * 0.62), unidad: "Disciplina", titulo: "En falta por disciplina y proyecto", wCol: 0.85, bloques: [{ series: ser.map((q) => ({ t: q.x.nombre, color: q.c })) }],
+    filas: conF.map((d) => ({ t: d.nombre, v: [ser.map(({ x }) => de(x, d.nombre))] })) });
 }
 B.tabla(s, [{ t: "DISCIPLINA", w: 2.0, al: "left" }, { t: "EN FALTA", w: 0.9 }, { t: "KPI", w: 0.75 }, { t: "CERRADOS", w: 1.0 }, { t: "POR EJECUTAR (S)", w: 1.05 }, { t: "UNIVERSO", w: 1.0 }],
   DISC.map((d) => [{ txt: d.nombre, bold: true }, { txt: nf(d.enFalta), color: d.enFalta ? C.copperT : C.ink2, bold: !!d.enFalta }, { txt: pc(d.kpi), color: SEM(d.kpi)[0], bold: true }, nf(d.C), nf(d.S), nf(d.universo)]), y, { x: 7.4, ancho: 5.43, rh: 0.44, pt: 11.5, y1: 6.55 });
