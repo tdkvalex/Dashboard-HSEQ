@@ -658,8 +658,13 @@ if _pd:
     _f = tal["carpetas"]["total"] - tal["carpetas"]["en100"]
     chk(sum(_pd.values()) == _f, "Talabre · carpetas por cerrar = Besalco + cliente + sin responsable",
         f"{_pd} vs {_f}")
-    chk(all(sum(v[k] for v in tal["carpetas"]["porCerrarDeArea"].values()) == n
-            for k, n in _pd.items()), "Talabre · quién tiene cada carpeta suma por área", str(_pd))
+    if tal["carpetas"].get("ajuste"):
+        _aj = tal["carpetas"]["ajuste"]
+        nota(f"Talabre: el reparto de carpetas por cerrar ({_pd['cliente']} cliente, {_pd['besalco']} BSMT) es el "
+             f"informado el {_aj['informado']}, no el del libro ({_aj['libro'].get('cliente')} y {_aj['libro'].get('besalco')})")
+    else:
+        chk(all(sum(v[k] for v in tal["carpetas"]["porCerrarDeArea"].values()) == n
+                for k, n in _pd.items()), "Talabre · quién tiene cada carpeta suma por área", str(_pd))
 
 # Recepción del listado de llaves: hito de subsistema que el usuario pidió
 # publicar (21-12-2026). Es opcional —si el libro deja de traer la columna el

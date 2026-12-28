@@ -136,7 +136,7 @@ if (Y) {
     cams: ["1", "2"].map((k) => ({ t: `Caminata ${k}`, r: Y.caminatas[k].realizada, n: Y.caminatas[k].exigible, extra: Y.caminatas[k].programada })),
     camArea: (a) => { const v = Y.caminatasPorArea[a]["2"]; return { r: v.realizada, n: v.exigible ?? v.total }; },
     subsArea: (a) => Y.caminatasPorArea[a].subs, nomArea: () => null,
-    carp: { modo: "avance", term: cp.en100, total: cp.total, promedio: cp.promedio, revCliente: cp.enRevisionCliente, de: cp.porCerrarDe || null, deArea: cp.porCerrarDeArea || {} },
+    carp: { modo: "avance", term: cp.en100, total: cp.total, promedio: cp.promedio, revCliente: cp.enRevisionCliente, de: cp.porCerrarDe || null, deArea: cp.porCerrarDeArea || null, ajuste: cp.ajuste || null },
     estados: [["Al 100%", "terminada", C.goodD], ["95% a 99,9%", "avance", C.blue], ["80% a 95%", "avance", C.warnD], ["Bajo 80%", "avance", C.crit]],
     carpArea: (a) => tramos(cp.porArea[a]), carpTot: tramos(cp), pec: (a) => cp.porArea[a].promedio,
     P: { P1: hom(q.P1), P2: hom(q.P2) },
@@ -419,11 +419,11 @@ PROY.forEach((q) => {
         dev(ks) ? `El cliente devolvió ${nf(dev(ks))} de los que tiene BSMT.` : "", deCli(ks) ? `De los que revisa el cliente, ${nf(deCli(ks))} ya tienen la fecha cumplida.` : ""].filter(Boolean).join(" "), q.cap, q.nombre);
   } else if (de) {
     s = p.addSlide(); B.lienzo(s, false);
-    const yT = B.cabeza(s, `${q.nombre} · Carpetas por cerrar: quién las tiene`, `${nf(q.falta)} carpetas por cerrar: ${nf(de.cliente)} en revisión y ${nf(q.falta - de.cliente)} en poder de BSMT`, "P1 y P2 no tienen nada abierto. Las carpetas se separan según el «Responsable Revisión» del libro, que no declara plazos.");
+    const yT = B.cabeza(s, `${q.nombre} · Carpetas por cerrar: quién las tiene`, `${nf(q.falta)} carpetas por cerrar: ${nf(de.cliente)} en revisión y ${nf(q.falta - de.cliente)} en poder de BSMT`, q.carp.ajuste ? `P1 y P2 no tienen nada abierto. Reparto informado el ${q.carp.ajuste.informado}, a la espera del libro actualizado de Talabre.` : "P1 y P2 no tienen nada abierto. Las carpetas se separan según el «Responsable Revisión» del libro, que no declara plazos.");
     B.tenencia(s, [{ t: "P1 y P2 abiertos", v: vT(CERO), cero: `Los ${nf(P1.total)} P1 y los ${nf(P2.total)} P2 levantados están cerrados.` },
       { t: "Carpetas (CRP)", titulo: "POR CERRAR", v: { abiertos: q.falta, cli: de.cliente }, unidad: "Área",
-        filas: q.areas.map((a) => ({ n: a, nivel: 0, abiertos: nCarp(q.carpArea(a)) - term(q.carpArea(a)), cli: (q.carp.deArea[a] || {}).cliente || 0 })).filter((f) => f.abiertos).sort((a, b) => b.abiertos - a.abiertos),
-        pie: ((x) => x.length ? `Con todas sus carpetas al 100%: ${x.join(" · ")}.` : "")(q.areas.filter((a) => nCarp(q.carpArea(a)) === term(q.carpArea(a)))) }], yT);
+        filas: q.areas.map((a) => ({ n: a, nivel: 0, abiertos: nCarp(q.carpArea(a)) - term(q.carpArea(a)), cli: ((q.carp.deArea || {})[a] || {}).cliente || 0, sinReparto: !q.carp.deArea })).filter((f) => f.abiertos).sort((a, b) => b.abiertos - a.abiertos),
+        pie: (q.carp.deArea ? "" : "Quién tiene las de cada área se publica cuando llegue el libro actualizado. ") + ((x) => x.length ? `Con todas sus carpetas al 100%: ${x.join(" · ")}.` : "")(q.areas.filter((a) => nCarp(q.carpArea(a)) === term(q.carpArea(a)))) }], yT);
     B.footer(s, false, q.cap, q.nombre);
   }
 
@@ -577,7 +577,7 @@ PROY.forEach((q) => {
   if (av && q.carp.de) {
     // El libro dice quién tiene cada carpeta: lo que revisa el cliente no se pide
     // terminar otra vez, se le pide respuesta.
-    const de = q.carp.de, por = (k) => donde((a) => (q.carp.deArea[a] || {})[k] || 0);
+    const de = q.carp.de, por = (k) => q.carp.deArea ? donde((a) => (q.carp.deArea[a] || {})[k] || 0) : "Por área: se publica con el libro actualizado de Talabre";
     const tramo = e["95% a 99,9%"] === q.falta ? "Todas están a menos de 5 puntos del 100%." : `Las ${nf(q.falta)} por cerrar: ${faltanTxt(q)}.`;
     it.push({ n: de.besalco, orden: 3, color: C.goodL, t: "carpetas por terminar que dependen de Besalco", d: tramo, donde: por("besalco") });
     it.push({ n: de.cliente, orden: 4, color: C.blueL, t: "carpetas en revisión del cliente: pedir respuesta", d: "Besalco ya las entregó a revisión; se cierran con la respuesta del cliente.", donde: por("cliente") });

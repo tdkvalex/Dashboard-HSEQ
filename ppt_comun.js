@@ -59,7 +59,9 @@ function ancho(txt, pt, o = {}) {
   const t = M[(o.fuente || FT) + (o.bold ? "-b" : "")];
   let w = 0;
   for (const ch of String(txt)) w += (t[ch] !== undefined ? t[ch] : 560);
-  return (w / 1000) * pt / 72 + (o.esp || 0) * String(txt).length / 72;
+  // PowerPoint dibuja más ancho que las métricas: medido sobre una captura del
+  // usuario, +7% en Cambria y +3% en Calibri. Sin esto un título se partía en dos.
+  return (w / 1000) * pt / 72 * ((M._holgura || {})[o.fuente || FT] || 1) + (o.esp || 0) * String(txt).length / 72;
 }
 /** Cuántas líneas ocupa un texto en una caja de `w` pulgadas. `tramos` permite
  *  mezclar negrita y normal en el mismo párrafo. */
@@ -369,7 +371,8 @@ function crear(p, opt) {
     const rh = Math.min(0.5, 0.3 + Math.max(0, libre) / Math.max(nF, 1));
     con.forEach((g) => {
       const h = altoTen(g) + g.filas.length * (rh - 0.3), num = (n, col, f, grande) => ({ txt: nf(n), color: n ? col : "9AA5B1", bold: grande || (!!n && !f.nivel), size: grande ? 25 : f.nivel ? 12.5 : 14, ...(grande ? { fuente: FH } : {}) });
-      const celdas = (f, grande) => [num(f.abiertos, C.ink, f, grande), num(f.cli, C.blue, f, grande), num(f.abiertos - f.cli, C.copperT, f, grande),
+      const raya0 = { txt: "—", color: "9AA5B1", size: 13 };   // se sabe cuántas hay, no quién las tiene
+      const celdas = (f, grande) => f.sinReparto ? [num(f.abiertos, C.ink, f, grande), raya0, raya0] : [num(f.abiertos, C.ink, f, grande), num(f.cli, C.blue, f, grande), num(f.abiertos - f.cli, C.copperT, f, grande),
         ...(g.conPlazo ? [num(f.plazo, C.ink, f, grande), num(f.atr, C.crit, f, grande)] : []), ...(g.conSf ? [num(f.sf, C.ink2, f, grande)] : [])];
       caja(s, X0, y, ANCHO, h, C.white, { linea: "E1E7EE" });
       const tot = [{ txt: g.t, bold: true, size: 18 }, ...celdas(g.v, true)]; tot.rh = 0.56; tot.total = true;

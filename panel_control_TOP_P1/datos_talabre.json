@@ -12,7 +12,7 @@
   "ultimaAgenda": null,
   "corteStatus": null,
   "corteDT": "23-11-2026",
-  "generado": "2026-12-28 16:01"
+  "generado": "2026-12-28 17:32"
  },
  "subsistemas": {
   "total": 218,
@@ -295,56 +295,9 @@
   },
   "enRevisionCliente": 16,
   "porCerrarDe": {
-   "cliente": 16,
-   "besalco": 42,
+   "cliente": 45,
+   "besalco": 13,
    "sinResponsable": 0
-  },
-  "porCerrarDeArea": {
-   "CERRO VERDE/PS2": {
-    "cliente": 0,
-    "besalco": 3,
-    "sinResponsable": 0
-   },
-   "EBMP": {
-    "cliente": 0,
-    "besalco": 2,
-    "sinResponsable": 0
-   },
-   "EBMS": {
-    "cliente": 0,
-    "besalco": 11,
-    "sinResponsable": 0
-   },
-   "IMPULSIÓN ADUCCIÓN": {
-    "cliente": 2,
-    "besalco": 1,
-    "sinResponsable": 0
-   },
-   "LÍNEAS IMPULSIÓN": {
-    "cliente": 3,
-    "besalco": 11,
-    "sinResponsable": 0
-   },
-   "PISCINAS Y SEDIMENTADOR": {
-    "cliente": 0,
-    "besalco": 7,
-    "sinResponsable": 0
-   },
-   "POZOS": {
-    "cliente": 0,
-    "besalco": 0,
-    "sinResponsable": 0
-   },
-   "PQS": {
-    "cliente": 6,
-    "besalco": 6,
-    "sinResponsable": 0
-   },
-   "SALA GAR": {
-    "cliente": 5,
-    "besalco": 1,
-    "sinResponsable": 0
-   }
   },
   "porArea": {
    "CERRO VERDE/PS2": {
@@ -420,7 +373,15 @@
     "bajo80": 0
    }
   },
-  "rezagados": []
+  "rezagados": [],
+  "ajuste": {
+   "informado": "28-12-2026",
+   "libro": {
+    "cliente": 16,
+    "besalco": 42,
+    "sinResponsable": 0
+   }
+  }
  },
  "dt": {
   "global": {
@@ -1168,8 +1129,9 @@
    {
     "que": "Carpetas en revisión del cliente",
     "declarado": "16",
-    "calculado": "16",
-    "ok": true
+    "calculado": "45 publicado",
+    "ok": true,
+    "nota": "reparto informado el 28-12-2026, a la espera del libro actualizado; el libro de este corte trae 16 y 42 en BSMT"
    },
    {
     "que": "Carpetas sobre 95%",

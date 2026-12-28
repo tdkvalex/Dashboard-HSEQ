@@ -372,7 +372,7 @@ def _ancho(txt, pt, fuente, negrita):
     M = _metricas()
     t = M.get(f"{fuente}{'-b' if negrita else ''}") or M.get(fuente) or next(iter(M.values()))
     medio = sum(t.values()) / len(t)
-    return sum(t.get(c, medio) for c in txt) / 1000 * pt / 72
+    return sum(t.get(c, medio) for c in txt) / 1000 * pt / 72 * (M.get("_holgura") or {}).get(fuente, 1)
 
 
 def _tinta(sh):

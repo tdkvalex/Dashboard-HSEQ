@@ -198,6 +198,12 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
 - **En las PPT los números van FUERA de las barras** *(pedido del usuario, 28-12-2026)*: `B.barras()` dibuja
   la barra y pone cada cifra en una columna alineada, con el color de su segmento. Dentro de un segmento
   angosto el número no cabía. Vale para las tres PPT; el verificador falla si vuelve un gráfico de barras nativo.
+- **Ajustes informados a mano**: `ajustes_informados.json`. El 28-12-2026 el usuario informó que de las 58
+  carpetas por cerrar de Talabre 45 están en revisión de Codelco y 13 en BSMT (el libro traía 16 y 42).
+  Va atado a la huella de ese libro: con otro archivo se retira solo. No trae reparto por área, así que
+  esas celdas van con «—»; no inventarlo. Panel, PPT y auditoría declaran que es informado.
+- **El ancho del texto en las PPT lleva holgura** (`_holgura` en `ppt_metricas.json`): PowerPoint dibuja
+  Cambria un 7% y Calibri un 3% más anchas que las métricas, medido sobre una captura del usuario.
 - **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
   una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.

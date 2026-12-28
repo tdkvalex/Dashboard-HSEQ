@@ -75,6 +75,7 @@ DISCIPLINAS — se unifican los nombres del proyecto con los del resto:
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -1093,6 +1094,43 @@ def inyectar_en_html(ruta_html, datos):
 
 
 # =============================================================================
+def aplicar_ajuste(datos, ruta_status):
+    """Reparto cliente/BSMT de las carpetas por cerrar informado a mano.
+
+    Vive en `ajustes_informados.json`, atado a la huella del libro que corrige:
+    cuando llega un libro distinto deja de aplicarse solo, sin que nadie tenga que
+    acordarse de borrarlo. Cambia QUIÉN tiene las carpetas, nunca cuántas faltan,
+    y el reparto por área se retira porque el que trae el libro ya no suma.
+    *Pedido por el usuario (28-12-2026).*
+    """
+    f = AQUI / "ajustes_informados.json"
+    a = json.loads(f.read_text(encoding="utf-8")).get("talabre_carpetas") if f.exists() else None
+    if not a or not ruta_status:
+        return
+    cp, faltan = datos["carpetas"], datos["carpetas"]["total"] - datos["carpetas"]["en100"]
+    if hashlib.md5(Path(ruta_status).read_bytes()).hexdigest() != a["archivo_md5"]:
+        print(f"\n  i  El ajuste de carpetas informado el {a['informado']} ya no se aplica: "
+              f"llegó otro libro de Talabre y manda el libro")
+        return
+    if a["cliente"] + a["besalco"] != faltan:
+        sys.exit(f"El ajuste informado de Talabre suma {a['cliente'] + a['besalco']} carpetas "
+                 f"y faltan {faltan}: corregir ajustes_informados.json")
+    libro = cp.get("porCerrarDe") or {}
+    cp["ajuste"] = {"informado": a["informado"], "libro": libro}
+    cp["porCerrarDe"] = {"cliente": a["cliente"], "besalco": a["besalco"], "sinResponsable": 0}
+    cp.pop("porCerrarDeArea", None)
+    for c in datos["control"]["contraste"]:
+        if c["que"] == "Carpetas en revisión del cliente":
+            c["calculado"] = f"{a['cliente']} publicado"
+            c["nota"] = (f"reparto informado el {a['informado']}, a la espera del libro actualizado; "
+                         f"el libro de este corte trae {libro.get('cliente')} y {libro.get('besalco')} en BSMT")
+    texto = (f"Carpetas por cerrar: se publica el reparto informado el {a['informado']} "
+             f"({a['cliente']} en revisión del cliente y {a['besalco']} en BSMT) y no el del libro "
+             f"({libro.get('cliente')} y {libro.get('besalco')}). Se retira solo cuando llegue otro libro")
+    avisos.append(texto)
+    print(f"\n⚠  {texto}")
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1157,6 +1195,7 @@ def main():
     datos = construir(corte, subs, declarado, items, incoherentes, hoy, estado_propio,
                       ultima_emision, previo, conservar)
     q, cp0 = datos["dt"]["porPrioridad"], datos["carpetas"]
+    aplicar_ajuste(datos, args.status)
     datos["historia"], datos["previo"] = historial_cierre.registrar(
         "TALABRE", hoy.strftime("%Y-%m-%d"), q.get("P1"), q.get("P2"),
         cp0.get("en100"), cp0["total"])
