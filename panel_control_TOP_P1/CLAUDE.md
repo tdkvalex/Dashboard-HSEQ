@@ -208,6 +208,8 @@ Costaron trabajo establecerlas y el usuario las validó. Están explicadas en el
   los P1 abiertos agrupados por área, subsistema, disciplina o vencimiento, con buscador. Sale de `p1Abiertos`
   de cada JSON (`p1_uno_a_uno.py`) y la dibuja `p1UnoAUno()`. No lleva nombres de personas. «antes …» bajo el
   vencimiento es la fecha que tenía en el corte anterior.
+  Se filtra por quién lo tiene (cliente / BSMT) y en Arqueros el área va escrita en título, encabezado y grupo:
+  el sector solo («Molienda») no decía de qué área era *(pedido del usuario, mismo día)*.
 - **Las tablas van en bloques**: un título mayor por tema —Caminatas, Carpetas · CRP, Detalles · DT— y
   una línea vertical donde empieza el siguiente *(idea dibujada por el usuario, 28-12-2026)*. En la PPT es
   `o.grupos` de `B.tabla`; en el panel, `agrupar()`. Toda tabla nueva de Cierre QAQC los lleva.
